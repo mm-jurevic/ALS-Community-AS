@@ -11,7 +11,6 @@
 #include "ALSPlayerCameraBehavior.generated.h"
 
 class AALSBaseCharacter;
-class AALSPlayerController;
 
 /**
  * Main class for player camera movement behavior
