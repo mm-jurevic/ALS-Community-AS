@@ -18,38 +18,24 @@ class AALSPlayerController : APlayerController {
 
     // -------------------- Functions --------------------
 
-    // TODO: test
+    // TODO: FIX CLIENT
     UFUNCTION(BlueprintOverride)
     void ReceivePossess(APawn PossessedPawn) {
-        if (!IsLocalController()) {
-            PossessedCharacter = Cast<AALSBaseCharacter>(PossessedPawn);
-            if (!System::IsDedicatedServer()) {
-                // Servers want to setup camera only in listen servers.
-                SetupCamera();
-            }
+        PossessedCharacter = Cast<AALSBaseCharacter>(PossessedPawn);
 
-            SetupInputs();
+        if (PossessedCharacter.isNotValid())
+            return;
 
-            if (!IsValid(PossessedCharacter))
-                return;
-
-            UALSDebugComponent DebugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
-            if (DebugComp.isValid()) {
-                DebugComp.OnPlayerControllerInitialized(this);
-            }
-
-        } else {
-            PossessedCharacter = Cast<AALSBaseCharacter>(PossessedPawn);
+        if (IsLocalController() && !System::IsDedicatedServer()) {
+            // Servers want to setup camera only in listen servers.
             SetupCamera();
-            SetupInputs();
+        }
 
-            if (PossessedCharacter.isNotValid())
-                return;
+        SetupInputs();
 
-            UALSDebugComponent DebugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
-            if (DebugComp.isValid()) {
-                DebugComp.OnPlayerControllerInitialized(this);
-            }
+        UALSDebugComponent debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+        if (debugComp.isValid()) {
+            debugComp.OnPlayerControllerInitialized(this);
         }
     }
 
@@ -87,17 +73,14 @@ class AALSPlayerController : APlayerController {
             return;
         }
 
-        if (subsystem.isValid()) {
+        FModifyContextOptions options;
+        options.bForceImmediately = true;
+        subsystem.AddMappingContext(DefaultInputMappingContext, 1, options);
 
-            FModifyContextOptions options;
-            options.bForceImmediately = true;
-            subsystem.AddMappingContext(DefaultInputMappingContext, 1, options);
-
-            auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
-            if (debugComp.isValid()) {
-                // Do only if we have debug component
-                subsystem.AddMappingContext(DebugInputMappingContext, 0, options);
-            }
+        auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+        if (debugComp.isValid()) {
+            // Do only if we have debug component
+            subsystem.AddMappingContext(DebugInputMappingContext, 0, options);
         }
     }
 
