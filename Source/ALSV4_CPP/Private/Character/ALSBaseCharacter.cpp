@@ -145,7 +145,7 @@ void AALSBaseCharacter::Tick(float DeltaTime)
 	PreviousAimYaw = AimingRotation.Yaw;
 }
 
-void AALSBaseCharacter::RagdollStart()
+void AALSBaseCharacter::RagdollStart_Super()
 {
 	if (RagdollStateChangedDelegate.IsBound())
 	{
@@ -190,7 +190,7 @@ void AALSBaseCharacter::RagdollStart()
 	SetReplicateMovement(false);
 }
 
-void AALSBaseCharacter::RagdollEnd()
+void AALSBaseCharacter::RagdollEnd_Super()
 {
 	/** Re-enable Replicate Movement and if the host is a dedicated server set mesh visibility based anim
 	tick option back to default*/
@@ -626,19 +626,19 @@ void AALSBaseCharacter::SetRightShoulder(bool bNewRightShoulder)
 	}
 }
 
-ECollisionChannel AALSBaseCharacter::GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius)
+ECollisionChannel AALSBaseCharacter::GetThirdPersonTraceParams_Super(FVector& TraceOrigin, float& TraceRadius)
 {
 	TraceOrigin = GetActorLocation();
 	TraceRadius = 10.0f;
 	return ECC_Visibility;
 }
 
-FTransform AALSBaseCharacter::GetThirdPersonPivotTarget()
+FTransform AALSBaseCharacter::GetThirdPersonPivotTarget_Super()
 {
 	return GetActorTransform();
 }
 
-FVector AALSBaseCharacter::GetFirstPersonCameraTarget()
+FVector AALSBaseCharacter::GetFirstPersonCameraTarget_Super()
 {
 	return GetMesh()->GetSocketLocation(NAME_FP_Camera);
 }
@@ -874,8 +874,7 @@ void AALSBaseCharacter::OnViewModeChanged(const EALSViewMode PreviousViewMode)
 	}
 }
 
-void AALSBaseCharacter::OnOverlayStateChanged(const EALSOverlayState PreviousState)
-{
+void AALSBaseCharacter::OnOverlayStateChanged_Super(EALSOverlayState PreviousState) {
 }
 
 void AALSBaseCharacter::OnVisibleMeshChanged(const USkeletalMesh* PrevVisibleMesh)

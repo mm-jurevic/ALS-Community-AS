@@ -54,11 +54,17 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent, Category = "ALS|Ragdoll System")
 	UAnimMontage* GetGetUpAnimation(bool bRagdollFaceUpState);
 
-	UFUNCTION(BlueprintCallable, Category = "ALS|Ragdoll System")
-	virtual void RagdollStart();
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "ALS|Ragdoll System")
+	void RagdollStart();
+	
+	UFUNCTION(BlueprintCallable)
+	void RagdollStart_Super();
 
-	UFUNCTION(BlueprintCallable, Category = "ALS|Ragdoll System")
-	virtual void RagdollEnd();
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "ALS|Ragdoll System")
+	void RagdollEnd();
+	
+	UFUNCTION(BlueprintCallable)
+	void RagdollEnd_Super();
 
 	UFUNCTION(BlueprintCallable, Server, Unreliable, Category = "ALS|Ragdoll System")
 	void Server_SetMeshLocationDuringRagdoll(FVector MeshLocation);
@@ -265,14 +271,23 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
 	void SetRightShoulder(bool bNewRightShoulder);
 
-	UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
-	virtual ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius);
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "ALS|Camera System")
+	ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius);
+	
+	UFUNCTION(BlueprintCallable)
+	ECollisionChannel GetThirdPersonTraceParams_Super(FVector& TraceOrigin, float& TraceRadius);
 
-	UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
-	virtual FTransform GetThirdPersonPivotTarget();
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "ALS|Camera System")
+	FTransform GetThirdPersonPivotTarget();
 
-	UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
-	virtual FVector GetFirstPersonCameraTarget();
+	UFUNCTION(BlueprintCallable)
+	FTransform GetThirdPersonPivotTarget_Super();
+
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "ALS|Camera System")
+	FVector GetFirstPersonCameraTarget();
+
+	UFUNCTION(BlueprintCallable)
+	FVector GetFirstPersonCameraTarget_Super();
 
 	UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
 	void GetCameraParameters(float& TPFOVOut, float& FPFOVOut, bool& bRightShoulderOut) const;
@@ -370,7 +385,11 @@ protected:
 
 	virtual void OnViewModeChanged(EALSViewMode PreviousViewMode);
 
-	virtual void OnOverlayStateChanged(EALSOverlayState PreviousState);
+	UFUNCTION(BlueprintImplementableEvent)
+	void OnOverlayStateChanged(EALSOverlayState PreviousState);
+
+	UFUNCTION(BlueprintCallable)
+	void OnOverlayStateChanged_Super(EALSOverlayState PreviousState);
 
 	virtual void OnVisibleMeshChanged(const USkeletalMesh* PreviousSkeletalMesh);
 

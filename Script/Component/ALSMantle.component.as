@@ -290,8 +290,8 @@ class UALSMantleComponentAS : UActorComponent {
         if (OwnerCharacter == nullptr || mantleLedgeWS.Component.isNotValid() || MantleTimeline.isNotValid())
             return;
 
-        if (mantleType != EALSMantleType::LowMantle && OwnerCharacter.IsA(AALSCharacter)) {
-            Cast<AALSCharacter>(OwnerCharacter).ClearHeldObject();
+        if (mantleType != EALSMantleType::LowMantle && OwnerCharacter.IsA(AALSCharacterAS)) {
+            Cast<AALSCharacterAS>(OwnerCharacter).ClearHeldObject();
         }
 
         // Disable ticking during mantle
@@ -400,8 +400,8 @@ class UALSMantleComponentAS : UActorComponent {
         // Set the Character Movement Mode to Walking
         OwnerCharacter.CharacterMovement.SetMovementMode(EMovementMode::MOVE_Walking);
 
-        if (OwnerCharacter.IsA(AALSCharacter)) {
-            Cast<AALSCharacter>(OwnerCharacter).UpdateHeldObject();
+        if (OwnerCharacter.IsA(AALSCharacterAS)) {
+            Cast<AALSCharacterAS>(OwnerCharacter).UpdateHeldObject();
         }
 
         // Enable ticking back after mantle ends
