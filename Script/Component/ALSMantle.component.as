@@ -287,7 +287,6 @@ class UALSMantleComponentAS : UActorComponent {
 
     UFUNCTION()
     private void MantleStart(float mantleHeight, const FALSComponentAndTransformAS mantleLedgeWS, EALSMantleType mantleType) {
-        Print("MantleStart0: ", Color = FLinearColor::Green);
         if (OwnerCharacter == nullptr || mantleLedgeWS.Component.isNotValid() || MantleTimeline.isNotValid())
             return;
 
@@ -347,7 +346,6 @@ class UALSMantleComponentAS : UActorComponent {
 
     UFUNCTION()
     private void MantleUpdate(float32 blendIn) {
-        Print(f"MantleUpdate0: {blendIn=}", Color = FLinearColor::Yellow);
         if (OwnerCharacter.isNotValid())
             return;
 
@@ -387,15 +385,12 @@ class UALSMantleComponentAS : UActorComponent {
         // curve at the midpoint. This prevents pops when mantling an object lower than the animated mantle.
         const FTransform LerpedTarget = KismetMath::TLerp(ALSMath::TransformAddAS(MantleTarget, MantleActualStartOffset), ResultLerp, blendIn);
 
-        Print("MantleUpdate1: ", Color = FLinearColor::Yellow);
-
         // Step 4: Set the actors location and rotation to the Lerped Target.
         OwnerCharacter.SetActorLocationAndTargetRotation(LerpedTarget.GetLocation(), LerpedTarget.GetRotation().Rotator());
     }
 
     UFUNCTION()
     private void MantleEnd() {
-        Print("MantleEnd: ", Color = FLinearColor::Red);
         if (OwnerCharacter.isNotValid())
             return;
 

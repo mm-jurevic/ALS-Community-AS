@@ -19,27 +19,13 @@ class AALSPlayerController : APlayerController {
 
     // -------------------- Functions --------------------
 
-    // Standalone
-    // > Possess ::   IsLocalController ? true, dedicatedServer ? false
-    // > BeginPlay :: IsLocalController ? true, dedicatedServer ? false
-
-    // > Server: BeginPlay ::   IsLocalController ? false, dedicatedServer ? true
-    // > Server: Possess ::     IsLocalController ? false, dedicatedServer ? true
-    // > Client 1: BeginPlay :: IsLocalController ? true, dedicatedServer ? false
-
-    // > Server: BeginPlay ::   IsLocalController ? false, dedicatedServer ? true
-    // > Server: Possess ::     IsLocalController ? false, dedicatedServer ? true
-    // > Client 2: BeginPlay :: IsLocalController ? true, dedicatedServer ? false
     UFUNCTION(BlueprintOverride)
     void ReceivePossess(APawn PossessedPawn) {
-        Print(f"Possess :: IsLocalController ? {IsLocalController()}, IsLocalPlayerController ? {IsLocalPlayerController()}, dedicatedServer ? {System::IsDedicatedServer()}");
         PossessedCharacter = Cast<AALSBaseCharacter>(PossessedPawn);
     }
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        Print(f"BeginPlay :: IsLocalController ? {IsLocalController()}, IsLocalPlayerController ? {IsLocalPlayerController()}, dedicatedServer ? {System::IsDedicatedServer()}");
-
         if (IsLocalController()) {
             PossessedCharacter = Cast<AALSBaseCharacter>(GetControlledPawn());
 
