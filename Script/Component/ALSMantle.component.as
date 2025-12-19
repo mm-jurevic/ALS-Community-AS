@@ -27,6 +27,9 @@ class UALSMantleComponentAS : UActorComponent {
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
     protected float AcceptableVelocityWhileMantling = 10.0;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ALS|Mantle System")
+    protected TSubclassOf<UMantleAssetResolverBase> AssetResolverClass;
+
     // -------------------- Variables --------------------
 
     UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
@@ -52,6 +55,9 @@ class UALSMantleComponentAS : UActorComponent {
 
     UPROPERTY(NotVisible)
     private UTimelineComponent MantleTimeline = nullptr;
+
+    UPROPERTY(NotVisible)
+    private UMantleAssetResolverBase MantleAssetResolver = nullptr;
 
     // -------------------- Defaults --------------------
 
@@ -88,6 +94,7 @@ class UALSMantleComponentAS : UActorComponent {
 
         MantleTimeline = UTimelineComponent::Create(GetOwner(), n"MantleTimeline");
         ALSDebugComponent = UALSDebugComponent::Get(OwnerCharacter);
+        MantleAssetResolver = NewObject(this, AssetResolverClass);
 
         AddTickPrerequisiteActor(OwnerCharacter); // Always tick after owner, so we'll use updated values
 
@@ -138,13 +145,6 @@ class UALSMantleComponentAS : UActorComponent {
         if (bRagdollState) {
             MantleTimeline.Stop();
         }
-    }
-
-    // TODO: MantleAssetResolver
-    /** Implement on BP to get correct mantle parameter set according to character state */
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Mantle System")
-    FALSMantleAssetAS GetMantleAsset(EALSMantleType mantleType, EALSOverlayState currentOverlayState) {
-        return FALSMantleAssetAS();
     }
 
     /** Mantling*/
@@ -298,8 +298,11 @@ class UALSMantleComponentAS : UActorComponent {
         SetComponentTickEnabled(false);
 
         // Step 1: Get the Mantle Asset and use it to set the new Mantle Params.
-        const FALSMantleAssetAS mantleAsset = GetMantleAsset(mantleType, OwnerCharacter.GetOverlayState());
-        check(mantleAsset.PositionCorrectionCurve.isValid());
+        const FALSMantleAssetAS mantleAsset = MantleAssetResolver.GetMantleAsset(mantleType, OwnerCharacter.GetOverlayState());
+        if (mantleAsset.PositionCorrectionCurve.isNotValid()) {
+            check(false, "Mantle asset invalid");
+            return;
+        }
 
         MantleParams.AnimMontage = mantleAsset.AnimMontage;
         MantleParams.PositionCorrectionCurve = mantleAsset.PositionCorrectionCurve;

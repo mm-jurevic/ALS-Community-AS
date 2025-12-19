@@ -1,0 +1,40 @@
+class UALSMantleAssetResolver : UMantleAssetResolverBase {
+
+    FALSMantleAssetAS GetMantleAsset(EALSMantleType mantleType, EALSOverlayState currentOverlayState) override {
+        switch (mantleType) {
+        case EALSMantleType::HighMantle:
+        case EALSMantleType::FallingCatch:
+            return Mantle_2m_Default;
+
+        case EALSMantleType::LowMantle:
+            return GetByOverlayState(currentOverlayState);
+        }
+    }
+
+    private FALSMantleAssetAS GetByOverlayState(EALSOverlayState currentOverlayState) {
+        switch (currentOverlayState) {
+        case EALSOverlayState::Default:
+        case EALSOverlayState::Masculine:
+        case EALSOverlayState::Feminine:
+            return Mantle_1m_Default;
+
+        case EALSOverlayState::Rifle:
+        case EALSOverlayState::PistolOneHanded:
+        case EALSOverlayState::PistolTwoHanded:
+            return Mantle_1m_RH;
+
+        case EALSOverlayState::Injured:
+        case EALSOverlayState::Bow:
+        case EALSOverlayState::Torch:
+        case EALSOverlayState::Binoculars:
+        case EALSOverlayState::Barrel:
+            return Mantle_1m_LH;
+
+        case EALSOverlayState::HandsTied:
+            return Mantle_1m_2H;
+
+        case EALSOverlayState::Box:
+            return Mantle_1m_Box;
+        }
+    }
+}
