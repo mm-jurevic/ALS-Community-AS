@@ -13,39 +13,55 @@ class AALSPlayerController : APlayerController {
 
     /** Main character reference */
     UPROPERTY(BlueprintReadOnly)
-    AALSBaseCharacter PossessedCharacter = nullptr;
+    protected AALSBaseCharacter PossessedCharacter = nullptr;
+
     private UEnhancedInputComponent InputComponent;
 
     // -------------------- Functions --------------------
 
-    // TODO: FIX CLIENT
+    // Standalone
+    // > Possess ::   IsLocalController ? true, dedicatedServer ? false
+    // > BeginPlay :: IsLocalController ? true, dedicatedServer ? false
+
+    // > Server: BeginPlay ::   IsLocalController ? false, dedicatedServer ? true
+    // > Server: Possess ::     IsLocalController ? false, dedicatedServer ? true
+    // > Client 1: BeginPlay :: IsLocalController ? true, dedicatedServer ? false
+
+    // > Server: BeginPlay ::   IsLocalController ? false, dedicatedServer ? true
+    // > Server: Possess ::     IsLocalController ? false, dedicatedServer ? true
+    // > Client 2: BeginPlay :: IsLocalController ? true, dedicatedServer ? false
     UFUNCTION(BlueprintOverride)
     void ReceivePossess(APawn PossessedPawn) {
+        Print(f"Possess :: IsLocalController ? {IsLocalController()}, IsLocalPlayerController ? {IsLocalPlayerController()}, dedicatedServer ? {System::IsDedicatedServer()}");
         PossessedCharacter = Cast<AALSBaseCharacter>(PossessedPawn);
-
-        if (PossessedCharacter.isNotValid())
-            return;
-
-        if (IsLocalController() && !System::IsDedicatedServer()) {
-            // Servers want to setup camera only in listen servers.
-            SetupCamera();
-        }
-
-        SetupInputs();
-
-        UALSDebugComponent debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
-        if (debugComp.isValid()) {
-            debugComp.OnPlayerControllerInitialized(this);
-        }
     }
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        InputComponent = UEnhancedInputComponent::Create(this);
-        PushInputComponent(InputComponent);
+        Print(f"BeginPlay :: IsLocalController ? {IsLocalController()}, IsLocalPlayerController ? {IsLocalPlayerController()}, dedicatedServer ? {System::IsDedicatedServer()}");
 
-        BindActions(DefaultInputMappingContext);
-        BindActions(DebugInputMappingContext);
+        if (IsLocalController()) {
+            PossessedCharacter = Cast<AALSBaseCharacter>(GetControlledPawn());
+
+            if (PossessedCharacter.isNotValid()) {
+                check(false, "PossessedCharacter invalid");
+                return;
+            }
+
+            SetupCamera();
+
+            InputComponent = UEnhancedInputComponent::Create(this);
+            PushInputComponent(InputComponent);
+            SetupInputs();
+
+            BindActions(DefaultInputMappingContext);
+            BindActions(DebugInputMappingContext);
+
+            UALSDebugComponent debugComp = UALSDebugComponent::Get(PossessedCharacter);
+            if (debugComp.isValid()) {
+                debugComp.OnPlayerControllerInitialized(this);
+            }
+        }
     }
 
     protected void BindActions(UInputMappingContext context) {
@@ -77,7 +93,7 @@ class AALSPlayerController : APlayerController {
         options.bForceImmediately = true;
         subsystem.AddMappingContext(DefaultInputMappingContext, 1, options);
 
-        auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+        auto debugComp = UALSDebugComponent::Get(PossessedCharacter);
         if (debugComp.isValid()) {
             // Do only if we have debug component
             subsystem.AddMappingContext(DebugInputMappingContext, 0, options);
