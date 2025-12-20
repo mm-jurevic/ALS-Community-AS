@@ -47,19 +47,14 @@ namespace ALSMath {
         const UWorld world = capsule.GetWorld();
         check(world.isValid(), "World invalid");
 
-        // FCollisionQueryParams params;
-        // params.AddIgnoredActor(capsule.GetOwner());
-
         TArray<AActor> actorsToIgnore;
         actorsToIgnore.Add(capsule.GetOwner());
 
         FHitResult hitResult;
-        const FCollisionShape sphereCollisionShape = FCollisionShape::MakeSphere(radius);
-        // const bool bHit = world.SweepSingleByChannel(hitResult, traceStart, traceEnd, FQuat::Identity, ECollisionChannel::ECC_Visibility, FCollisionShape::MakeSphere(radius), params);
         const bool bHit = System::SphereTraceSingle(traceStart,
                                                         traceEnd,
                                                         radius,
-                                                        ETraceTypeQuery::Visibility,
+                                                        UCollisionProfile::ConvertToTraceType(ECollisionChannel::Visibility),
                                                         false,
                                                         actorsToIgnore,
                                                         EDrawDebugTrace::None,

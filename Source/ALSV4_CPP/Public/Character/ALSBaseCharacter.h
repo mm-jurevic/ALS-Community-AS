@@ -292,8 +292,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
 	void GetCameraParameters(float& TPFOVOut, float& FPFOVOut, bool& bRightShoulderOut) const;
 
-	UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
+	/*UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
 	void SetCameraBehavior(UALSPlayerCameraBehavior* CamBeh) { CameraBehavior = CamBeh; }
+	*/
 
 	/** Essential Information Getters/Setters */
 
@@ -622,8 +623,8 @@ protected:
 
 	float PreviousAimYaw = 0.0f;
 
-	UPROPERTY(BlueprintReadOnly, Category = "ALS|Camera")
-	TObjectPtr<UALSPlayerCameraBehavior> CameraBehavior;
+	/*UPROPERTY(BlueprintReadOnly, Category = "ALS|Camera")
+	TObjectPtr<UALSPlayerCameraBehavior> CameraBehavior;*/
 
 	/** Last time the 'first' crouch/roll button is pressed */
 	float LastStanceInputTime = 0.0f;

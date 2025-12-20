@@ -5,8 +5,6 @@
 
 
 #include "Character/ALSBaseCharacter.h"
-#include "Character/ALSPlayerCameraManager.h"
-#include "Character/Animation/ALSPlayerCameraBehavior.h"
 #include "Kismet/GameplayStatics.h"
 #include "DrawDebugHelpers.h"
 
@@ -57,11 +55,11 @@ void UALSDebugComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		APlayerController* Controller = Cast<APlayerController>(OwnerCharacter->GetController());
 		if (Controller)
 		{
-			AALSPlayerCameraManager* CamManager = Cast<AALSPlayerCameraManager>(Controller->PlayerCameraManager);
+			/*AALSPlayerCameraManager* CamManager = Cast<AALSPlayerCameraManager>(Controller->PlayerCameraManager);
 			if (CamManager)
 			{
 				CamManager->DrawDebugTargets(OwnerCharacter->GetThirdPersonPivotTarget().GetLocation());
-			}
+			}*/
 		}
 	}
 #endif
@@ -169,7 +167,7 @@ void UALSDebugComponent::ToggleDebugView()
 {
 	bDebugView = !bDebugView;
 
-	AALSPlayerCameraManager* CamManager = Cast<AALSPlayerCameraManager>(
+	/*AALSPlayerCameraManager* CamManager = Cast<AALSPlayerCameraManager>(
 		UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0));
 	if (CamManager)
 	{
@@ -179,7 +177,7 @@ void UALSDebugComponent::ToggleDebugView()
 		{
 			CameraBehavior->bDebugView = bDebugView;
 		}
-	}
+	}*/
 }
 
 void UALSDebugComponent::OpenOverlayMenu_Implementation(bool bValue)

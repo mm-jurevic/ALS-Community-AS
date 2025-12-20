@@ -22,9 +22,10 @@ class AALSCharacterAS : AALSBaseCharacter {
 
     // -------------------- Functions --------------------
 
-    /** Implemented on BP to update held objects */
     UFUNCTION(BlueprintEvent, Category = "ALS|HeldObject")
-    void UpdateHeldObject() {}
+    void UpdateHeldObject() {
+        /** Implemented on BP to update held objects */
+    }
 
     // TODO: override of parent AS
     UFUNCTION(BlueprintCallable, Category = "ALS|HeldObject")
@@ -78,7 +79,7 @@ class AALSCharacterAS : AALSBaseCharacter {
     ECollisionChannel GetThirdPersonTraceParams(FVector& traceOrigin, float32& traceRadius) {
         const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
         traceOrigin = Mesh.GetSocketLocation(CameraSocketName);
-        traceRadius = 15.0f;
+        traceRadius = 15.0f; // TODO: magic num
 
         return ECollisionChannel::ECC_Camera;
     }

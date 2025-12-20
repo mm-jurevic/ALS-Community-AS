@@ -6,7 +6,6 @@
 
 
 #include "Character/Animation/ALSCharacterAnimInstance.h"
-#include "Character/Animation/ALSPlayerCameraBehavior.h"
 #include "Library/ALSMathLibrary.h"
 #include "Components/ALSDebugComponent.h"
 
@@ -620,10 +619,10 @@ void AALSBaseCharacter::Server_SetVisibleMesh_Implementation(USkeletalMesh* NewV
 void AALSBaseCharacter::SetRightShoulder(bool bNewRightShoulder)
 {
 	bRightShoulder = bNewRightShoulder;
-	if (CameraBehavior)
+	/*if (CameraBehavior)
 	{
 		CameraBehavior->bRightShoulder = bRightShoulder;
-	}
+	}*/
 }
 
 ECollisionChannel AALSBaseCharacter::GetThirdPersonTraceParams_Super(FVector& TraceOrigin, float& TraceRadius)
@@ -785,10 +784,10 @@ void AALSBaseCharacter::OnMovementStateChanged(const EALSMovementState PreviousS
 		}
 	}
 
-	if (CameraBehavior)
+	/*if (CameraBehavior)
 	{
 		CameraBehavior->MovementState = MovementState;
-	}
+	}*/
 }
 
 void AALSBaseCharacter::OnMovementActionChanged(const EALSMovementAction PreviousAction)
@@ -811,18 +810,18 @@ void AALSBaseCharacter::OnMovementActionChanged(const EALSMovementAction Previou
 		}
 	}
 
-	if (CameraBehavior)
+	/*if (CameraBehavior)
 	{
 		CameraBehavior->MovementAction = MovementAction;
-	}
+	}*/
 }
 
 void AALSBaseCharacter::OnStanceChanged(const EALSStance PreviousStance)
 {
-	if (CameraBehavior)
+	/*if (CameraBehavior)
 	{
 		CameraBehavior->Stance = Stance;
-	}
+	}*/
 
 	MyCharacterMovementComponent->SetMovementSettings(GetTargetMovementSettings());
 }
@@ -836,20 +835,20 @@ void AALSBaseCharacter::OnRotationModeChanged(EALSRotationMode PreviousRotationM
 		SetViewMode(EALSViewMode::ThirdPerson);
 	}
 
-	if (CameraBehavior)
+	/*if (CameraBehavior)
 	{
 		CameraBehavior->SetRotationMode(RotationMode);
-	}
+	}*/
 
 	MyCharacterMovementComponent->SetMovementSettings(GetTargetMovementSettings());
 }
 
 void AALSBaseCharacter::OnGaitChanged(const EALSGait PreviousGait)
 {
-	if (CameraBehavior)
+	/*if (CameraBehavior)
 	{
 		CameraBehavior->Gait = Gait;
-	}
+	}*/
 }
 
 void AALSBaseCharacter::OnViewModeChanged(const EALSViewMode PreviousViewMode)
@@ -868,10 +867,10 @@ void AALSBaseCharacter::OnViewModeChanged(const EALSViewMode PreviousViewMode)
 		SetRotationMode(EALSRotationMode::LookingDirection);
 	}
 
-	if (CameraBehavior)
+	/*if (CameraBehavior)
 	{
 		CameraBehavior->ViewMode = ViewMode;
-	}
+	}*/
 }
 
 void AALSBaseCharacter::OnOverlayStateChanged_Super(EALSOverlayState PreviousState) {

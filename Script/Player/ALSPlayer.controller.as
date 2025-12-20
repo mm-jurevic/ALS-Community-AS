@@ -88,10 +88,11 @@ class AALSPlayerController : APlayerController {
 
     protected void SetupCamera() {
         // Call "OnPossess" in Player Camera Manager when possessing a pawn
-        AALSPlayerCameraManager castedMgr = Cast<AALSPlayerCameraManager>(PlayerCameraManager);
-        if (PossessedCharacter.isValid() && castedMgr.isValid()) {
-            castedMgr.OnPossess(PossessedCharacter);
-        }
+        auto cameraMgr = Cast<AALSCameraManagerAS>(PlayerCameraManager);
+        if (PossessedCharacter.isNotValid() || cameraMgr.isNotValid())
+            return;
+
+        cameraMgr.OnPossess(PossessedCharacter);
     }
 
     UFUNCTION()

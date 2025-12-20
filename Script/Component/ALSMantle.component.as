@@ -19,7 +19,6 @@ class UALSMantleComponentAS : UActorComponent {
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
     protected FName MantleObjectDetectionProfile = n"IgnoreOnlyPawn";
 
-    // TODO
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
     protected ECollisionChannel WalkableSurfaceDetectionChannel = ECollisionChannel::ECC_Visibility;
 
@@ -90,7 +89,6 @@ class UALSMantleComponentAS : UActorComponent {
 
         if (OwnerCharacter.isNotValid())
             return;
-
 
         MantleTimeline = UTimelineComponent::Create(GetOwner(), n"MantleTimeline");
         ALSDebugComponent = UALSDebugComponent::Get(OwnerCharacter);
@@ -175,16 +173,11 @@ class UALSMantleComponentAS : UActorComponent {
 
         check(World.isValid(), "World invalid");
 
-        // FCollisionQueryParams Params;
-        // Params.AddIgnoredActor(OwnerCharacter);
-
         TArray<AActor> actorsToIgnore;
         actorsToIgnore.Add(OwnerCharacter);
 
         FHitResult HitResult;
         {
-            // const FCollisionShape CapsuleCollisionShape = FCollisionShape::MakeCapsule(traceSettings.ForwardTraceRadius, HalfHeight);
-            // const bool bHit = World.SweepSingleByProfile(HitResult, TraceStart, TraceEnd, FQuat::Identity, MantleObjectDetectionProfile, CapsuleCollisionShape, Params);
             const bool bHit = System::CapsuleTraceSingleByProfile(TraceStart,
                                                                   TraceEnd,
                                                                   traceSettings.ForwardTraceRadius,
@@ -226,12 +219,10 @@ class UALSMantleComponentAS : UActorComponent {
         DownwardTraceStart.Z += traceSettings.MaxLedgeHeight + traceSettings.DownwardTraceRadius + 1.0f;
 
         {
-            // const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(traceSettings.DownwardTraceRadius);
-            // const bool bHit = World.SweepSingleByChannel(HitResult, DownwardTraceStart, DownwardTraceEnd, FQuat::Identity, WalkableSurfaceDetectionChannel, SphereCollisionShape, Params);
             const bool bHit = System::SphereTraceSingle(DownwardTraceStart,
                                                         DownwardTraceEnd,
                                                         traceSettings.DownwardTraceRadius,
-                                                        ETraceTypeQuery::Visibility,
+                                                        UCollisionProfile::ConvertToTraceType(WalkableSurfaceDetectionChannel),
                                                         false,
                                                         actorsToIgnore,
                                                         EDrawDebugTrace::None,
