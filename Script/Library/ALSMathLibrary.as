@@ -61,12 +61,13 @@ namespace ALSMath {
                                                         hitResult,
                                                         true);
 
-        // if (drawDebugTrace) {
-        //     UALSDebugComponent::DrawDebugSphereTraceSingle(world, traceStart, traceEnd, sphereCollisionShape, debugType, bHit, hitResult,
-        //                                                    FLinearColor(0.130706f, 0.896269f, 0.144582f, 1.0f), // light green
-        //                                                    FLinearColor(0.932733f, 0.29136f, 1.0f, 1.0f), // light purple
-        //                                                    1.0f);
-        // }
+        if (drawDebugTrace) {
+            const FCollisionShape sphereCollisionShape = FCollisionShape::MakeSphere(radius);
+            DebugUtils::DrawDebugSphereTraceSingle(traceStart, traceEnd, sphereCollisionShape, debugType, bHit, hitResult,
+                                                           FLinearColor(0.130706f, 0.896269f, 0.144582f, 1.0f), // light green
+                                                           FLinearColor(0.932733f, 0.29136f, 1.0f, 1.0f), // light purple
+                                                           1.0f);
+        }
 
         return !(hitResult.bBlockingHit || hitResult.bStartPenetrating);
     }

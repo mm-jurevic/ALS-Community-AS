@@ -43,7 +43,7 @@ class AALSPlayerController : APlayerController {
             BindActions(DefaultInputMappingContext);
             BindActions(DebugInputMappingContext);
 
-            UALSDebugComponent debugComp = UALSDebugComponent::Get(PossessedCharacter);
+            UDebugComponent debugComp = UDebugComponent::Get(PossessedCharacter);
             if (debugComp.isValid()) {
                 debugComp.OnPlayerControllerInitialized(this);
             }
@@ -79,7 +79,7 @@ class AALSPlayerController : APlayerController {
         options.bForceImmediately = true;
         subsystem.AddMappingContext(DefaultInputMappingContext, 1, options);
 
-        auto debugComp = UALSDebugComponent::Get(PossessedCharacter);
+        auto debugComp = UDebugComponent::Get(PossessedCharacter);
         if (debugComp.isValid()) {
             // Do only if we have debug component
             subsystem.AddMappingContext(DebugInputMappingContext, 0, options);
@@ -179,7 +179,7 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void DebugToggleHudAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
         if (value.Get()) {
-            auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+            auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
             if (debugComp.isValid()) {
                 debugComp.ToggleHud();
             }
@@ -189,7 +189,7 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void DebugToggleDebugViewAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
         if (value.Get()) {
-            auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+            auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
             if (debugComp.isValid()) {
                 debugComp.ToggleDebugView();
             }
@@ -199,7 +199,7 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void DebugToggleTracesAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
         if (value.Get()) {
-            auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+            auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
             if (debugComp.isValid()) {
                 debugComp.ToggleTraces();
             }
@@ -209,7 +209,7 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void DebugToggleShapesAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
         if (value.Get()) {
-            auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+            auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
             if (debugComp.isValid()) {
                 debugComp.ToggleDebugShapes();
             }
@@ -219,7 +219,7 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void DebugToggleLayerColorsAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
         if (value.Get()) {
-            auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+            auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
             if (debugComp.isValid()) {
                 debugComp.ToggleLayerColors();
             }
@@ -229,7 +229,7 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void DebugToggleCharacterInfoAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
         if (value.Get()) {
-            auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+            auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
             if (debugComp.isValid()) {
                 debugComp.ToggleCharacterInfo();
             }
@@ -239,7 +239,7 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void DebugToggleSlomoAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
         if (value.Get()) {
-            auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+            auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
             if (debugComp.isValid()) {
                 debugComp.ToggleSlomo();
             }
@@ -248,7 +248,7 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void DebugFocusedCharacterCycleAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+        auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
         if (debugComp.isValid()) {
             debugComp.FocusedDebugCharacterCycle(value.Magnitude > 0);
         }
@@ -256,7 +256,7 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void DebugToggleDebugMeshAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+        auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
         if (debugComp.isValid()) {
             debugComp.ToggleDebugMesh();
         }
@@ -264,7 +264,7 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void DebugOpenOverlayMenuAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+        auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
         if (debugComp.isValid()) {
             debugComp.OpenOverlayMenu(value.Get());
         }
@@ -272,7 +272,7 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void DebugOverlayMenuCycleAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        auto debugComp = PossessedCharacter.GetComponentByClass(UALSDebugComponent);
+        auto debugComp = PossessedCharacter.GetComponentByClass(UDebugComponent);
         if (debugComp.isValid()) {
             debugComp.OverlayMenuCycle(value.Magnitude > 0);
         }

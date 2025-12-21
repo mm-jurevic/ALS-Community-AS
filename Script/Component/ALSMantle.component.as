@@ -50,7 +50,7 @@ class UALSMantleComponentAS : UActorComponent {
     private AALSBaseCharacter OwnerCharacter;
 
     UPROPERTY(NotVisible)
-    private UALSDebugComponent ALSDebugComponent = nullptr;
+    private UDebugComponent ALSDebugComponent = nullptr;
 
     UPROPERTY(NotVisible)
     private UTimelineComponent MantleTimeline = nullptr;
@@ -91,7 +91,7 @@ class UALSMantleComponentAS : UActorComponent {
             return;
 
         MantleTimeline = UTimelineComponent::Create(GetOwner(), n"MantleTimeline");
-        ALSDebugComponent = UALSDebugComponent::Get(OwnerCharacter);
+        ALSDebugComponent = UDebugComponent::Get(OwnerCharacter);
         MantleAssetResolver = NewObject(this, AssetResolverClass);
 
         AddTickPrerequisiteActor(OwnerCharacter); // Always tick after owner, so we'll use updated values
@@ -189,10 +189,10 @@ class UALSMantleComponentAS : UActorComponent {
                                                                   HitResult,
                                                                   true);
 
-            // TODO
-            /* if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
-                UALSDebugComponent::DrawDebugCapsuleTraceSingle(World, TraceStart, TraceEnd, CapsuleCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
-            } */
+            if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
+                const FCollisionShape CapsuleCollisionShape = FCollisionShape::MakeCapsule(traceSettings.ForwardTraceRadius, HalfHeight);
+                DebugUtils::DrawDebugCapsuleTraceSingle(TraceStart, TraceEnd, CapsuleCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
+            }
         }
 
         if (!HitResult.isValidBlockingHit() || OwnerCharacter.CharacterMovement.IsWalkable(HitResult)) {
@@ -229,10 +229,10 @@ class UALSMantleComponentAS : UActorComponent {
                                                         HitResult,
                                                         true);
 
-            // TODO
-            /* if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
-                UALSDebugComponent::DrawDebugSphereTraceSingle(World, TraceStart, TraceEnd, SphereCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
-            } */
+            if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
+                const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(traceSettings.DownwardTraceRadius);
+                DebugUtils::DrawDebugSphereTraceSingle(TraceStart, TraceEnd, SphereCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
+            }
         }
 
         if (!OwnerCharacter.CharacterMovement.IsWalkable(HitResult)) {

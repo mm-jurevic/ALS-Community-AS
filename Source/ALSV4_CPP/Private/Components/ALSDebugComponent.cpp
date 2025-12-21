@@ -7,6 +7,7 @@
 #include "Character/ALSBaseCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "DrawDebugHelpers.h"
+#include "KismetTraceUtils.h"
 
 bool UALSDebugComponent::bDebugView = false;
 bool UALSDebugComponent::bShowTraces = false;
@@ -270,25 +271,6 @@ void UALSDebugComponent::DrawDebugCapsuleTraceSingle(const UWorld* World,
 			DrawDebugLine(World, Start, End, TraceColor.ToFColor(true), bPersistent, LifeTime);
 		}
 	}
-}
-
-static void DrawDebugSweptSphere(const UWorld* InWorld,
-	                        FVector const& Start,
-	                        FVector const& End,
-	                        float Radius,
-	                        FColor const& Color,
-	                        bool bPersistentLines = false,
-	                        float LifeTime = -1.f,
-	                        uint8 DepthPriority = 0)
-{
-	FVector const TraceVec = End - Start;
-	float const Dist = TraceVec.Size();
-
-	FVector const Center = Start + TraceVec * 0.5f;
-	float const HalfHeight = (Dist * 0.5f) + Radius;
-
-	FQuat const CapsuleRot = FRotationMatrix::MakeFromZ(TraceVec).ToQuat();
-	DrawDebugCapsule(InWorld, Center, HalfHeight, Radius, CapsuleRot, Color, bPersistentLines, LifeTime, DepthPriority);
 }
 
 void UALSDebugComponent::DrawDebugSphereTraceSingle(const UWorld* World,

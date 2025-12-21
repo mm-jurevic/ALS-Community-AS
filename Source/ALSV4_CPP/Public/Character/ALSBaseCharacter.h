@@ -527,6 +527,7 @@ protected:
 
 	/** State Values */
 
+	// TODO private
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|State Values", ReplicatedUsing = OnRep_OverlayState)
 	EALSOverlayState OverlayState = EALSOverlayState::Default;
 

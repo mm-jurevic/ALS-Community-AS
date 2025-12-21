@@ -33,7 +33,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
     AALSBaseCharacter ControlledCharacter = nullptr;
 
     UPROPERTY(NotVisible)
-    private UALSDebugComponent ALSDebugComponent = nullptr;
+    private UDebugComponent ALSDebugComponent = nullptr;
 
     private FName NAME_CameraOffset_X = n"CameraOffset_X";
     private FName NAME_CameraOffset_Y = n"CameraOffset_Y";
@@ -78,7 +78,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
         SetActorLocation(TPSLoc);
         SmoothedPivotTarget.SetLocation(TPSLoc);
 
-        ALSDebugComponent = UALSDebugComponent::Get(ControlledCharacter);
+        ALSDebugComponent = UDebugComponent::Get(ControlledCharacter);
     }
 
     float GetCameraBehaviorParam(FName curveName) const {
@@ -137,10 +137,10 @@ class AALSCameraManagerAS : APlayerCameraManager {
 
         // Step 5: Calculate Target Camera Location. Get the Pivot location and apply camera relative offsets.
         TargetCameraLocation = Math::Lerp(PivotLocation + KismetMath::GetForwardVector(TargetCameraRotation) * GetCameraBehaviorParam(NAME_CameraOffset_X) +
-                                               KismetMath::GetRightVector(TargetCameraRotation) * GetCameraBehaviorParam(NAME_CameraOffset_Y) +
-                                               KismetMath::GetUpVector(TargetCameraRotation) * GetCameraBehaviorParam(NAME_CameraOffset_Z),
-                                           pivotTarget.Location + DebugViewOffset,
-                                           GetCameraBehaviorParam(NAME_Override_Debug));
+                                              KismetMath::GetRightVector(TargetCameraRotation) * GetCameraBehaviorParam(NAME_CameraOffset_Y) +
+                                              KismetMath::GetUpVector(TargetCameraRotation) * GetCameraBehaviorParam(NAME_CameraOffset_Z),
+                                          pivotTarget.Location + DebugViewOffset,
+                                          GetCameraBehaviorParam(NAME_Override_Debug));
 
         // Step 6: Trace for an object between the camera and character to apply a corrective offset.
         // Trace origins are set within the Character BP via the Camera Interface.
@@ -157,7 +157,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
         FHitResult hitResult;
         const bool bHit = System::SphereTraceSingle(TraceOrigin,
                                                     TargetCameraLocation,
-                                                    TraceRadius,
+                                                    TraceRadius, // TODO test
                                                     UCollisionProfile::ConvertToTraceType(traceChannel),
                                                     false,
                                                     actorsToIgnore,
@@ -165,19 +165,18 @@ class AALSCameraManagerAS : APlayerCameraManager {
                                                     hitResult,
                                                     true);
 
-        // TODO
-        /* if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
-            UALSDebugComponent::DrawDebugSphereTraceSingle(World,
-                                                           TraceOrigin,
-                                                           TargetCameraLocation,
-                                                           SphereCollisionShape,
-                                                           EDrawDebugTrace::ForOneFrame,
-                                                           bHit,
-                                                           HitResult,
-                                                           FLinearColor::Red,
-                                                           FLinearColor::Green,
-                                                           5.0f);
-        } */
+        if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
+            const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(TraceRadius);
+            DebugUtils::DrawDebugSphereTraceSingle(TraceOrigin,
+                                                   TargetCameraLocation,
+                                                   SphereCollisionShape,
+                                                   EDrawDebugTrace::ForOneFrame,
+                                                   bHit,
+                                                   hitResult,
+                                                   FLinearColor::Red,
+                                                   FLinearColor::Green,
+                                                   5.0f);
+        }
 
         if (hitResult.isValidBlockingHit()) {
             TargetCameraLocation += hitResult.Location - hitResult.TraceEnd;
@@ -189,8 +188,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
 
         const FTransform mixedTransform = KismetMath::TLerp(targetCameraTransform, FPTargetCameraTransform, GetCameraBehaviorParam(NAME_Weight_FirstPerson));
 
-        const FTransform targetTransform =
-            KismetMath::TLerp(mixedTransform, FTransform(DebugViewRotation, TargetCameraLocation, FVector::OneVector), GetCameraBehaviorParam(NAME_Override_Debug));
+        const FTransform targetTransform = KismetMath::TLerp(mixedTransform, FTransform(DebugViewRotation, TargetCameraLocation, FVector::OneVector), GetCameraBehaviorParam(NAME_Override_Debug));
 
         newCameraLocation = targetTransform.Location;
         newCameraRotation = targetTransform.Rotator();
