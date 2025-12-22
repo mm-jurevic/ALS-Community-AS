@@ -6,15 +6,10 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY(BindWidget)
-    UCanvasPanel MovablePanel1;
-
-    UPROPERTY(BindWidget)
-    UVerticalBox VerticalBox1;
+    UPROPERTY(BindWidget) UCanvasPanel MovablePanel1;
+    UPROPERTY(BindWidget) UVerticalBox VerticalBox1;
 
     UPROPERTY() private TSubclassOf<UOverlayStateButtonWidget> OverlayStateButtonWidgetClass;
-
-    // -------------------- Helpers --------------------
 
     // -------------------- Variables --------------------
 
@@ -23,26 +18,17 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     private EALSOverlayState CurrentOverlayState;
     private TArray<EALSOverlayState> OverlayStateEnumEntries;
 
-    // -------------------- Defaults --------------------
-
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
     void Construct() {
+        FillInEnumEntries();
+
         Character = Cast<AALSBaseCharacter>(GetOwningPlayer().ControlledPawn);
         CurrentOverlayState = Character.Get().OverlayState;
+
         CreateButtons();
         UpdateButtonFocus();
-
-        // Fill in enum entries;
-        // TODO test
-        OverlayStateEnumEntries.Empty();
-        auto loadedEnum = Cast<UEnum>(FSoftObjectPath(f"/Script/ALSV4_CPP.EALSOverlayState").ResolveObject());
-
-        // NumEnums() - 1 in order to not generate an entry for EState_Max
-        for (uint8 i = 0; i < uint8(loadedEnum.NumEnums() - 1); i++) {
-            OverlayStateEnumEntries.Add(EALSOverlayState(i));
-        }
     }
 
     UFUNCTION(BlueprintOverride)
@@ -66,7 +52,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
         if (currentIndex == -1)
             return;
 
-        const int delta = bUp ? 1 : -1;
+        const int delta = bUp ? -1 : 1;
         const int newIndex = (currentIndex + delta + num) % num;
 
         CurrentOverlayState = OverlayStateEnumEntries[newIndex];
@@ -75,9 +61,13 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     private void CreateButtons() {
         for (auto item : OverlayStateEnumEntries) {
+            // Get enum name
+            FString left;
+            FString right;
+            (f"{item}").Split("::", left, right);
+
             auto button = Cast<UOverlayStateButtonWidget>(WidgetBlueprint::CreateWidget(OverlayStateButtonWidgetClass, GetOwningPlayer()));
-            // TODO test
-            button.Text.SetText((f"{item}").toText());
+            button.Text.SetText(right.toText());
             VerticalBox1.AddChildToVerticalBox(button);
 
             FOverlayStateButtonParams params;
@@ -96,7 +86,15 @@ class UOverlayStateSwitcherWidget : UUserWidget {
         }
     }
 
-    // -------------------- Proxy functions --------------------
+    private void FillInEnumEntries() {
+        OverlayStateEnumEntries.Empty();
+        auto loadedEnum = Cast<UEnum>(FSoftObjectPath(f"/Script/ALSV4_CPP.EALSOverlayState").ResolveObject());
+
+        // NumEnums() - 1 in order to not generate an entry for EState_Max
+        for (uint8 i = 0; i < uint8(loadedEnum.NumEnums() - 1); i++) {
+            OverlayStateEnumEntries.Add(EALSOverlayState(i));
+        }
+    }
 }
 
 struct FOverlayStateButtonParams {

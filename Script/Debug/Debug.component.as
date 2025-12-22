@@ -3,28 +3,7 @@ class UDebugComponent : UActorComponent {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Debug")
-    AALSBaseCharacter OwnerCharacter;
-
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|Debug")
-    bool bSlomo = false;
-
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|Debug")
-    bool bShowHud = false;
-
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|Debug")
-    bool bShowCharacterInfo = false;
-
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|Debug")
-    USkeletalMesh DebugSkeletalMesh = nullptr;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Debug")
-    TArray<AALSBaseCharacter> AvailableDebugCharacters;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Debug")
-    AALSBaseCharacter DebugFocusCharacter = nullptr;
-
-    UPROPERTY() TSubclassOf<UUserWidget> HUDWidgetClass;
+    UPROPERTY() USkeletalMesh DebugSkeletalMesh = nullptr;
 
     UPROPERTY() private FLinearColor SkinColor = FLinearColor(0.761, 0.376, 0.25, 1);
     UPROPERTY() private FLinearColor DefaultColor = FLinearColor(0.259, 0.659, 1, 1);
@@ -41,9 +20,18 @@ class UDebugComponent : UActorComponent {
     UPROPERTY() private int PantsType = 2; // TODO: mb enum
 
     UPROPERTY() private USoundBase ClickSound;
+    UPROPERTY() TSubclassOf<UUserWidget> HUDWidgetClass;
     UPROPERTY() private TSubclassOf<UOverlayStateSwitcherWidget> OverlayStateSwitcherWidgetClass;
 
     // -------------------- Variables --------------------
+
+    UPROPERTY() AALSBaseCharacter OwnerCharacter; // TODO remove UPROPERTY
+    TArray<AALSBaseCharacter> AvailableDebugCharacters;
+    UPROPERTY() AALSBaseCharacter DebugFocusCharacter = nullptr; // TODO remove UPROPERTY
+
+    UPROPERTY() bool bSlomo = false; // TODO remove UPROPERTY
+    UPROPERTY() bool bShowHud = false; // TODO remove UPROPERTY
+    UPROPERTY() bool bShowCharacterInfo = false; // TODO remove UPROPERTY
 
     bool bDebugView = false;
     bool bShowTraces = false;

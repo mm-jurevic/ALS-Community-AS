@@ -230,8 +230,8 @@ class UALSMantleComponentAS : UActorComponent {
                                                         true);
 
             if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
-                const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(traceSettings.DownwardTraceRadius);
-                DebugUtils::DrawDebugSphereTraceSingle(TraceStart, TraceEnd, SphereCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
+                const FCollisionShape sphereCollisionShape = FCollisionShape::MakeSphere(traceSettings.DownwardTraceRadius);
+                DebugUtils::DrawDebugSphereTraceSingle(TraceStart, TraceEnd, sphereCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
             }
         }
 
