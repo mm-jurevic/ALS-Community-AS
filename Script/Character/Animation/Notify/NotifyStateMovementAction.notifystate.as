@@ -2,8 +2,7 @@ class UNotifyStateMovementAction : UAnimNotifyState {
 
     // ---------------- Properties ------------------------
 
-    UPROPERTY(Category = AnimNotify)
-    EALSMovementAction MovementAction = EALSMovementAction::None;
+    UPROPERTY() EALSMovementAction MovementAction = EALSMovementAction::None;
 
     // ---------------- Functions ------------------------
 
