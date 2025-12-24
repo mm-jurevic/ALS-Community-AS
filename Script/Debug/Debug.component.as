@@ -5,7 +5,10 @@ class UDebugComponent : UActorComponent {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY() USkeletalMesh DebugSkeletalMesh = nullptr;
+    UPROPERTY() private USkeletalMesh DebugSkeletalMesh;
+    UPROPERTY() private USoundBase ClickSound;
+    UPROPERTY() private TSubclassOf<UUserWidget> HUDWidgetClass;
+    UPROPERTY() private TSubclassOf<UOverlayStateSwitcherWidget> OverlayStateSwitcherWidgetClass;
 
     UPROPERTY() private FLinearColor SkinColor = FLinearColor(0.761, 0.376, 0.25, 1);
     UPROPERTY() private FLinearColor DefaultColor = FLinearColor(0.259, 0.659, 1, 1);
@@ -14,22 +17,18 @@ class UDebugComponent : UActorComponent {
     UPROPERTY() private FLinearColor PantsColor = FLinearColor(0, 0.5, 0.099, 1);
     UPROPERTY() private FLinearColor ShirtColor = FLinearColor::Black;
 
-    UPROPERTY() private bool bSolidColor = true;
+    UPROPERTY() private bool bSolidColor = false;
     UPROPERTY() private bool bShoes = true;
     UPROPERTY() private bool bGloves = true;
 
     UPROPERTY() private int ShirtType = 2; // TODO: mb enum
     UPROPERTY() private int PantsType = 2; // TODO: mb enum
 
-    UPROPERTY() private USoundBase ClickSound;
-    UPROPERTY() TSubclassOf<UUserWidget> HUDWidgetClass;
-    UPROPERTY() private TSubclassOf<UOverlayStateSwitcherWidget> OverlayStateSwitcherWidgetClass;
-
     // -------------------- Variables --------------------
 
-    UPROPERTY() AALSBaseCharacter OwnerCharacter;
-    TArray<AALSBaseCharacter> AvailableDebugCharacters;
-    private AALSBaseCharacter DebugFocusCharacter = nullptr;
+    private AALSBaseCharacter OwnerCharacter;
+    private TArray<AALSBaseCharacter> AvailableDebugCharacters;
+    private AALSBaseCharacter DebugFocusCharacter;
 
     private bool bSlomo = false;
     private bool bShowHud = false;
@@ -38,19 +37,16 @@ class UDebugComponent : UActorComponent {
     access: PrivateSet bool bShowTraces = false;
     private bool bShowDebugShapes = false;
     private bool bShowLayerColors = false;
-
-    bool bNeedsColorReset = false;
-    bool bDebugMeshVisible = false;
-
-    USkeletalMesh DefaultSkeletalMesh = nullptr;
+    private bool bNeedsColorReset = false;
+    private bool bDebugMeshVisible = false;
+    private bool bOverlayMenuOpen = false;
 
     /// Stores the index, which is used to select the next focused debug ALSBaseCharacter.
     /// If no characters where found during BeginPlay the value should be set to INDEX_NONE.
-    int32 FocusedDebugCharacterIndex = -1;
+    private int32 FocusedDebugCharacterIndex = -1;
 
-    private UOverlayStateSwitcherWidget OverlaySwitcher = nullptr;
-
-    private bool bOverlayMenuOpen = false;
+    private UOverlayStateSwitcherWidget OverlaySwitcher;
+    private USkeletalMesh DefaultSkeletalMesh;
 
     // Dynamic materials
     private UMaterialInstanceDynamic Head;
@@ -347,9 +343,7 @@ class UDebugComponent : UActorComponent {
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    void ToggleHud() {
-        bShowHud = !bShowHud;
-    }
+    void ToggleHud() { bShowHud = !bShowHud; }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
     void ToggleDebugView() {
@@ -405,24 +399,16 @@ class UDebugComponent : UActorComponent {
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    void ToggleTraces() {
-        bShowTraces = !bShowTraces;
-    }
+    void ToggleTraces() { bShowTraces = !bShowTraces; }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    void ToggleDebugShapes() {
-        bShowDebugShapes = !bShowDebugShapes;
-    }
+    void ToggleDebugShapes() { bShowDebugShapes = !bShowDebugShapes; }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    void ToggleLayerColors() {
-        bShowLayerColors = !bShowLayerColors;
-    }
+    void ToggleLayerColors() { bShowLayerColors = !bShowLayerColors; }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    void ToggleCharacterInfo() {
-        bShowCharacterInfo = !bShowCharacterInfo;
-    }
+    void ToggleCharacterInfo() { bShowCharacterInfo = !bShowCharacterInfo; }
 
     DebugParams GetCurrentDebugParams() const {
         DebugParams result;
