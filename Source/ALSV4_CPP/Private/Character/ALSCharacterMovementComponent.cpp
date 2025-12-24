@@ -3,9 +3,9 @@
 
 
 #include "Character/ALSCharacterMovementComponent.h"
-#include "Character/ALSBaseCharacter.h"
 
 #include "Curves/CurveVector.h"
+#include "GameFramework/Character.h"
 
 UALSCharacterMovementComponent::UALSCharacterMovementComponent(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
