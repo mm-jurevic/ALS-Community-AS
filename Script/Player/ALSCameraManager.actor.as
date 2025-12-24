@@ -165,7 +165,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
                                                     hitResult,
                                                     true);
 
-        if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
+        if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
             const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(TraceRadius);
             DebugUtils::DrawDebugSphereTraceSingle(TraceOrigin,
                                                    TargetCameraLocation,

@@ -1,6 +1,8 @@
 UCLASS(Abstract)
 class UDebugComponent : UActorComponent {
 
+    access PrivateSet = private, *(readonly);
+
     // -------------------- Properties --------------------
 
     UPROPERTY() USkeletalMesh DebugSkeletalMesh = nullptr;
@@ -25,18 +27,17 @@ class UDebugComponent : UActorComponent {
 
     // -------------------- Variables --------------------
 
-    UPROPERTY() AALSBaseCharacter OwnerCharacter; // TODO remove UPROPERTY
+    UPROPERTY() AALSBaseCharacter OwnerCharacter;
     TArray<AALSBaseCharacter> AvailableDebugCharacters;
-    UPROPERTY() AALSBaseCharacter DebugFocusCharacter = nullptr; // TODO remove UPROPERTY
+    private AALSBaseCharacter DebugFocusCharacter = nullptr;
 
-    UPROPERTY() bool bSlomo = false; // TODO remove UPROPERTY
-    UPROPERTY() bool bShowHud = false; // TODO remove UPROPERTY
-    UPROPERTY() bool bShowCharacterInfo = false; // TODO remove UPROPERTY
-
-    bool bDebugView = false;
-    bool bShowTraces = false;
-    bool bShowDebugShapes = false;
-    bool bShowLayerColors = false;
+    private bool bSlomo = false;
+    private bool bShowHud = false;
+    private bool bShowCharacterInfo = false;
+    private bool bDebugView = false;
+    access: PrivateSet bool bShowTraces = false;
+    private bool bShowDebugShapes = false;
+    private bool bShowLayerColors = false;
 
     bool bNeedsColorReset = false;
     bool bDebugMeshVisible = false;
@@ -423,24 +424,18 @@ class UDebugComponent : UActorComponent {
         bShowCharacterInfo = !bShowCharacterInfo;
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    bool GetDebugView() {
-        return bDebugView;
-    }
+    DebugParams GetCurrentDebugParams() const {
+        DebugParams result;
+        result.DebugFocusCharacter = DebugFocusCharacter;
+        result.bSlomo = bSlomo;
+        result.bShowHud = bShowHud;
+        result.bShowCharacterInfo = bShowCharacterInfo;
+        result.bDebugView = bDebugView;
+        result.bShowTraces = bShowTraces;
+        result.bShowDebugShapes = bShowDebugShapes;
+        result.bShowLayerColors = bShowLayerColors;
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    bool GetShowTraces() {
-        return bShowTraces;
-    }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    bool GetShowDebugShapes() {
-        return bShowDebugShapes;
-    }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    bool GetShowLayerColors() {
-        return bShowLayerColors;
+        return result;
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")

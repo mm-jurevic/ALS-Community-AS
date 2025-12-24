@@ -189,7 +189,7 @@ class UALSMantleComponentAS : UActorComponent {
                                                                   HitResult,
                                                                   true);
 
-            if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
+            if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
                 const FCollisionShape CapsuleCollisionShape = FCollisionShape::MakeCapsule(traceSettings.ForwardTraceRadius, HalfHeight);
                 DebugUtils::DrawDebugCapsuleTraceSingle(TraceStart, TraceEnd, CapsuleCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
             }
@@ -229,7 +229,7 @@ class UALSMantleComponentAS : UActorComponent {
                                                         HitResult,
                                                         true);
 
-            if (ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces()) {
+            if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
                 const FCollisionShape sphereCollisionShape = FCollisionShape::MakeSphere(traceSettings.DownwardTraceRadius);
                 DebugUtils::DrawDebugSphereTraceSingle(TraceStart, TraceEnd, sphereCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
             }
@@ -247,7 +247,7 @@ class UALSMantleComponentAS : UActorComponent {
         // If so, set that location as the Target Transform and calculate the mantle height.
         const FVector CapsuleLocationFBase = ALSMath::GetCapsuleLocationFromBaseAS(DownTraceLocation, 2.0f, OwnerCharacter.CapsuleComponent);
         const bool bCapsuleHasRoom =
-            ALSMath::CapsuleHasRoomCheckAS(OwnerCharacter.CapsuleComponent, CapsuleLocationFBase, 0.0f, 0.0f, debugType, ALSDebugComponent.isValid() && ALSDebugComponent.GetShowTraces());
+            ALSMath::CapsuleHasRoomCheckAS(OwnerCharacter.CapsuleComponent, CapsuleLocationFBase, 0.0f, 0.0f, debugType, ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces);
 
         if (!bCapsuleHasRoom) {
             // Capsule doesn't have enough room to mantle

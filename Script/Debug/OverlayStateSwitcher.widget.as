@@ -64,7 +64,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
             // Get enum name
             FString left;
             FString right;
-            (f"{item}").Split("::", left, right);
+            (f"{item}").Split("::", left, right); // TODO: after moving to EOverlayState, get name from OverlayState namespace
 
             auto button = Cast<UOverlayStateButtonWidget>(WidgetBlueprint::CreateWidget(OverlayStateButtonWidgetClass, GetOwningPlayer()));
             button.Text.SetText(right.toText());
