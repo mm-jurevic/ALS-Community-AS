@@ -1,5 +1,23 @@
 class UALSMantleAssetResolver : UMantleAssetResolverBase {
 
+    UPROPERTY(EditDefaultsOnly)
+    protected FALSMantleAssetAS Mantle_2m_Default;
+
+    UPROPERTY(EditDefaultsOnly)
+    protected FALSMantleAssetAS Mantle_1m_Default;
+
+    UPROPERTY(EditDefaultsOnly)
+    protected FALSMantleAssetAS Mantle_1m_LH;
+
+    UPROPERTY(EditDefaultsOnly)
+    protected FALSMantleAssetAS Mantle_1m_2H;
+
+    UPROPERTY(EditDefaultsOnly)
+    protected FALSMantleAssetAS Mantle_1m_RH;
+
+    UPROPERTY(EditDefaultsOnly)
+    protected FALSMantleAssetAS Mantle_1m_Box;
+
     FALSMantleAssetAS GetMantleAsset(EALSMantleType mantleType, EALSOverlayState currentOverlayState) override {
         switch (mantleType) {
         case EALSMantleType::HighMantle:

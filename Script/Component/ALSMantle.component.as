@@ -35,7 +35,7 @@ class UALSMantleComponentAS : UActorComponent {
     protected FALSMantleParamsAS MantleParams;
 
     UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
-    protected FALSComponentAndTransformAS MantleLedgeLS;
+    protected FComponentAndTransform MantleLedgeLS;
 
     UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
     protected FTransform MantleTarget = FTransform::Identity;
@@ -147,12 +147,12 @@ class UALSMantleComponentAS : UActorComponent {
 
     /** Mantling*/
     UFUNCTION(Server)
-    protected void Server_MantleStart(float MantleHeight, FALSComponentAndTransformAS MantleLedgeWS, EALSMantleType MantleType) {
+    protected void Server_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
         Multicast_MantleStart(MantleHeight, MantleLedgeWS, MantleType);
     }
 
     UFUNCTION(NetMulticast)
-    protected void Multicast_MantleStart(float MantleHeight, FALSComponentAndTransformAS MantleLedgeWS, EALSMantleType MantleType) {
+    protected void Multicast_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
         if (OwnerCharacter.isValid() && !OwnerCharacter.IsLocallyControlled()) {
             MantleStart(MantleHeight, MantleLedgeWS, MantleType);
         }
@@ -267,7 +267,7 @@ class UALSMantleComponentAS : UActorComponent {
         }
 
         // Step 5: If everything checks out, start the Mantle
-        FALSComponentAndTransformAS MantleWS;
+        FComponentAndTransform MantleWS;
         MantleWS.Component = HitComponent;
         MantleWS.Transform = TargetTransform;
         MantleStart(MantleHeight, MantleWS, MantleType);
@@ -277,7 +277,7 @@ class UALSMantleComponentAS : UActorComponent {
     }
 
     UFUNCTION()
-    private void MantleStart(float mantleHeight, const FALSComponentAndTransformAS mantleLedgeWS, EALSMantleType mantleType) {
+    private void MantleStart(float mantleHeight, const FComponentAndTransform mantleLedgeWS, EALSMantleType mantleType) {
         if (OwnerCharacter == nullptr || mantleLedgeWS.Component.isNotValid() || MantleTimeline.isNotValid())
             return;
 
