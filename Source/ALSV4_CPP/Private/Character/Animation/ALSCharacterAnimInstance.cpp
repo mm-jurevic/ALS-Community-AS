@@ -6,7 +6,6 @@
 
 #include "Character/ALSBaseCharacter.h"
 #include "Library/ALSMathLibrary.h"
-#include "Components/ALSDebugComponent.h"
 #include "Curves/CurveFloat.h"
 #include "Curves/CurveVector.h"
 #include "Engine/World.h"
@@ -62,7 +61,7 @@ void UALSCharacterAnimInstance::NativeBeginPlay()
 	// This is the reason why it is tried here to get the ALS debug component.
 	if (APawn* Owner = TryGetPawnOwner())
 	{
-		ALSDebugComponent = Owner->FindComponentByClass<UALSDebugComponent>();
+		// ALSDebugComponent = Owner->FindComponentByClass<UALSDebugComponent>();
 	}
 }
 
@@ -492,7 +491,7 @@ void UALSCharacterAnimInstance::SetFootOffsets(float DeltaSeconds, FName EnableF
 	                                                  TraceEnd,
 	                                                  ECC_Visibility, Params);
 
-	if (ALSDebugComponent && ALSDebugComponent->GetShowTraces())
+	/*if (ALSDebugComponent && ALSDebugComponent->GetShowTraces())
 	{
 		UALSDebugComponent::DrawDebugLineTraceSingle(
 			World,
@@ -504,7 +503,7 @@ void UALSCharacterAnimInstance::SetFootOffsets(float DeltaSeconds, FName EnableF
 			FLinearColor::Red,
 			FLinearColor::Green,
 			5.0f);
-	}
+	}*/
 
 	FRotator TargetRotOffset = FRotator::ZeroRotator;
 	if (Character->GetCharacterMovement()->IsWalkable(HitResult))
@@ -816,7 +815,7 @@ float UALSCharacterAnimInstance::CalculateLandPrediction() const
 	const bool bHit = World->SweepSingleByChannel(HitResult, CapsuleWorldLoc, CapsuleWorldLoc + TraceLength, FQuat::Identity,
 	                                              ECC_Visibility, CapsuleCollisionShape, Params);
 
-	if (ALSDebugComponent && ALSDebugComponent->GetShowTraces())
+	/*if (ALSDebugComponent && ALSDebugComponent->GetShowTraces())
 	{
 		UALSDebugComponent::DrawDebugCapsuleTraceSingle(World,
 		                                                CapsuleWorldLoc,
@@ -828,7 +827,7 @@ float UALSCharacterAnimInstance::CalculateLandPrediction() const
 		                                                FLinearColor::Red,
 		                                                FLinearColor::Green,
 		                                                5.0f);
-	}
+	}*/
 
 	if (Character->GetCharacterMovement()->IsWalkable(HitResult))
 	{

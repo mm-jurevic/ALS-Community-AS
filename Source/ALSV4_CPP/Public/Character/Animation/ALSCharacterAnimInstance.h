@@ -297,6 +297,5 @@ private:
 
 	bool bCanPlayDynamicTransition = true;
 
-	UPROPERTY()
-	TObjectPtr<UALSDebugComponent> ALSDebugComponent = nullptr;
+	// TObjectPtr<UALSDebugComponent> ALSDebugComponent = nullptr;
 };

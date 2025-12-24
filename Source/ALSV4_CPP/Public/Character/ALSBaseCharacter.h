@@ -5,7 +5,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Components/TimelineComponent.h"
 #include "Library/ALSCharacterEnumLibrary.h"
 #include "Library/ALSCharacterStructLibrary.h"
 #include "Engine/DataTable.h"
@@ -14,7 +13,6 @@
 #include "ALSBaseCharacter.generated.h"
 
 // forward declarations
-class UALSDebugComponent;
 class UAnimMontage;
 class UALSPlayerCameraBehavior;
 enum class EVisibilityBasedAnimTickOption : uint8;
@@ -639,7 +637,7 @@ protected:
 	/** We won't use curve based movement and a few other features on networked games */
 	bool bEnableNetworkOptimizations = false;
 
-private:
-	UPROPERTY()
-	TObjectPtr<UALSDebugComponent> ALSDebugComponent = nullptr;
+// private:
+// 	UPROPERTY()
+// 	TObjectPtr<UALSDebugComponent> ALSDebugComponent = nullptr;
 };

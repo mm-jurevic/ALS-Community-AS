@@ -5,9 +5,7 @@
 #include "Character/ALSBaseCharacter.h"
 
 
-#include "Character/Animation/ALSCharacterAnimInstance.h"
 #include "Library/ALSMathLibrary.h"
-#include "Components/ALSDebugComponent.h"
 
 #include "Components/CapsuleComponent.h"
 #include "Curves/CurveFloat.h"
@@ -115,7 +113,7 @@ void AALSBaseCharacter::BeginPlay()
 
 	MyCharacterMovementComponent->SetMovementSettings(GetTargetMovementSettings());
 
-	ALSDebugComponent = FindComponentByClass<UALSDebugComponent>();
+	// ALSDebugComponent = FindComponentByClass<UALSDebugComponent>();
 }
 
 void AALSBaseCharacter::Tick(float DeltaTime)
@@ -713,7 +711,7 @@ void AALSBaseCharacter::SetActorLocationDuringRagdoll(float DeltaTime)
 	const bool bHit = World->LineTraceSingleByChannel(HitResult, TargetRagdollLocation, TraceVect,
 	                                                  ECC_Visibility, Params);
 
-	if (ALSDebugComponent && ALSDebugComponent->GetShowTraces())
+	/*if (ALSDebugComponent && ALSDebugComponent->GetShowTraces())
 	{
 		UALSDebugComponent::DrawDebugLineTraceSingle(World,
 		                                             TargetRagdollLocation,
@@ -724,7 +722,7 @@ void AALSBaseCharacter::SetActorLocationDuringRagdoll(float DeltaTime)
 		                                             FLinearColor::Red,
 		                                             FLinearColor::Green,
 		                                             1.0f);
-	}
+	}*/
 
 	bRagdollOnGround = HitResult.IsValidBlockingHit();
 	FVector NewRagdollLoc = TargetRagdollLocation;
