@@ -12,6 +12,9 @@ class AALSCharacterAS : AALSBaseCharacter {
     UPROPERTY(DefaultComponent, Attach = HeldObjectRoot, EditAnywhere, BlueprintReadWrite, Category = "ALS|Component")
     UStaticMeshComponent StaticMesh;
 
+    UPROPERTY(DefaultComponent)
+    UFootstepComponent FootstepComp;
+
     // -------------------- Variables --------------------
 
     private bool bNeedsColorReset = false;
