@@ -3,7 +3,6 @@
  */
 class FootstepNotify : UAnimNotify {
 
-    // const FName NAME_Mask_FootstepSound("Mask_FootstepSound");
     const FName NAME_FootstepType("FootstepType");
     const FName NAME_Foot_R("Foot_R");
 
@@ -47,8 +46,7 @@ class FootstepNotify : UAnimNotify {
             return false;
         }
 
-
-        FFootstepData params;
+        FFootstepParams params;
         params.FootSocketName = FootSocketName;
         params.TraceChannel = TraceChannel;
         params.DrawDebugType = DrawDebugType;
@@ -65,132 +63,7 @@ class FootstepNotify : UAnimNotify {
         params.PitchMultiplier = PitchMultiplier;
         params.bSpawnNiagara = bSpawnNiagara;
 
-
         footstepComponent.OnFootstep(meshComp, params);
-
-        // if (meshOwner.HitDataTable.isValid()) {
-        //     check(World.isValid());
-
-        //     const FVector footLocation = meshComp.GetSocketLocation(FootSocketName);
-        //     const FRotator FootRotation = meshComp.GetSocketRotation(FootSocketName);
-        //     const FVector traceEnd = footLocation - meshOwner.GetActorUpVector() * TraceLength;
-
-        //     FHitResult hit;
-
-        //     if (System::LineTraceSingle(footLocation, traceEnd, TraceChannel, true, meshOwner.GetAttachedActors(true), DrawDebugType, hit, true)) {
-        //         if (hit.PhysMaterial.isNotValid())
-        //             return false;
-
-        //         const EPhysicalSurface surfaceType = hit.PhysMaterial.SurfaceType;
-
-        //         TArray<FHitFXTableRow> hitFXRows;
-        //         hitFXRows.Reset();
-
-        //         meshOwner.HitDataTable.GetAllRows(hitFXRows);
-
-        //         FHitFXTableRow hitFX;
-        //         bool bFound = false;
-        //         for (auto it : hitFXRows) {
-        //             if (it.SurfaceType == surfaceType) {
-        //                 hitFX = it;
-        //                 bFound = true;
-        //             }
-        //         }
-        //         if (!bFound) {
-        //             for (auto it : hitFXRows) {
-        //                 if (it.SurfaceType == EPhysicalSurface::SurfaceType_Default) {
-        //                     hitFX = it;
-        //                     bFound = true;
-        //                 }
-        //             }
-        //         }
-
-        //         if (!bFound)
-        //             return false;
-
-        //         // SOUND
-
-        //         if (bSpawnSound && System::LoadAsset_Blocking(hitFX.Sound).isValid()) {
-        //             UAudioComponent SpawnedSound = nullptr;
-
-        //             const float MaskCurveValue = meshComp.GetAnimInstance().GetCurveValue(NAME_Mask_FootstepSound);
-        //             const float FinalVolMult = bOverrideMaskCurve ? VolumeMultiplier : VolumeMultiplier * (1.0f - MaskCurveValue);
-
-        //             switch (hitFX.SoundSpawnType) {
-        //             case EALSSpawnType::Location:
-        //                 SpawnedSound = Gameplay::SpawnSoundAtLocation(hitFX.Sound.Get(), hit.Location + hitFX.SoundLocationOffset, hitFX.SoundRotationOffset, FinalVolMult, PitchMultiplier);
-        //                 break;
-
-        //             case EALSSpawnType::Attached:
-        //                 SpawnedSound = Gameplay::SpawnSoundAttached(hitFX.Sound.Get(),
-        //                                                             meshComp,
-        //                                                             FootSocketName,
-        //                                                             hitFX.SoundLocationOffset,
-        //                                                             hitFX.SoundRotationOffset,
-        //                                                             hitFX.SoundAttachmentType,
-        //                                                             true,
-        //                                                             FinalVolMult,
-        //                                                             PitchMultiplier);
-        //                 break;
-        //             }
-        //             if (SpawnedSound.isValid()) {
-        //                 SpawnedSound.SetIntParameter(SoundParameterName, int(FootstepType));
-        //             }
-        //         }
-
-        //         // FX
-
-        //         if (bSpawnNiagara && System::LoadAsset_Blocking(hitFX.NiagaraSystem).isValid()) {
-        //             UNiagaraComponent SpawnedParticle = nullptr;
-        //             const FVector Location = hit.Location + meshOwner.ActorTransform.TransformVector(hitFX.DecalLocationOffset);
-
-        //             switch (hitFX.NiagaraSpawnType) {
-        //             case EALSSpawnType::Location:
-        //                 SpawnedParticle = Niagara::SpawnSystemAtLocation(hitFX.NiagaraSystem.Get(), Location, FootRotation + hitFX.NiagaraRotationOffset);
-        //                 break;
-
-        //             case EALSSpawnType::Attached:
-        //                 SpawnedParticle = Niagara::SpawnSystemAttached(hitFX.NiagaraSystem.Get(),
-        //                                                                meshComp,
-        //                                                                FootSocketName,
-        //                                                                hitFX.NiagaraLocationOffset,
-        //                                                                hitFX.NiagaraRotationOffset,
-        //                                                                hitFX.NiagaraAttachmentType,
-        //                                                                true);
-        //                 break;
-        //             }
-        //         }
-
-        //         // DECAL
-
-        //         if (bSpawnDecal && System::LoadAsset_Blocking(hitFX.DecalMaterial).isValid()) {
-        //             const FVector Location = hit.Location + meshOwner.ActorTransform.TransformVector(hitFX.DecalLocationOffset);
-
-        //             const FVector DecalSize =
-        //                 FVector(bMirrorDecalX ? -hitFX.DecalSize.X : hitFX.DecalSize.X, bMirrorDecalY ? -hitFX.DecalSize.Y : hitFX.DecalSize.Y, bMirrorDecalZ ? -hitFX.DecalSize.Z :
-        //                 hitFX.DecalSize.Z);
-
-        //             UDecalComponent SpawnedDecal = nullptr;
-
-        //             switch (hitFX.DecalSpawnType) {
-        //             case EALSSpawnType::Location:
-        //                 SpawnedDecal = Gameplay::SpawnDecalAtLocation(hitFX.DecalMaterial.Get(), DecalSize, Location, FootRotation + hitFX.DecalRotationOffset, hitFX.DecalLifeSpan);
-        //                 break;
-
-        //             case EALSSpawnType::Attached:
-        //                 SpawnedDecal = Gameplay::SpawnDecalAttached(hitFX.DecalMaterial.Get(),
-        //                                                             DecalSize,
-        //                                                             hit.Component,
-        //                                                             NAME_None,
-        //                                                             Location,
-        //                                                             FootRotation + hitFX.DecalRotationOffset,
-        //                                                             hitFX.DecalAttachmentType,
-        //                                                             hitFX.DecalLifeSpan);
-        //                 break;
-        //             }
-        //         }
-        //     }
-        // }
 
         return true;
     }

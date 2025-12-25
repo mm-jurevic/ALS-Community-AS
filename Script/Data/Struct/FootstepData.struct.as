@@ -1,4 +1,4 @@
-struct FFootstepData {
+struct FFootstepParams {
 
     FName FootSocketName;
     ETraceTypeQuery TraceChannel;

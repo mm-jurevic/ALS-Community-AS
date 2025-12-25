@@ -13,7 +13,7 @@ class AALSCharacterAS : AALSBaseCharacter {
     UStaticMeshComponent StaticMesh;
 
     UPROPERTY(DefaultComponent)
-    UFootstepComponent FootstepComp;
+    UFootstepComponent FootstepComponent;
 
     // -------------------- Variables --------------------
 
