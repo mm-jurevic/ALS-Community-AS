@@ -3,12 +3,15 @@ class AALSCharacterAS : AALSBaseCharacter {
 
     // -------------------- Properties --------------------
 
+    // TODO: Move to Equipment component
     UPROPERTY(DefaultComponent, Attach = CharacterMesh0, EditAnywhere, BlueprintReadWrite, Category = "ALS|Component")
     USceneComponent HeldObjectRoot;
 
+    // TODO: Move to Equipment component
     UPROPERTY(DefaultComponent, Attach = HeldObjectRoot, EditAnywhere, BlueprintReadWrite, Category = "ALS|Component")
     USkeletalMeshComponent SkeletalMesh;
 
+    // TODO: Move to Equipment component
     UPROPERTY(DefaultComponent, Attach = HeldObjectRoot, EditAnywhere, BlueprintReadWrite, Category = "ALS|Component")
     UStaticMeshComponent StaticMesh;
 
@@ -46,9 +49,9 @@ class AALSCharacterAS : AALSBaseCharacter {
 
         if (newStaticMesh.isValid()) {
             StaticMesh.SetStaticMesh(newStaticMesh);
-        } else if (IsValid(newSkeletalMesh)) {
+        } else if (newSkeletalMesh.isValid()) {
             SkeletalMesh.SetSkeletalMeshAsset(newSkeletalMesh);
-            if (IsValid(newAnimClass)) {
+            if (newAnimClass.isValid()) {
                 SkeletalMesh.SetAnimInstanceClass(newAnimClass);
             }
         }
