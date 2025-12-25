@@ -41,8 +41,11 @@ class FootstepNotify : UAnimNotify {
 
         auto footstepComponent = UFootstepComponent::Get(meshComp.GetOwner());
         if (footstepComponent.isNotValid()) {
+
+#if EDITOR
             // Play test sound in editor
             Gameplay::SpawnSound2D(System::LoadAsset_Blocking(TestSound));
+#endif
             return false;
         }
 
