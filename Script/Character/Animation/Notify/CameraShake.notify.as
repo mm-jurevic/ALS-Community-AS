@@ -5,11 +5,8 @@ class CameraShakeNotify : UAnimNotify {
 
     // ---------------- Properties ------------------------
 
-    UPROPERTY()
-    TSubclassOf<UCameraShakeBase> ShakeClass;
-
-    UPROPERTY()
-    float Scale = 1.0;
+    UPROPERTY() TSubclassOf<UCameraShakeBase> ShakeClass;
+    UPROPERTY() float Scale = 1.0;
 
     // ---------------- Functions ------------------------
 
