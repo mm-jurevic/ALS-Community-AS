@@ -1,7 +1,7 @@
 /**
  * Main anim instance class for character
  */
- UCLASS(Abstract)
+UCLASS(Abstract)
 class UALSCharacterAnim : UAnimInstance {
 
     const FName NAME_BasePose_CLF("BasePose_CLF");
@@ -309,24 +309,24 @@ class UALSCharacterAnim : UAnimInstance {
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Animation")
-    void PlayTransition(FALSDynamicMontageParams Parameters) {
-        PlaySlotAnimationAsDynamicMontage(Parameters.Animation, NAME_Grounded___Slot, Parameters.BlendInTime, Parameters.BlendOutTime, Parameters.PlayRate, 1, 0.0f, Parameters.StartTime);
+    void PlayTransition(UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
+        PlaySlotAnimationAsDynamicMontage(Animation, NAME_Grounded___Slot, BlendInTime, BlendOutTime, PlayRate, 1, 0.0f, StartTime);
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Animation")
-    void PlayTransitionChecked(FALSDynamicMontageParams Parameters) {
+    void PlayTransitionChecked(UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
         if (Stance == EALSStance::Standing && !Grounded.bShouldMove) {
-            PlayTransition(Parameters);
+            PlayTransition(Animation, BlendInTime, BlendOutTime, PlayRate, StartTime);
         }
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Animation")
-    void PlayDynamicTransition(float ReTriggerDelay, FALSDynamicMontageParams Parameters) {
+    void PlayDynamicTransition(float ReTriggerDelay, UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
         if (bCanPlayDynamicTransition) {
             bCanPlayDynamicTransition = false;
 
             // Play Dynamic Additive Transition Animation
-            PlayTransition(Parameters);
+            PlayTransition(Animation, BlendInTime, BlendOutTime, PlayRate, StartTime);
 
             PlayDynamicTransitionTimer = System::SetTimer(this, n"PlayDynamicTransitionDelay", ReTriggerDelay, false);
         }
@@ -770,13 +770,7 @@ class UALSCharacterAnim : UAnimInstance {
 
         float Distance = (SocketTransformB.GetLocation() - SocketTransformA.GetLocation()).Size();
         if (Distance > Config.DynamicTransitionThreshold) {
-            FALSDynamicMontageParams Params;
-            Params.Animation = TransitionAnim_R;
-            Params.BlendInTime = 0.2f;
-            Params.BlendOutTime = 0.2f;
-            Params.PlayRate = 1.5f;
-            Params.StartTime = 0.8f;
-            PlayDynamicTransition(0.1f, Params);
+            PlayDynamicTransition(ReTriggerDelay = 0.1, Animation = TransitionAnim_R, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.8);
         }
 
         SocketTransformA = GetOwningComponent().GetSocketTransform(IkFootR_BoneName, ERelativeTransformSpace::RTS_Component);
@@ -784,13 +778,7 @@ class UALSCharacterAnim : UAnimInstance {
 
         Distance = (SocketTransformB.GetLocation() - SocketTransformA.GetLocation()).Size();
         if (Distance > Config.DynamicTransitionThreshold) {
-            FALSDynamicMontageParams Params;
-            Params.Animation = TransitionAnim_L;
-            Params.BlendInTime = 0.2f;
-            Params.BlendOutTime = 0.2f;
-            Params.PlayRate = 1.5f;
-            Params.StartTime = 0.8f;
-            PlayDynamicTransition(0.1, Params);
+            PlayDynamicTransition(ReTriggerDelay = 0.1, Animation = TransitionAnim_L, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.8);
         }
     }
 
@@ -1022,14 +1010,10 @@ class UALSCharacterAnim : UAnimInstance {
     protected bool IsMovementActionNone() const { return MovementAction == EALSMovementAction::None; }
 
     UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
-    protected bool IsOverlayState(EALSOverlayState InState) {
-        return OverlayState == InState;
-    }
+    protected bool IsOverlayState(EALSOverlayState InState) { return OverlayState == InState; }
 
     UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
-    protected bool IsNotOverlayState(EALSOverlayState InState) {
-        return OverlayState != InState;
-    }
+    protected bool IsNotOverlayState(EALSOverlayState InState) { return OverlayState != InState; }
 
     //// Anim notify
 
@@ -1037,251 +1021,76 @@ class UALSCharacterAnim : UAnimInstance {
 
     /* Stop Transition/Turn Animations */
 
-    UFUNCTION()
-    protected void AnimNotify_StopTransition() {
+    UFUNCTION() protected void AnimNotify_StopTransition() {
         StopSlotAnimation(0.2, NAME_Grounded___Slot);
         StopSlotAnimation(0.2, NAME__TransitionSlot_N_TurnRotate);
         StopSlotAnimation(0.2, NAME__TransitionSlot_CLF_TurnRotate);
     }
 
-
     /* Set / Reset Grounded Entry State */
-    UFUNCTION()
-    protected void AnimNotify_Reset_GroundedEntryState() {
-        SetGroundedEntryState(EALSGroundedEntryState::None);
-    }
+    UFUNCTION() protected void AnimNotify_Reset_GroundedEntryState() { SetGroundedEntryState(EALSGroundedEntryState::None); }
 
     /// Cycle Blending Notify Events
 
     /* Pivot */
-    UFUNCTION()
-    protected void AnimNotify_Pivot() {
-        OnPivot();
-    }
-
+    UFUNCTION() protected void AnimNotify_Pivot() { OnPivot(); }
     /* Set Tracked Hips Direction F */
-    UFUNCTION()
-    protected void AnimNotify_Hips_F() {
-        SetTrackedHipsDirection(EALSHipsDirection::F);
-    }
-
+    UFUNCTION() protected void AnimNotify_Hips_F() { SetTrackedHipsDirection(EALSHipsDirection::F); }
     /* Set Tracked Hips Direction B */
-    UFUNCTION()
-    protected void AnimNotify_Hips_B() {
-        SetTrackedHipsDirection(EALSHipsDirection::B);
-    }
-
+    UFUNCTION() protected void AnimNotify_Hips_B() { SetTrackedHipsDirection(EALSHipsDirection::B); }
     /* Set Tracked Hips Direction LF */
-    UFUNCTION()
-    protected void AnimNotify_Hips_LF() {
-        SetTrackedHipsDirection(EALSHipsDirection::LF);
-    }
-
+    UFUNCTION() protected void AnimNotify_Hips_LF() { SetTrackedHipsDirection(EALSHipsDirection::LF); }
     /* Set Tracked Hips Direction LB */
-    UFUNCTION()
-    protected void AnimNotify_Hips_LB() {
-        SetTrackedHipsDirection(EALSHipsDirection::LB);
-    }
-
+    UFUNCTION() protected void AnimNotify_Hips_LB() { SetTrackedHipsDirection(EALSHipsDirection::LB); }
     /* Set Tracked Hips Direction RF */
-    UFUNCTION()
-    protected void AnimNotify_Hips_RF() {
-        SetTrackedHipsDirection(EALSHipsDirection::RF);
-    }
-
+    UFUNCTION() protected void AnimNotify_Hips_RF() { SetTrackedHipsDirection(EALSHipsDirection::RF); }
     /* Set Tracked Hips Direction RB */
-    UFUNCTION()
-    protected void AnimNotify_Hips_RB() {
-        SetTrackedHipsDirection(EALSHipsDirection::RB);
-    }
+    UFUNCTION() protected void AnimNotify_Hips_RB() { SetTrackedHipsDirection(EALSHipsDirection::RB); }
 
     /// Anim Notify Transition Events
 
     // Stopping Transitions
 
     /* ->N Stop R */
-    UFUNCTION()
-    protected void AnimNotify_N_Stop_R() {
-        FALSDynamicMontageParams P;
-        P.Animation = NStopR;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.4;
-
-        PlayTransition(P);
-    }
-
+    UFUNCTION() protected void AnimNotify_N_Stop_R() { PlayTransition(Animation = NStopR, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.4); }
     /* ->N Stop L */
-    UFUNCTION()
-    protected void AnimNotify_N_Stop_L() {
-        FALSDynamicMontageParams P;
-        P.Animation = NStopL;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.4;
-
-        PlayTransition(P);
-    }
-
+    UFUNCTION() protected void AnimNotify_N_Stop_L() { PlayTransition(Animation = NStopL, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.4); }
     /* ->CLF Stop */
-    UFUNCTION()
-    protected void AnimNotify_CLF_Stop() {
-        FALSDynamicMontageParams P;
-        P.Animation = CLF_Stop;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.2;
-
-        PlayTransition(P);
-    }
-
+    UFUNCTION() protected void AnimNotify_CLF_Stop() { PlayTransition(Animation = CLF_Stop, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.2); }
     /* ->N QuickStop */
-    UFUNCTION()
-    protected void AnimNotify_N_QuickStop() {
-        FALSDynamicMontageParams P;
-        P.Animation = N_QuickStop;
-        P.BlendInTime = 0.1;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.75;
-        P.StartTime = 0.3;
-
-        PlayTransition(P);
-    }
+    UFUNCTION() protected void AnimNotify_N_QuickStop() { PlayTransition(Animation = N_QuickStop, BlendInTime = 0.1, BlendOutTime = 0.2, PlayRate = 1.75, StartTime = 0.3); }
 
     // Movement State / Action Transitions
 
     /* Roll->Idle */
-    UFUNCTION()
-    protected void AnimNotify_Roll_To_Idle() {
-        FALSDynamicMontageParams P;
-        P.Animation = Roll_To_Idle;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.2;
-
-        PlayTransition(P);
-    }
-
+    UFUNCTION() protected void AnimNotify_Roll_To_Idle() { PlayTransition(Animation = Roll_To_Idle, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.2); }
     /* Land->Idle */
-    UFUNCTION()
-    protected void AnimNotify_Land_To_Idle() {
-        FALSDynamicMontageParams P;
-        P.Animation = Land_To_Idle;
-        P.BlendInTime = 0.1;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.4;
-        P.StartTime = 0;
-
-        PlayTransition(P);
-    }
+    UFUNCTION() protected void AnimNotify_Land_To_Idle() { PlayTransition(Animation = Land_To_Idle, BlendInTime = 0.1, BlendOutTime = 0.2, PlayRate = 1.4, StartTime = 0); }
 
     // Overlay State Transitions
 
     /* Bow transition Relaxed->Ready */
-    UFUNCTION()
-    protected void AnimNotify_Bow_Relaxed_To_Ready() {
-        FALSDynamicMontageParams P;
-        P.Animation = Bow_Relaxed_To_Ready;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.3;
-
-        PlayTransitionChecked(P);
-    }
-
+    UFUNCTION() protected void AnimNotify_Bow_Relaxed_To_Ready() { PlayTransitionChecked(Animation = Bow_Relaxed_To_Ready, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.3); }
     /* Bow transition Ready->Relaxed */
-    UFUNCTION()
-    protected void AnimNotify_Bow_Ready_To_Relaxed() {
-        FALSDynamicMontageParams P;
-        P.Animation = Bow_Ready_To_Relaxed;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.3;
-
-        PlayTransitionChecked(P);
-    }
-
+    UFUNCTION() protected void AnimNotify_Bow_Ready_To_Relaxed() { PlayTransitionChecked(Animation = Bow_Ready_To_Relaxed, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.3); }
     /* M4A1 Transition Relaxed->Ready */
-    UFUNCTION()
-    protected void AnimNotify_M4A1_Relaxed_To_Ready() {
-        FALSDynamicMontageParams P;
-        P.Animation = M4A1_Relaxed_To_Ready;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.75;
-        P.StartTime = 0.3;
-
-        PlayTransitionChecked(P);
-    }
-
+    UFUNCTION() protected void AnimNotify_M4A1_Relaxed_To_Ready() { PlayTransitionChecked(Animation = M4A1_Relaxed_To_Ready, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.75, StartTime = 0.3); }
     /* M4A1 Transition Ready->Relaxed */
-    UFUNCTION()
-    protected void AnimNotify_M4A1_Ready_To_Relaxed() {
-        FALSDynamicMontageParams P;
-        P.Animation = M4A1_Ready_To_Relaxed;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.3;
-
-        PlayTransitionChecked(P);
-    }
-
+    UFUNCTION() protected void AnimNotify_M4A1_Ready_To_Relaxed() { PlayTransitionChecked(Animation = M4A1_Ready_To_Relaxed, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.3); }
     /* Pistol 1H Transition Relaxed->Ready */
-    UFUNCTION()
-    protected void AnimNotify_Pistol_1H_Relaxed_To_Ready() {
-        FALSDynamicMontageParams P;
-        P.Animation = Pistol_1H_Relaxed_To_Ready;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.75;
-        P.StartTime = 0.3;
-
-        PlayTransitionChecked(P);
+    UFUNCTION() protected void AnimNotify_Pistol_1H_Relaxed_To_Ready() {
+        PlayTransitionChecked(Animation = Pistol_1H_Relaxed_To_Ready, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.75, StartTime = 0.3);
     }
-
     /* Pistol 1H Transition Ready->Relaxed */
-    UFUNCTION()
-    protected void AnimNotify_Pistol_1H_Ready_To_Relaxed() {
-        FALSDynamicMontageParams P;
-        P.Animation = Pistol_1H_Ready_To_Relaxed;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.3;
-
-        PlayTransitionChecked(P);
+    UFUNCTION() protected void AnimNotify_Pistol_1H_Ready_To_Relaxed() {
+        PlayTransitionChecked(Animation = Pistol_1H_Ready_To_Relaxed, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.3);
     }
-
     /* Pistol 2H Transition Relaxed->Ready */
-    UFUNCTION()
-    protected void AnimNotify_Pistol_2H_Relaxed_To_Ready() {
-        FALSDynamicMontageParams P;
-        P.Animation = Pistol_2H_Relaxed_To_Ready;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.75;
-        P.StartTime = 0.3;
-
-        PlayTransitionChecked(P);
+    UFUNCTION() protected void AnimNotify_Pistol_2H_Relaxed_To_Ready() {
+        PlayTransitionChecked(Animation = Pistol_2H_Relaxed_To_Ready, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.75, StartTime = 0.3);
     }
-
     /* Pistol 2H Transition Ready->Relaxed */
-    UFUNCTION()
-    protected void AnimNotify_Pistol_2H_Ready_To_Relaxed() {
-        FALSDynamicMontageParams P;
-        P.Animation = Pistol_2H_Ready_To_Relaxed;
-        P.BlendInTime = 0.2;
-        P.BlendOutTime = 0.2;
-        P.PlayRate = 1.5;
-        P.StartTime = 0.3;
-
-        PlayTransitionChecked(P);
+    UFUNCTION() protected void AnimNotify_Pistol_2H_Ready_To_Relaxed() {
+        PlayTransitionChecked(Animation = Pistol_2H_Ready_To_Relaxed, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.3);
     }
 }
