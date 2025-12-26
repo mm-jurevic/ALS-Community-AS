@@ -577,7 +577,7 @@ class UALSCharacterAnim : UAnimInstance {
         }
     }
 
-    private void SetFootLockOffsets(float DeltaSeconds, FVector& LocalLoc, FRotator& LocalRot) {
+    private void SetFootLockOffsets(float DeltaTimeSeconds, FVector& LocalLoc, FRotator& LocalRot) {
         FRotator RotationDifference = FRotator::ZeroRotator;
         // Use the delta between the current and last updated rotation to find how much the foot should be rotated
         // to remain planted on the ground.
@@ -588,7 +588,7 @@ class UALSCharacterAnim : UAnimInstance {
 
         // Get the distance traveled between frames relative to the mesh rotation
         // to find how much the foot should be offset to remain planted on the ground.
-        const FVector LocationDifference = GetOwningComponent().GetWorldRotation().UnrotateVector(CharacterInformation.Velocity * DeltaSeconds);
+        const FVector LocationDifference = GetOwningComponent().GetWorldRotation().UnrotateVector(CharacterInformation.Velocity * DeltaTimeSeconds);
 
         // Subtract the location difference from the current local location and rotate
         // it by the rotation difference to keep the foot planted in component space.
@@ -600,7 +600,7 @@ class UALSCharacterAnim : UAnimInstance {
         LocalRot = Delta;
     }
 
-    private void SetPelvisIKOffset(float DeltaSeconds, FVector FootOffsetLTarget, FVector FootOffsetRTarget) {
+    private void SetPelvisIKOffset(float DeltaTimeSeconds, FVector FootOffsetLTarget, FVector FootOffsetRTarget) {
         // Calculate the Pelvis Alpha by finding the average Foot IK weight. If the alpha is 0, clear the offset.
         FootIKValues.PelvisAlpha = (GetCurveValue(NAME_Enable_FootIK_L) + GetCurveValue(NAME_Enable_FootIK_R)) / 2.0f;
 
@@ -611,7 +611,7 @@ class UALSCharacterAnim : UAnimInstance {
             // Step 2: Interp the Current Pelvis Offset to the new target value.
             // Interpolate at different speeds based on whether the new target is above or below the current one.
             const float InterpSpeed = PelvisTarget.Z > FootIKValues.PelvisOffset.Z ? 10.0f : 15.0f;
-            FootIKValues.PelvisOffset = Math::VInterpTo(FootIKValues.PelvisOffset, PelvisTarget, DeltaSeconds, InterpSpeed);
+            FootIKValues.PelvisOffset = Math::VInterpTo(FootIKValues.PelvisOffset, PelvisTarget, DeltaTimeSeconds, InterpSpeed);
         } else {
             FootIKValues.PelvisOffset = FVector::ZeroVector;
         }
