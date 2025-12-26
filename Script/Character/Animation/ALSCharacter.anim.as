@@ -171,20 +171,18 @@ class UALSCharacterAnim : UAnimInstance {
         if (Character.isValid()) {
             Character.OnJumpedDelegate.AddUFunction(this, n"OnJumped");
         }
-
-        // TODO: test
-        ALSDebugComponent = UDebugComponent::Get(TryGetPawnOwner());
     }
 
-    /* UFUNCTION(BlueprintOverride)
+    UFUNCTION(BlueprintOverride)
     void BlueprintBeginPlay() {
         // it seems to be that the player pawn components are not really initialized
         // when the call to NativeInitializeAnimation() happens.
         // This is the reason why it is tried here to get the ALS debug component.
-        if (APawn Owner = TryGetPawnOwner()) {
-            ALSDebugComponent = Owner.FindComponentByClass<UALSDebugComponent>();
+        APawn Owner = TryGetPawnOwner();
+        if (Owner.isValid()) {
+            ALSDebugComponent = UDebugComponent::Get(Owner);
         }
-    } */
+    }
 
     UFUNCTION(BlueprintOverride)
     void BlueprintUpdateAnimation(float DeltaTimeSeconds) {
@@ -937,4 +935,52 @@ class UALSCharacterAnim : UAnimInstance {
     /** Util */
 
     private float GetAnimCurveClamped(const FName& CurveName, float Bias, float ClampMin, float ClampMax) const { return Math::Clamp(GetCurveValue(CurveName) + Bias, ClampMin, ClampMax); }
+
+    /* Transition functions */
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool CanLandToGrounded() const { return MovementState != EALSMovementState::Grounded || Stance != EALSStance::Standing; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsAiming() const { return RotationMode == EALSRotationMode::Aiming; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsRotationVelocityDirection() const { return RotationMode == EALSRotationMode::VelocityDirection; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsInAir() const { return MovementState == EALSMovementState::InAir; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsRagdoll() const { return MovementState == EALSMovementState::Ragdoll; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsGrounded() const { return MovementState == EALSMovementState::Grounded; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsSprinting() const { return Gait == EALSGait::Sprinting; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsMovingBackward() const { return MovementDirection == EALSMovementDirection::Backward; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsMovingForward() const { return MovementDirection == EALSMovementDirection::Forward; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsMovingRight() const { return MovementDirection == EALSMovementDirection::Right; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsMovingLeft() const { return MovementDirection == EALSMovementDirection::Left; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsMovementActionNone() const { return MovementAction == EALSMovementAction::None; }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsOverlayState(EALSOverlayState InState) {
+        return OverlayState == InState;
+    }
+
+    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
+    protected bool IsNotOverlayState(EALSOverlayState InState) {
+        return OverlayState != InState;
+    }
 }
