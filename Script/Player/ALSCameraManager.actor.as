@@ -131,14 +131,15 @@ class AALSCameraManagerAS : APlayerCameraManager {
 
         // Step 4: Calculate Pivot Location (BlueSphere). Get the Smoothed
         // Pivot Target and apply local offsets for further camera control.
-        PivotLocation = SmoothedPivotTarget.Location + KismetMath::GetForwardVector(SmoothedPivotTarget.Rotator()) * GetCameraBehaviorParam(NAME_PivotOffset_X) +
-            KismetMath::GetRightVector(SmoothedPivotTarget.Rotator()) * GetCameraBehaviorParam(NAME_PivotOffset_Y) +
-            KismetMath::GetUpVector(SmoothedPivotTarget.Rotator()) * GetCameraBehaviorParam(NAME_PivotOffset_Z);
+        PivotLocation = SmoothedPivotTarget.Location + SmoothedPivotTarget.Rotator().GetForwardVector() * GetCameraBehaviorParam(NAME_PivotOffset_X) +
+            SmoothedPivotTarget.Rotator().GetRightVector() * GetCameraBehaviorParam(NAME_PivotOffset_Y) +
+            SmoothedPivotTarget.Rotator().GetUpVector() * GetCameraBehaviorParam(NAME_PivotOffset_Z);
+
 
         // Step 5: Calculate Target Camera Location. Get the Pivot location and apply camera relative offsets.
-        TargetCameraLocation = Math::Lerp(PivotLocation + KismetMath::GetForwardVector(TargetCameraRotation) * GetCameraBehaviorParam(NAME_CameraOffset_X) +
-                                              KismetMath::GetRightVector(TargetCameraRotation) * GetCameraBehaviorParam(NAME_CameraOffset_Y) +
-                                              KismetMath::GetUpVector(TargetCameraRotation) * GetCameraBehaviorParam(NAME_CameraOffset_Z),
+        TargetCameraLocation = Math::Lerp(PivotLocation + TargetCameraRotation.GetForwardVector() * GetCameraBehaviorParam(NAME_CameraOffset_X) +
+                                              TargetCameraRotation.GetRightVector() * GetCameraBehaviorParam(NAME_CameraOffset_Y) +
+                                              TargetCameraRotation.GetUpVector() * GetCameraBehaviorParam(NAME_CameraOffset_Z),
                                           pivotTarget.Location + DebugViewOffset,
                                           GetCameraBehaviorParam(NAME_Override_Debug));
 

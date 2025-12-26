@@ -36,7 +36,7 @@ class FootstepNotify : UAnimNotify {
 
     UFUNCTION(BlueprintOverride)
     bool Notify(USkeletalMeshComponent meshComp, UAnimSequenceBase animation, FAnimNotifyEventReference eventReference) const {
-        if (meshComp.isNotValid())
+        if (meshComp.isNotValid() || meshComp.GetOwner().isNotValid())
             return false;
 
         auto footstepComponent = UFootstepComponent::Get(meshComp.GetOwner());
