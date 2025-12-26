@@ -31,6 +31,7 @@ class AALSCharacterAS : AALSBaseCharacter {
 
     // -------------------- Functions --------------------
 
+    // TODO: Move to Equipment component
     UFUNCTION(BlueprintEvent, Category = "ALS|HeldObject")
     void UpdateHeldObject() { /** Implemented on BP to update held objects */ }
 
