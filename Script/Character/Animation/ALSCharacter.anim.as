@@ -262,12 +262,12 @@ class UALSCharacterAnim : UAnimInstance {
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Animation")
-    void PlayTransition(const FALSDynamicMontageParams& Parameters) {
+    void PlayTransition(FALSDynamicMontageParams Parameters) {
         PlaySlotAnimationAsDynamicMontage(Parameters.Animation, NAME_Grounded___Slot, Parameters.BlendInTime, Parameters.BlendOutTime, Parameters.PlayRate, 1, 0.0f, Parameters.StartTime);
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Animation")
-    void PlayTransitionChecked(const FALSDynamicMontageParams& Parameters) {
+    void PlayTransitionChecked(FALSDynamicMontageParams Parameters) {
         if (Stance == EALSStance::Standing && !Grounded.bShouldMove) {
             PlayTransition(Parameters);
         }
@@ -538,7 +538,7 @@ class UALSCharacterAnim : UAnimInstance {
     /** Foot IK */
 
     private void SetFootLocking(
-        float DeltaTimeSeconds, FName EnableFootIKCurve, FName FootLockCurve, FName IKFootBone, float32& CurFootLockAlpha, bool& UseFootLockCurve, FVector& CurFootLockLoc, FRotator& CurFootLockRot) {
+        float DeltaTimeSeconds, FName EnableFootIKCurve, FName FootLockCurve, FName IKFootBone, float& CurFootLockAlpha, bool& UseFootLockCurve, FVector& CurFootLockLoc, FRotator& CurFootLockRot) {
 
         if (GetCurveValue(EnableFootIKCurve) <= 0.0)
             return;
