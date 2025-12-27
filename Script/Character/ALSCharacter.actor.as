@@ -27,7 +27,7 @@ class AALSCharacterAS : ATempBaseCharacter {
 
     // -------------------- Defaults --------------------
 
-    default AIControllerClass = AALSAIController;
+    default AIControllerClass = AALSSampleAIController;
 
     // -------------------- Functions --------------------
 

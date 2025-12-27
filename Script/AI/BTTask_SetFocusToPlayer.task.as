@@ -11,6 +11,7 @@ class UBTTask_SetFocusToPlayer : UBTTask_BlueprintBase {
         APawn Pawn = Gameplay::GetPlayerPawn(0);
         if (Pawn.isValid()) {
             OwnerController.SetFocus(Pawn);
+            OwnerController.SetFocalPoint(Pawn.getPawnViewLocation());
             FinishExecute(true);
             return;
         }
