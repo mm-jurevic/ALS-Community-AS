@@ -11,7 +11,7 @@ class UGroundedEntryStateNotify : UAnimNotify {
 
     UFUNCTION(BlueprintOverride)
     bool Notify(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
-        auto Character = Cast<AALSBaseCharacter>(MeshComp.GetOwner());
+        auto Character = Cast<ATempBaseCharacter>(MeshComp.GetOwner());
         if (Character.isValid()) {
             Character.SetGroundedEntryState(GroundedEntryState);
         }

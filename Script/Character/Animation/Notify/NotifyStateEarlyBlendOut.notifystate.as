@@ -22,7 +22,7 @@ class UNotifyStateEarlyBlendOut : UAnimNotifyState {
             return false;
 
         UAnimInstance AnimInstance = MeshComp.GetAnimInstance();
-        AALSBaseCharacter OwnerCharacter = Cast<AALSBaseCharacter>(MeshComp.GetOwner());
+        ATempBaseCharacter OwnerCharacter = Cast<ATempBaseCharacter>(MeshComp.GetOwner());
         if (OwnerCharacter.isNotValid() || AnimInstance.isNotValid())
             return false;
 

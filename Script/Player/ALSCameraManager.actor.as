@@ -30,7 +30,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
     // ---------------- Variables ------------------------
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ALS|Camera")
-    AALSBaseCharacter ControlledCharacter = nullptr;
+    ATempBaseCharacter ControlledCharacter = nullptr;
 
     UPROPERTY(NotVisible)
     private UDebugComponent ALSDebugComponent = nullptr;
@@ -54,7 +54,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
 
     // ---------------- Functions ------------------------
 
-    void OnPossess(AALSBaseCharacter NewCharacter) {
+    void OnPossess(ATempBaseCharacter NewCharacter) {
         // Set "Controlled Pawn" when Player Controller Possesses new character. (called from Player Controller)
         check(NewCharacter.isValid(), "newCharacter invalid");
         ControlledCharacter = NewCharacter;
@@ -101,7 +101,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
 
     UFUNCTION(BlueprintOverride)
     protected bool BlueprintUpdateCamera(AActor CameraTarget, float DeltaTime, FVector& NewCameraLocation, FRotator& NewCameraRotation, float32& NewCameraFOV) {
-        if (!CameraTarget.IsA(AALSBaseCharacter) || ControlledCharacter.isNotValid())
+        if (!CameraTarget.IsA(ATempBaseCharacter) || ControlledCharacter.isNotValid())
             return false;
 
         // Step 1: Get Camera Parameters from CharacterBP via the Camera Interface

@@ -86,7 +86,7 @@ class AALSCharacterAS : ATempBaseCharacter {
         return ECollisionChannel::ECC_Camera;
     }
 
-    FTransform GetThirdPersonPivotTarget() override { return FTransform(GetActorRotation(), (Mesh.GetSocketLocation(n"Head") + Mesh.GetSocketLocation(n"root")) / 2.0f, FVector::OneVector); }
+    FTransform GetThirdPersonPivotTarget() override { return FTransform(GetActorRotation(), (Mesh.GetSocketLocation(n"Head") + Mesh.GetSocketLocation(n"root")) / 2.0, FVector::OneVector); }
 
     UFUNCTION(BlueprintOverride)
     protected void Tick(float DeltaSeconds) {

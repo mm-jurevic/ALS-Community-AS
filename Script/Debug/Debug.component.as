@@ -26,9 +26,9 @@ class UDebugComponent : UActorComponent {
 
     // -------------------- Variables --------------------
 
-    private AALSBaseCharacter OwnerCharacter;
-    private TArray<AALSBaseCharacter> AvailableDebugCharacters;
-    private AALSBaseCharacter DebugFocusCharacter;
+    private ATempBaseCharacter OwnerCharacter;
+    private TArray<ATempBaseCharacter> AvailableDebugCharacters;
+    private ATempBaseCharacter DebugFocusCharacter;
 
     private bool bSlomo = false;
     private bool bShowHud = false;
@@ -74,7 +74,7 @@ class UDebugComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        OwnerCharacter = Cast<AALSBaseCharacter>(GetOwner());
+        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
         DebugFocusCharacter = OwnerCharacter;
         if (OwnerCharacter.isValid()) {
             SetDynamicMaterials();
@@ -430,7 +430,7 @@ class UDebugComponent : UActorComponent {
         DetectDebuggableCharactersInWorld();
 
         if (FocusedDebugCharacterIndex == -1) {
-            // Return here as no AALSBaseCharacter where found during call of BeginPlay.
+            // Return here as no ATempBaseCharacter where found during call of BeginPlay.
             // Moreover, for safety set also no focused debug character.
             DebugFocusCharacter = nullptr;
             return;
@@ -454,20 +454,20 @@ class UDebugComponent : UActorComponent {
     protected void DetectDebuggableCharactersInWorld() {
         // Get all ALSBaseCharacter's, which are currently present to show them later in the ALS HUD for debugging purposes.
         TArray<AActor> AlsBaseCharacters;
-        Gameplay::GetAllActorsOfClass(AALSBaseCharacter, AlsBaseCharacters);
+        Gameplay::GetAllActorsOfClass(ATempBaseCharacter, AlsBaseCharacters);
 
         AvailableDebugCharacters.Empty();
         if (AlsBaseCharacters.Num() > 0) {
             AvailableDebugCharacters.Reserve(AlsBaseCharacters.Num());
             for (AActor Character : AlsBaseCharacters) {
-                AALSBaseCharacter AlsBaseCharacter = Cast<AALSBaseCharacter>(Character);
+                ATempBaseCharacter AlsBaseCharacter = Cast<ATempBaseCharacter>(Character);
                 if (AlsBaseCharacter.isValid()) {
                     AvailableDebugCharacters.Add(AlsBaseCharacter);
                 }
             }
 
             FocusedDebugCharacterIndex = AvailableDebugCharacters.FindIndex(DebugFocusCharacter);
-            if (FocusedDebugCharacterIndex == -1 && AvailableDebugCharacters.Num() > 0) { // seems to be that this component was not attached to and AALSBaseCharacter,
+            if (FocusedDebugCharacterIndex == -1 && AvailableDebugCharacters.Num() > 0) { // seems to be that this component was not attached to and ATempBaseCharacter,
                 // therefore the index will be set to the first element in the array.
                 FocusedDebugCharacterIndex = 0;
             }

@@ -64,6 +64,7 @@ class ALSV4_CPP_API UALSCharacterMovementComponent : public UCharacterMovementCo
 	FALSMovementSettings CurrentMovementSettings;
 
 	// Set Movement Curve (Called in every instance)
+	UFUNCTION(BlueprintCallable, Category = "Movement Settings")
 	float GetMappedSpeed() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Movement Settings")

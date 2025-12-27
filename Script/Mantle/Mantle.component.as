@@ -47,7 +47,7 @@ class UALSMantleComponentAS : UActorComponent {
     protected FTransform MantleAnimatedStartOffset = FTransform::Identity;
 
     UPROPERTY(NotVisible)
-    private AALSBaseCharacter OwnerCharacter;
+    private ATempBaseCharacter OwnerCharacter;
 
     UPROPERTY(NotVisible)
     private UDebugComponent ALSDebugComponent = nullptr;
@@ -85,7 +85,7 @@ class UALSMantleComponentAS : UActorComponent {
         if (GetOwner().isNotValid())
             return;
 
-        OwnerCharacter = Cast<AALSBaseCharacter>(GetOwner());
+        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
 
         if (OwnerCharacter.isNotValid())
             return;

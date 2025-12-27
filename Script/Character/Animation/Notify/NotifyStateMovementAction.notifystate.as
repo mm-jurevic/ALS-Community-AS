@@ -11,7 +11,7 @@ class UNotifyStateMovementAction : UAnimNotifyState {
 
     UFUNCTION(BlueprintOverride)
     bool NotifyBegin(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, float TotalDuration, FAnimNotifyEventReference EventReference) const {
-        auto BaseCharacter = Cast<AALSBaseCharacter>(MeshComp.GetOwner());
+        auto BaseCharacter = Cast<ATempBaseCharacter>(MeshComp.GetOwner());
         if (BaseCharacter.isValid()) {
             BaseCharacter.SetMovementAction(MovementAction);
         }
@@ -21,7 +21,7 @@ class UNotifyStateMovementAction : UAnimNotifyState {
 
     UFUNCTION(BlueprintOverride)
     bool NotifyEnd(USkeletalMeshComponent meshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
-        auto BaseCharacter = Cast<AALSBaseCharacter>(meshComp.GetOwner());
+        auto BaseCharacter = Cast<ATempBaseCharacter>(meshComp.GetOwner());
         if (BaseCharacter.isValid() && BaseCharacter.GetMovementAction() == MovementAction) {
             BaseCharacter.SetMovementAction(EALSMovementAction::None);
         }

@@ -80,19 +80,19 @@ struct FALSMovementSettings
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	float WalkSpeed = 0.0f;
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	float RunSpeed = 0.0f;
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	float SprintSpeed = 0.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Movement Settings")
 	TObjectPtr<UCurveVector> MovementCurve = nullptr;
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	TObjectPtr<UCurveFloat> RotationRateCurve = nullptr;
 
 	float GetSpeedForGait(const EALSGait Gait) const
@@ -116,10 +116,10 @@ struct FALSMovementStanceSettings
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	FALSMovementSettings Standing;
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	FALSMovementSettings Crouching;
 };
 
@@ -128,13 +128,13 @@ struct FALSMovementStateSettings : public FTableRowBase
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	FALSMovementStanceSettings VelocityDirection;
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	FALSMovementStanceSettings LookingDirection;
 
-	UPROPERTY(EditAnywhere, Category = "Movement Settings")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	FALSMovementStanceSettings Aiming;
 };
 

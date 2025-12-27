@@ -13,7 +13,7 @@ class AALSPlayerController : APlayerController {
 
     /** Main character reference */
     UPROPERTY(BlueprintReadOnly)
-    AALSBaseCharacter PossessedCharacter = nullptr;
+    ATempBaseCharacter PossessedCharacter = nullptr;
 
     private UEnhancedInputComponent InputComponent;
     private UDebugComponent DebugComp;
@@ -21,12 +21,12 @@ class AALSPlayerController : APlayerController {
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
-    void ReceivePossess(APawn PossessedPawn) { PossessedCharacter = Cast<AALSBaseCharacter>(PossessedPawn); }
+    void ReceivePossess(APawn PossessedPawn) { PossessedCharacter = Cast<ATempBaseCharacter>(PossessedPawn); }
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
         if (IsLocalController()) {
-            PossessedCharacter = Cast<AALSBaseCharacter>(GetControlledPawn());
+            PossessedCharacter = Cast<ATempBaseCharacter>(GetControlledPawn());
             DebugComp = UDebugComponent::Get(PossessedCharacter);
 
             if (PossessedCharacter.isNotValid()) {

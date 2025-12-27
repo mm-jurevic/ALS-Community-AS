@@ -38,7 +38,7 @@ class UALSCharacterAnim : UAnimInstance {
 
     /** References */
     UPROPERTY(BlueprintReadOnly, Category = "Read Only Data|Character Information")
-    AALSBaseCharacter Character = nullptr;
+    ATempBaseCharacter Character = nullptr;
 
     /** Character Information */
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information", Meta = (ShowOnlyInnerProperties))
@@ -213,7 +213,7 @@ class UALSCharacterAnim : UAnimInstance {
 
     UFUNCTION(BlueprintOverride)
     void BlueprintInitializeAnimation() {
-        Character = Cast<AALSBaseCharacter>(TryGetPawnOwner());
+        Character = Cast<ATempBaseCharacter>(TryGetPawnOwner());
         if (Character.isValid()) {
             Character.OnJumpedDelegate.AddUFunction(this, n"OnJumped");
         }

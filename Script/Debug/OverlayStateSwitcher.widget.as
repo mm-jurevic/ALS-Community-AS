@@ -13,7 +13,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     // -------------------- Variables --------------------
 
-    private TWeakObjectPtr<AALSBaseCharacter> Character;
+    private TWeakObjectPtr<ATempBaseCharacter> Character;
     private TArray<FOverlayStateButtonParams> OverlayStateButtons;
     private EALSOverlayState CurrentOverlayState;
     private TArray<EALSOverlayState> OverlayStateEnumEntries;
@@ -24,7 +24,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     void Construct() {
         FillInEnumEntries();
 
-        Character = Cast<AALSBaseCharacter>(GetOwningPlayer().ControlledPawn);
+        Character = Cast<ATempBaseCharacter>(GetOwningPlayer().ControlledPawn);
         CurrentOverlayState = Character.Get().OverlayState;
 
         CreateButtons();
