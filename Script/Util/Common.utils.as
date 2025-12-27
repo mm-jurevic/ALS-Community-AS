@@ -1,7 +1,7 @@
-mixin bool isValid(const UObject self) {
-    return IsValid(self);
+mixin bool isValid(const UObject Self) {
+    return IsValid(Self);
 }
 
-mixin bool isNotValid(const UObject self) {
-    return !IsValid(self);
+mixin bool isNotValid(const UObject Self) {
+    return !IsValid(Self);
 }

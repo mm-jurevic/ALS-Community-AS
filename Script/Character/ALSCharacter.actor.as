@@ -1,5 +1,5 @@
 UCLASS()
-class AALSCharacterAS : AALSBaseCharacter {
+class AALSCharacterAS : ATempBaseCharacter {
 
     // -------------------- Properties --------------------
 
@@ -33,9 +33,10 @@ class AALSCharacterAS : AALSBaseCharacter {
 
     // TODO: Move to Equipment component
     UFUNCTION(BlueprintEvent, Category = "ALS|HeldObject")
-    void UpdateHeldObject() { /** Implemented on BP to update held objects */ }
+    void UpdateHeldObject() {
+        // TODO: move from BP
+    }
 
-    // TODO: override of parent AS
     UFUNCTION(BlueprintCallable, Category = "ALS|HeldObject")
     void ClearHeldObject() {
         StaticMesh.SetStaticMesh(nullptr);
@@ -43,78 +44,71 @@ class AALSCharacterAS : AALSBaseCharacter {
         SkeletalMesh.SetAnimInstanceClass(nullptr);
     }
 
-    // TODO: override of parent AS
     UFUNCTION(BlueprintCallable, Category = "ALS|HeldObject")
-    void AttachToHand(UStaticMesh newStaticMesh, USkeletalMesh newSkeletalMesh, UClass newAnimClass, bool bLeftHand, FVector offset) {
+    void AttachToHand(UStaticMesh NewStaticMesh, USkeletalMesh NewSkeletalMesh, UClass NewAnimClass, bool bLeftHand, FVector Offset) {
         ClearHeldObject();
 
-        if (newStaticMesh.isValid()) {
-            StaticMesh.SetStaticMesh(newStaticMesh);
-        } else if (newSkeletalMesh.isValid()) {
-            SkeletalMesh.SetSkeletalMeshAsset(newSkeletalMesh);
-            if (newAnimClass.isValid()) {
-                SkeletalMesh.SetAnimInstanceClass(newAnimClass);
+        if (NewStaticMesh.isValid()) {
+            StaticMesh.SetStaticMesh(NewStaticMesh);
+        } else if (NewSkeletalMesh.isValid()) {
+            SkeletalMesh.SetSkeletalMeshAsset(NewSkeletalMesh);
+            if (NewAnimClass.isValid()) {
+                SkeletalMesh.SetAnimInstanceClass(NewAnimClass);
             }
         }
 
-        FName attachBone;
+        FName AttachBone;
         if (bLeftHand) {
-            attachBone = n"VB LHS_ik_hand_gun";
+            AttachBone = n"VB LHS_ik_hand_gun";
         } else {
-            attachBone = n"VB RHS_ik_hand_gun";
+            AttachBone = n"VB RHS_ik_hand_gun";
         }
 
-        HeldObjectRoot.AttachToComponent(Mesh, attachBone, EAttachmentRule::SnapToTarget);
-        HeldObjectRoot.SetRelativeLocation(offset);
+        HeldObjectRoot.AttachToComponent(Mesh, AttachBone, EAttachmentRule::SnapToTarget);
+        HeldObjectRoot.SetRelativeLocation(Offset);
     }
 
-    // TODO: override of parent AS
-    UFUNCTION(BlueprintOverride)
-    void RagdollStart() {
+    protected void RagdollStart() override {
         ClearHeldObject();
-        RagdollStart_Super();
+        Super::RagdollStart();
     }
 
-    // TODO: override of parent AS
-    UFUNCTION(BlueprintOverride)
-    void RagdollEnd() {
-        RagdollEnd_Super();
+    protected void RagdollEnd() override {
+        Super::RagdollEnd();
         UpdateHeldObject();
     }
 
-    // TODO: override of parent AS
-    UFUNCTION(BlueprintOverride)
-    ECollisionChannel GetThirdPersonTraceParams(FVector& traceOrigin, float32& traceRadius) {
+    ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) override {
         const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
-        traceOrigin = Mesh.GetSocketLocation(CameraSocketName);
-        traceRadius = 15.0f; // TODO: magic num
+        TraceOrigin = Mesh.GetSocketLocation(CameraSocketName);
+        TraceRadius = 15.0f; // TODO: magic num
 
         return ECollisionChannel::ECC_Camera;
     }
 
-    // TODO: override of parent AS
-    UFUNCTION(BlueprintOverride)
-    FTransform GetThirdPersonPivotTarget() { return FTransform(GetActorRotation(), (Mesh.GetSocketLocation(n"Head") + Mesh.GetSocketLocation(n"root")) / 2.0f, FVector::OneVector); }
-
-    // TODO: override of parent AS
-    UFUNCTION(BlueprintOverride)
-    FVector GetFirstPersonCameraTarget() { return Mesh.GetSocketLocation(n"FP_Camera"); }
+    FTransform GetThirdPersonPivotTarget() override { return FTransform(GetActorRotation(), (Mesh.GetSocketLocation(n"Head") + Mesh.GetSocketLocation(n"root")) / 2.0f, FVector::OneVector); }
 
     UFUNCTION(BlueprintOverride)
-    protected void Tick(float deltaSeconds) { UpdateHeldObjectAnimations(); }
+    protected void Tick(float DeltaSeconds) {
+        Super::Tick(DeltaSeconds);
+        UpdateHeldObjectAnimations();
+    }
 
     UFUNCTION(BlueprintOverride)
-    protected void BeginPlay() { UpdateHeldObject(); }
+    protected void BeginPlay() {
+        Super::BeginPlay();
+        UpdateHeldObject();
+    }
 
-    // TODO: override of parent AS
-    UFUNCTION(BlueprintOverride)
-    protected void OnOverlayStateChanged(EALSOverlayState previousState) {
-        OnOverlayStateChanged_Super(previousState);
+    protected void OnOverlayStateChanged(EALSOverlayState previousState) override {
+        Super::OnOverlayStateChanged(previousState);
         UpdateHeldObject();
     }
 
     UFUNCTION(BlueprintEvent, Category = "ALS|HeldObject")
-    protected void UpdateHeldObjectAnimations() {}
+    protected void UpdateHeldObjectAnimations() {
+        // TODO: move from BP
+    }
 
     // TODO: move to Ragdoll component
     UFUNCTION(BlueprintOverride)

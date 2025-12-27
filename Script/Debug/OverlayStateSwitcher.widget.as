@@ -32,11 +32,11 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     }
 
     UFUNCTION(BlueprintOverride)
-    void Tick(FGeometry myGeometry, float inDeltaTime) {
-        auto worldLocation = Character.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
-        FVector2D screenPosition;
-        WidgetLayout::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), worldLocation, screenPosition, false);
-        WidgetLayout::SlotAsCanvasSlot(MovablePanel1).SetPosition(screenPosition);
+    void Tick(FGeometry MyGeometry, float InDeltaTime) {
+        auto WorldLocation = Character.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
+        FVector2D ScreenPosition;
+        WidgetLayout::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), WorldLocation, ScreenPosition, false);
+        WidgetLayout::SlotAsCanvasSlot(MovablePanel1).SetPosition(ScreenPosition);
     }
 
     void SelectOverlayState() {
@@ -44,54 +44,54 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     }
 
     void CycleState(bool bUp) {
-        const int num = OverlayStateEnumEntries.Num();
-        if (num == 0)
+        const int Num = OverlayStateEnumEntries.Num();
+        if (Num == 0)
             return;
 
-        const int currentIndex = OverlayStateEnumEntries.FindIndex(CurrentOverlayState);
-        if (currentIndex == -1)
+        const int CurrentIndex = OverlayStateEnumEntries.FindIndex(CurrentOverlayState);
+        if (CurrentIndex == -1)
             return;
 
-        const int delta = bUp ? -1 : 1;
-        const int newIndex = (currentIndex + delta + num) % num;
+        const int Delta = bUp ? -1 : 1;
+        const int NewIndex = (CurrentIndex + Delta + Num) % Num;
 
-        CurrentOverlayState = OverlayStateEnumEntries[newIndex];
+        CurrentOverlayState = OverlayStateEnumEntries[NewIndex];
         UpdateButtonFocus();
     }
 
     private void CreateButtons() {
-        for (auto item : OverlayStateEnumEntries) {
+        for (auto Item : OverlayStateEnumEntries) {
             // Get enum name
-            FString left;
-            FString right;
-            (f"{item}").Split("::", left, right); // TODO: after moving to EOverlayState, get name from OverlayState namespace
+            FString Left;
+            FString Right;
+            (f"{Item}").Split("::", Left, Right); // TODO: after moving to EOverlayState, get name from OverlayState namespace
 
-            auto button = Cast<UOverlayStateButtonWidget>(WidgetBlueprint::CreateWidget(OverlayStateButtonWidgetClass, GetOwningPlayer()));
-            button.Text.SetText(right.toText());
-            VerticalBox1.AddChildToVerticalBox(button);
+            auto Button = Cast<UOverlayStateButtonWidget>(WidgetBlueprint::CreateWidget(OverlayStateButtonWidgetClass, GetOwningPlayer()));
+            Button.Text.SetText(Right.toText());
+            VerticalBox1.AddChildToVerticalBox(Button);
 
             FOverlayStateButtonParams params;
-            params.Widget = button;
-            params.State = item;
+            params.Widget = Button;
+            params.State = Item;
             OverlayStateButtons.Add(params);
         }
     }
 
     private void UpdateButtonFocus() {
-        for (auto item : OverlayStateButtons) {
-            if (item.Widget.isNotValid())
+        for (auto Item : OverlayStateButtons) {
+            if (Item.Widget.isNotValid())
                 continue;
 
-            item.Widget.SetVisualParameters(CurrentOverlayState == item.State);
+            Item.Widget.SetVisualParameters(CurrentOverlayState == Item.State);
         }
     }
 
     private void FillInEnumEntries() {
         OverlayStateEnumEntries.Empty();
-        auto loadedEnum = Cast<UEnum>(FSoftObjectPath(f"/Script/ALSV4_CPP.EALSOverlayState").ResolveObject());
+        auto LoadedEnum = Cast<UEnum>(FSoftObjectPath(f"/Script/ALSV4_CPP.EALSOverlayState").ResolveObject());
 
         // NumEnums() - 1 in order to not generate an entry for EState_Max
-        for (uint8 i = 0; i < uint8(loadedEnum.NumEnums() - 1); i++) {
+        for (uint8 i = 0; i < uint8(LoadedEnum.NumEnums() - 1); i++) {
             OverlayStateEnumEntries.Add(EALSOverlayState(i));
         }
     }

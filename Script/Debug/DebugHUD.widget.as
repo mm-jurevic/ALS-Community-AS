@@ -35,35 +35,36 @@ class UDebugHUDWidget : UUserWidget {
 
     UFUNCTION(BlueprintOverride)
     void Construct() {
-        const auto controller = Cast<AALSPlayerController>(GetOwningPlayer());
-        if (controller.isNotValid())
+        const auto Controller = Cast<AALSPlayerController>(GetOwningPlayer());
+        if (Controller.isNotValid())
             return;
 
-        if (controller.PossessedCharacter.isNotValid())
+        if (Controller.PossessedCharacter.isNotValid())
             return;
 
-        DebugComponent = UDebugComponent::Get(controller.PossessedCharacter);
+        // TODO: get ControllerPawn (no cast needed)
+        DebugComponent = UDebugComponent::Get(Controller.PossessedCharacter);
 
-        TextBlock_ShowHUD.SetText(controller.GetAssignedKeyNameForAction(n"DebugToggleHudAction").toText());
-        TextBlock_DebugShapes.SetText(controller.GetAssignedKeyNameForAction(n"DebugToggleShapesAction").toText());
-        TextBlock_DebugView.SetText(controller.GetAssignedKeyNameForAction(n"DebugToggleDebugViewAction").toText());
-        TextBlock_LayerColors.SetText(controller.GetAssignedKeyNameForAction(n"DebugToggleLayerColorsAction").toText());
-        TextBlock_ShowTraces.SetText(controller.GetAssignedKeyNameForAction(n"DebugToggleTracesAction").toText());
-        TextBlock_ToggleSlomo.SetText(controller.GetAssignedKeyNameForAction(n"DebugToggleSlomoAction").toText());
+        TextBlock_ShowHUD.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleHudAction").toText());
+        TextBlock_DebugShapes.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleShapesAction").toText());
+        TextBlock_DebugView.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleDebugViewAction").toText());
+        TextBlock_LayerColors.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleLayerColorsAction").toText());
+        TextBlock_ShowTraces.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleTracesAction").toText());
+        TextBlock_ToggleSlomo.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleSlomoAction").toText());
     }
 
     UFUNCTION(BlueprintOverride)
-    void Tick(FGeometry myGeometry, float inDeltaTime) {
+    void Tick(FGeometry MyGeometry, float InDeltaTime) {
         DebugParams = DebugComponent.Get().GetCurrentDebugParams();
 
-        const auto characterInfoVisible = GetCharacterInfoVisibility() == ESlateVisibility::Visible;
-        MovablePanels.visibleOrHidden(characterInfoVisible);
+        const auto CharacterInfoVisible = GetCharacterInfoVisibility() == ESlateVisibility::Visible;
+        MovablePanels.visibleOrHidden(CharacterInfoVisible);
 
-        if (characterInfoVisible && DebugParams.DebugFocusCharacter.IsValid()) {
-            const auto worldLocation = DebugParams.DebugFocusCharacter.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
-            FVector2D screenPosition;
-            WidgetLayout::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), worldLocation, screenPosition, bPlayerViewportRelative = false);
-            WidgetLayout::SlotAsCanvasSlot(MovablePanels).SetPosition(screenPosition);
+        if (CharacterInfoVisible && DebugParams.DebugFocusCharacter.IsValid()) {
+            const auto WorldLocation = DebugParams.DebugFocusCharacter.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
+            FVector2D ScreenPosition;
+            WidgetLayout::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), WorldLocation, ScreenPosition, bPlayerViewportRelative = false);
+            WidgetLayout::SlotAsCanvasSlot(MovablePanels).SetPosition(ScreenPosition);
         }
 
         DebugPanel.visibleOrHidden(DebugParams.bShowHud);
@@ -79,19 +80,19 @@ class UDebugHUDWidget : UUserWidget {
         TextBlock_Next.SetColorAndOpacity(DebugParams.bShowCharacterInfo ? EnabledColor : DisabledColor);
         TextBlock_State.SetText(GetCharacterStates());
 
-        FText curveNames;
-        FText curveValues;
-        GetAnimCurveNamesAndValues(curveNames, curveValues);
-        TextBlock_CurveNames.SetText(curveNames);
-        TextBlock_CurveValues.SetText(curveValues);
+        FText CurveNames;
+        FText CurveValues;
+        GetAnimCurveNamesAndValues(CurveNames, CurveValues);
+        TextBlock_CurveNames.SetText(CurveNames);
+        TextBlock_CurveValues.SetText(CurveValues);
 
-        auto characterName = FString();
+        auto CharacterName = FString();
         if (DebugParams.DebugFocusCharacter.IsValid()) {
-            characterName = DebugParams.DebugFocusCharacter.Get().GetActorNameOrLabel();
+            CharacterName = DebugParams.DebugFocusCharacter.Get().GetActorNameOrLabel();
         } else {
-            characterName = "No Valid Character Selected";
+            CharacterName = "No Valid Character Selected";
         }
-        TextBlock_CharacterName.SetText(characterName.toText());
+        TextBlock_CharacterName.SetText(CharacterName.toText());
     }
 
     private ESlateVisibility GetCharacterInfoVisibility() const {
@@ -105,35 +106,35 @@ class UDebugHUDWidget : UUserWidget {
         if (!DebugParams.bShowCharacterInfo || !DebugParams.DebugFocusCharacter.IsValid())
             return FText();
 
-        const auto character = DebugParams.DebugFocusCharacter.Get();
-        const auto statsString = f"{character.CharacterMovement.MovementMode :n}\n{character.MovementState :n}\n{character.MovementAction :n}\n{character.RotationMode :n}\n{character.Gait :n}\n{character.Stance :n}\n{character.ViewMode :n}\n{character.OverlayState :n}";
+        const auto Character = DebugParams.DebugFocusCharacter.Get();
+        const auto StatsString = f"{Character.CharacterMovement.MovementMode :n}\n{Character.MovementState :n}\n{Character.MovementAction :n}\n{Character.RotationMode :n}\n{Character.Gait :n}\n{Character.Stance :n}\n{Character.ViewMode :n}\n{Character.OverlayState :n}";
 
-        return statsString.toText();
+        return StatsString.toText();
     }
 
-    private void GetAnimCurveNamesAndValues(FText& outNames, FText& outValues) {
+    private void GetAnimCurveNamesAndValues(FText& OutNames, FText& OutValues) {
         if (!DebugParams.DebugFocusCharacter.IsValid()) {
-            outNames = "No Character focused".toText();
+            OutNames = "No Character focused".toText();
             return;
         }
 
-        const auto animInstance = DebugParams.DebugFocusCharacter.Get().Mesh.AnimInstance;
-        if (animInstance.isNotValid()) {
-            outNames = "No Anim Instance".toText();
+        const auto AnimInstance = DebugParams.DebugFocusCharacter.Get().Mesh.AnimInstance;
+        if (AnimInstance.isNotValid()) {
+            OutNames = "No Anim Instance".toText();
             return;
         }
 
-        TArray<FName> names;
-        animInstance.GetActiveCurveNames(EAnimCurveType::AttributeCurve, names);
+        TArray<FName> Names;
+        AnimInstance.GetActiveCurveNames(EAnimCurveType::AttributeCurve, Names);
 
-        FString curveNames;
-        FString curveValues;
-        for (auto it : names) {
-            curveNames += it + "\n";
-            curveValues = curveValues + animInstance.GetCurveValue(it) + "\n";
+        FString CurveNames;
+        FString CurveValues;
+        for (auto it : Names) {
+            CurveNames += it + "\n";
+            CurveValues = CurveValues + AnimInstance.GetCurveValue(it) + "\n";
         }
 
-        outNames = curveNames.toText();
-        outValues = curveValues.toText();
+        OutNames = CurveNames.toText();
+        OutValues = CurveValues.toText();
     }
 }

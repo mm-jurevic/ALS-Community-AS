@@ -54,23 +54,22 @@ class AALSCameraManagerAS : APlayerCameraManager {
 
     // ---------------- Functions ------------------------
 
-    void OnPossess(AALSBaseCharacter newCharacter) {
+    void OnPossess(AALSBaseCharacter NewCharacter) {
         // Set "Controlled Pawn" when Player Controller Possesses new character. (called from Player Controller)
-        check(newCharacter.isValid(), "newCharacter invalid");
-        ControlledCharacter = newCharacter;
+        check(NewCharacter.isValid(), "newCharacter invalid");
+        ControlledCharacter = NewCharacter;
 
         // Update references in the Camera Behavior AnimBP.
-        auto alsBehavior = Cast<UALSPlayerCameraBehaviorAS>(CameraBehavior.GetAnimInstance());
-        if (alsBehavior.isValid()) {
-            // TODO
-            // newCharacter.SetCameraBehavior(alsBehavior);
-            alsBehavior.MovementState = newCharacter.GetMovementState();
-            alsBehavior.MovementAction = newCharacter.GetMovementAction();
-            alsBehavior.bRightShoulder = newCharacter.IsRightShoulder();
-            alsBehavior.Gait = newCharacter.GetGait();
-            alsBehavior.SetRotationMode(newCharacter.GetRotationMode());
-            alsBehavior.Stance = newCharacter.GetStance();
-            alsBehavior.ViewMode = newCharacter.GetViewMode();
+        auto ALSBehavior = Cast<UALSPlayerCameraBehaviorAS>(CameraBehavior.GetAnimInstance());
+        if (ALSBehavior.isValid()) {
+            NewCharacter.SetCameraBehavior(ALSBehavior);
+            ALSBehavior.MovementState = NewCharacter.GetMovementState();
+            ALSBehavior.MovementAction = NewCharacter.GetMovementAction();
+            ALSBehavior.bRightShoulder = NewCharacter.IsRightShoulder();
+            ALSBehavior.Gait = NewCharacter.GetGait();
+            ALSBehavior.SetRotationMode(NewCharacter.GetRotationMode());
+            ALSBehavior.Stance = NewCharacter.GetStance();
+            ALSBehavior.ViewMode = NewCharacter.GetViewMode();
         }
 
         // Initial position
@@ -101,69 +100,67 @@ class AALSCameraManagerAS : APlayerCameraManager {
     }
 
     UFUNCTION(BlueprintOverride)
-    protected bool BlueprintUpdateCamera(AActor cameraTarget, float deltaTime, FVector& newCameraLocation, FRotator& newCameraRotation, float32& newCameraFOV) {
-        if (!cameraTarget.IsA(AALSBaseCharacter) || ControlledCharacter.isNotValid())
+    protected bool BlueprintUpdateCamera(AActor CameraTarget, float DeltaTime, FVector& NewCameraLocation, FRotator& NewCameraRotation, float32& NewCameraFOV) {
+        if (!CameraTarget.IsA(AALSBaseCharacter) || ControlledCharacter.isNotValid())
             return false;
 
         // Step 1: Get Camera Parameters from CharacterBP via the Camera Interface
         const FTransform pivotTarget = ControlledCharacter.GetThirdPersonPivotTarget();
         const FVector FPTarget = ControlledCharacter.GetFirstPersonCameraTarget();
-        float32 TPFOV = 90.0f;
-        float32 FPFOV = 90.0f;
+        float TPFOV = 90.0;
+        float FPFOV = 90.0;
         bool bRightShoulder = false;
         // TODO: test
         ControlledCharacter.GetCameraParameters(TPFOV, FPFOV, bRightShoulder);
 
         // Step 2: Calculate Target Camera Rotation. Use the Control Rotation and interpolate for smooth camera rotation.
-        const FRotator interpResult = KismetMath::RInterpTo(GetCameraRotation(), GetOwningPlayerController().ControlRotation, deltaTime, GetCameraBehaviorParam(NAME_RotationLagSpeed));
+        const FRotator InterpResult = KismetMath::RInterpTo(GetCameraRotation(), GetOwningPlayerController().ControlRotation, DeltaTime, GetCameraBehaviorParam(NAME_RotationLagSpeed));
 
-        TargetCameraRotation = KismetMath::Lerp(interpResult, DebugViewRotation, GetCameraBehaviorParam(NAME_Override_Debug), true);
+        TargetCameraRotation = KismetMath::Lerp(InterpResult, DebugViewRotation, GetCameraBehaviorParam(NAME_Override_Debug), true);
 
         // Step 3: Calculate the Smoothed Pivot Target (Orange Sphere).
         // Get the 3P Pivot Target (Green Sphere) and interpolate using axis independent lag for maximum control.
-        const FVector lagSpd(GetCameraBehaviorParam(NAME_PivotLagSpeed_X), GetCameraBehaviorParam(NAME_PivotLagSpeed_Y), GetCameraBehaviorParam(NAME_PivotLagSpeed_Z));
+        const FVector LagSpd(GetCameraBehaviorParam(NAME_PivotLagSpeed_X), GetCameraBehaviorParam(NAME_PivotLagSpeed_Y), GetCameraBehaviorParam(NAME_PivotLagSpeed_Z));
 
-        const FVector axisIndpLag = CameraMgrUtils::CalculateAxisIndependentLag(SmoothedPivotTarget.Location, pivotTarget.Location, TargetCameraRotation, lagSpd, deltaTime);
+        const FVector AxisIndpLag = CameraMgrUtils::CalculateAxisIndependentLag(SmoothedPivotTarget.Location, pivotTarget.Location, TargetCameraRotation, LagSpd, DeltaTime);
 
         SmoothedPivotTarget.Rotation = pivotTarget.Rotation;
-        SmoothedPivotTarget.Location = axisIndpLag;
+        SmoothedPivotTarget.Location = AxisIndpLag;
         SmoothedPivotTarget.Scale3D = FVector::OneVector;
 
         // Step 4: Calculate Pivot Location (BlueSphere). Get the Smoothed
         // Pivot Target and apply local offsets for further camera control.
         PivotLocation = SmoothedPivotTarget.Location + SmoothedPivotTarget.Rotator().GetForwardVector() * GetCameraBehaviorParam(NAME_PivotOffset_X) +
-            SmoothedPivotTarget.Rotator().GetRightVector() * GetCameraBehaviorParam(NAME_PivotOffset_Y) +
-            SmoothedPivotTarget.Rotator().GetUpVector() * GetCameraBehaviorParam(NAME_PivotOffset_Z);
-
+            SmoothedPivotTarget.Rotator().GetRightVector() * GetCameraBehaviorParam(NAME_PivotOffset_Y) + SmoothedPivotTarget.Rotator().GetUpVector() * GetCameraBehaviorParam(NAME_PivotOffset_Z);
 
         // Step 5: Calculate Target Camera Location. Get the Pivot location and apply camera relative offsets.
-        TargetCameraLocation = Math::Lerp(PivotLocation + TargetCameraRotation.GetForwardVector() * GetCameraBehaviorParam(NAME_CameraOffset_X) +
-                                              TargetCameraRotation.GetRightVector() * GetCameraBehaviorParam(NAME_CameraOffset_Y) +
-                                              TargetCameraRotation.GetUpVector() * GetCameraBehaviorParam(NAME_CameraOffset_Z),
-                                          pivotTarget.Location + DebugViewOffset,
-                                          GetCameraBehaviorParam(NAME_Override_Debug));
+        TargetCameraLocation =
+            Math::Lerp(PivotLocation + TargetCameraRotation.GetForwardVector() * GetCameraBehaviorParam(NAME_CameraOffset_X) +
+                           TargetCameraRotation.GetRightVector() * GetCameraBehaviorParam(NAME_CameraOffset_Y) + TargetCameraRotation.GetUpVector() * GetCameraBehaviorParam(NAME_CameraOffset_Z),
+                       pivotTarget.Location + DebugViewOffset,
+                       GetCameraBehaviorParam(NAME_Override_Debug));
 
         // Step 6: Trace for an object between the camera and character to apply a corrective offset.
         // Trace origins are set within the Character BP via the Camera Interface.
         // Functions like the normal spring arm, but can allow for different trace origins regardless of the pivot
         FVector TraceOrigin;
-        float32 TraceRadius;
+        float TraceRadius;
         // TODO: test
-        ECollisionChannel traceChannel = ControlledCharacter.GetThirdPersonTraceParams(TraceOrigin, TraceRadius);
+        ECollisionChannel TraceChannel = ControlledCharacter.GetThirdPersonTraceParams(TraceOrigin, TraceRadius);
 
-        TArray<AActor> actorsToIgnore;
-        actorsToIgnore.Add(this);
-        actorsToIgnore.Add(ControlledCharacter);
+        TArray<AActor> ActorsToIgnore;
+        ActorsToIgnore.Add(this);
+        ActorsToIgnore.Add(ControlledCharacter);
 
-        FHitResult hitResult;
+        FHitResult HitResult;
         const bool bHit = System::SphereTraceSingle(TraceOrigin,
                                                     TargetCameraLocation,
                                                     TraceRadius, // TODO test
-                                                    UCollisionProfile::ConvertToTraceType(traceChannel),
+                                                    UCollisionProfile::ConvertToTraceType(TraceChannel),
                                                     false,
-                                                    actorsToIgnore,
+                                                    ActorsToIgnore,
                                                     EDrawDebugTrace::None,
-                                                    hitResult,
+                                                    HitResult,
                                                     true);
 
         if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
@@ -173,27 +170,27 @@ class AALSCameraManagerAS : APlayerCameraManager {
                                                    SphereCollisionShape,
                                                    EDrawDebugTrace::ForOneFrame,
                                                    bHit,
-                                                   hitResult,
+                                                   HitResult,
                                                    FLinearColor::Red,
                                                    FLinearColor::Green,
                                                    5.0f);
         }
 
-        if (hitResult.isValidBlockingHit()) {
-            TargetCameraLocation += hitResult.Location - hitResult.TraceEnd;
+        if (HitResult.isValidBlockingHit()) {
+            TargetCameraLocation += HitResult.Location - HitResult.TraceEnd;
         }
 
         // Step 8: Lerp First Person Override and return target camera parameters.
-        FTransform targetCameraTransform(TargetCameraRotation, TargetCameraLocation, FVector::OneVector);
+        FTransform TargetCameraTransform(TargetCameraRotation, TargetCameraLocation, FVector::OneVector);
         FTransform FPTargetCameraTransform(TargetCameraRotation, FPTarget, FVector::OneVector);
 
-        const FTransform mixedTransform = KismetMath::TLerp(targetCameraTransform, FPTargetCameraTransform, GetCameraBehaviorParam(NAME_Weight_FirstPerson));
+        const FTransform MixedTransform = KismetMath::TLerp(TargetCameraTransform, FPTargetCameraTransform, GetCameraBehaviorParam(NAME_Weight_FirstPerson));
 
-        const FTransform targetTransform = KismetMath::TLerp(mixedTransform, FTransform(DebugViewRotation, TargetCameraLocation, FVector::OneVector), GetCameraBehaviorParam(NAME_Override_Debug));
+        const FTransform TargetTransform = KismetMath::TLerp(MixedTransform, FTransform(DebugViewRotation, TargetCameraLocation, FVector::OneVector), GetCameraBehaviorParam(NAME_Override_Debug));
 
-        newCameraLocation = targetTransform.Location;
-        newCameraRotation = targetTransform.Rotator();
-        newCameraFOV = Math::Lerp(TPFOV, FPFOV, GetCameraBehaviorParam(NAME_Weight_FirstPerson));
+        NewCameraLocation = TargetTransform.Location;
+        NewCameraRotation = TargetTransform.Rotator();
+        NewCameraFOV = Math::Lerp(TPFOV, FPFOV, GetCameraBehaviorParam(NAME_Weight_FirstPerson));
 
         return true;
     }

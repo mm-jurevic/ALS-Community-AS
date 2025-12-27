@@ -17,26 +17,26 @@ class UNotifyStateEarlyBlendOut : UAnimNotifyState {
     FString GetNotifyName() const { return "Early Blend Out"; }
 
     UFUNCTION(BlueprintOverride)
-    bool NotifyTick(USkeletalMeshComponent meshComp, UAnimSequenceBase animation, float frameDeltaTime, FAnimNotifyEventReference eventReference) const {
-        if (meshComp.isNotValid() || meshComp.GetAnimInstance().isNotValid())
+    bool NotifyTick(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, float FrameDeltaTime, FAnimNotifyEventReference EventReference) const {
+        if (MeshComp.isNotValid() || MeshComp.GetAnimInstance().isNotValid())
             return false;
 
-        UAnimInstance animInstance = meshComp.GetAnimInstance();
-        AALSBaseCharacter ownerCharacter = Cast<AALSBaseCharacter>(meshComp.GetOwner());
-        if (ownerCharacter.isNotValid() || animInstance.isNotValid())
+        UAnimInstance AnimInstance = MeshComp.GetAnimInstance();
+        AALSBaseCharacter OwnerCharacter = Cast<AALSBaseCharacter>(MeshComp.GetOwner());
+        if (OwnerCharacter.isNotValid() || AnimInstance.isNotValid())
             return false;
 
         bool bStopMontage = false;
-        if (bCheckMovementState && ownerCharacter.GetMovementState() == MovementStateEquals) {
+        if (bCheckMovementState && OwnerCharacter.GetMovementState() == MovementStateEquals) {
             bStopMontage = true;
-        } else if (bCheckStance && ownerCharacter.GetStance() == StanceEquals) {
+        } else if (bCheckStance && OwnerCharacter.GetStance() == StanceEquals) {
             bStopMontage = true;
-        } else if (bCheckMovementInput && ownerCharacter.HasMovementInput()) {
+        } else if (bCheckMovementInput && OwnerCharacter.HasMovementInput()) {
             bStopMontage = true;
         }
 
         if (bStopMontage) {
-            animInstance.Montage_Stop(BlendOutTime, ThisMontage);
+            AnimInstance.Montage_Stop(BlendOutTime, ThisMontage);
         }
 
         return true;

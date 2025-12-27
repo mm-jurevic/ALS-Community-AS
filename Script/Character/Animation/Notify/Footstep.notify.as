@@ -35,12 +35,12 @@ class FootstepNotify : UAnimNotify {
     FString GetNotifyName() const { return f"Footstep Type: {FootstepType :n}"; }
 
     UFUNCTION(BlueprintOverride)
-    bool Notify(USkeletalMeshComponent meshComp, UAnimSequenceBase animation, FAnimNotifyEventReference eventReference) const {
-        if (meshComp.isNotValid() || meshComp.GetOwner().isNotValid())
+    bool Notify(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
+        if (MeshComp.isNotValid() || MeshComp.GetOwner().isNotValid())
             return false;
 
-        auto footstepComponent = UFootstepComponent::Get(meshComp.GetOwner());
-        if (footstepComponent.isNotValid()) {
+        auto FootstepComponent = UFootstepComponent::Get(MeshComp.GetOwner());
+        if (FootstepComponent.isNotValid()) {
 
 #if EDITOR
             // Play test sound in editor
@@ -66,7 +66,7 @@ class FootstepNotify : UAnimNotify {
         params.PitchMultiplier = PitchMultiplier;
         params.bSpawnNiagara = bSpawnNiagara;
 
-        footstepComponent.OnFootstep(meshComp, params);
+        FootstepComponent.OnFootstep(MeshComp, params);
 
         return true;
     }

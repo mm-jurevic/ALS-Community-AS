@@ -1,8 +1,7 @@
 UCLASS(Abstract)
 class UMantleAssetResolverBase : UObject {
 
-    // UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Mantle System")
-    FALSMantleAssetAS GetMantleAsset(EALSMantleType mantleType, EALSOverlayState currentOverlayState) {
+    FALSMantleAssetAS GetMantleAsset(EALSMantleType MantleType, EALSOverlayState CurrentOverlayState) {
         return FALSMantleAssetAS();
     }
 }

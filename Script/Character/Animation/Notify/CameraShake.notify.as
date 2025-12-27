@@ -11,11 +11,11 @@ class CameraShakeNotify : UAnimNotify {
     // ---------------- Functions ------------------------
 
     UFUNCTION(BlueprintOverride)
-    bool Notify(USkeletalMeshComponent meshComp, UAnimSequenceBase animation, FAnimNotifyEventReference eventReference) const {
+    bool Notify(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
         if (!ShakeClass.IsValid())
             return true;
 
-        APawn OwnerPawn = Cast<APawn>(meshComp.GetOwner());
+        APawn OwnerPawn = Cast<APawn>(MeshComp.GetOwner());
         if (OwnerPawn.isValid()) {
 
             APlayerController OwnerController = Cast<APlayerController>(OwnerPawn.GetController());

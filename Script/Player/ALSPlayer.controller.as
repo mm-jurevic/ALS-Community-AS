@@ -16,18 +16,18 @@ class AALSPlayerController : APlayerController {
     AALSBaseCharacter PossessedCharacter = nullptr;
 
     private UEnhancedInputComponent InputComponent;
+    private UDebugComponent DebugComp;
 
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
-    void ReceivePossess(APawn PossessedPawn) {
-        PossessedCharacter = Cast<AALSBaseCharacter>(PossessedPawn);
-    }
+    void ReceivePossess(APawn PossessedPawn) { PossessedCharacter = Cast<AALSBaseCharacter>(PossessedPawn); }
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
         if (IsLocalController()) {
             PossessedCharacter = Cast<AALSBaseCharacter>(GetControlledPawn());
+            DebugComp = UDebugComponent::Get(PossessedCharacter);
 
             if (PossessedCharacter.isNotValid()) {
                 check(false, "PossessedCharacter invalid");
@@ -43,23 +43,22 @@ class AALSPlayerController : APlayerController {
             BindActions(DefaultInputMappingContext);
             BindActions(DebugInputMappingContext);
 
-            UDebugComponent debugComp = UDebugComponent::Get(PossessedCharacter);
-            if (debugComp.isValid()) {
-                debugComp.OnPlayerControllerInitialized(this);
+            if (DebugComp.isValid()) {
+                DebugComp.OnPlayerControllerInitialized(this);
             }
         }
     }
 
-    protected void BindActions(UInputMappingContext context) {
-        TArray<FEnhancedActionKeyMapping> mappings = context.DefaultKeyMappings.Mappings;
+    protected void BindActions(UInputMappingContext Context) {
+        TArray<FEnhancedActionKeyMapping> Mappings = Context.DefaultKeyMappings.Mappings;
 
-        TSet<const UInputAction> uniqueActions;
-        for (const auto keymapping : mappings) {
-            uniqueActions.Add(keymapping.Action);
+        TSet<const UInputAction> UniqueActions;
+        for (const auto Keymapping : Mappings) {
+            UniqueActions.Add(Keymapping.Action);
         }
 
-        for (const UInputAction uniqueAction : uniqueActions) {
-            InputComponent.BindAction(uniqueAction, ETriggerEvent::Triggered, FEnhancedInputActionHandlerDynamicSignature(this, uniqueAction.Name));
+        for (const UInputAction UniqueAction : UniqueActions) {
+            InputComponent.BindAction(UniqueAction, ETriggerEvent::Triggered, FEnhancedInputActionHandlerDynamicSignature(this, UniqueAction.Name));
         }
     }
 
@@ -69,227 +68,183 @@ class AALSPlayerController : APlayerController {
             return;
         }
 
-        auto subsystem = UEnhancedInputLocalPlayerSubsystem::Get(this);
-        if (subsystem.isNotValid()) {
+        auto Subsystem = UEnhancedInputLocalPlayerSubsystem::Get(this);
+        if (Subsystem.isNotValid()) {
             check(false, "EnhancedInputLocalPlayerSubsystem invalid");
             return;
         }
 
-        FModifyContextOptions options;
-        options.bForceImmediately = true;
-        subsystem.AddMappingContext(DefaultInputMappingContext, 1, options);
+        FModifyContextOptions Options;
+        Options.bForceImmediately = true;
+        Subsystem.AddMappingContext(DefaultInputMappingContext, 1, Options);
 
-        auto debugComp = UDebugComponent::Get(PossessedCharacter);
-        if (debugComp.isValid()) {
+        if (DebugComp.isValid()) {
             // Do only if we have debug component
-            subsystem.AddMappingContext(DebugInputMappingContext, 0, options);
+            Subsystem.AddMappingContext(DebugInputMappingContext, 0, Options);
         }
     }
 
     protected void SetupCamera() {
         // Call "OnPossess" in Player Camera Manager when possessing a pawn
-        auto cameraMgr = Cast<AALSCameraManagerAS>(PlayerCameraManager);
-        if (PossessedCharacter.isNotValid() || cameraMgr.isNotValid())
+        auto CameraMgr = Cast<AALSCameraManagerAS>(PlayerCameraManager);
+        if (PossessedCharacter.isNotValid() || CameraMgr.isNotValid())
             return;
 
-        cameraMgr.OnPossess(PossessedCharacter);
+        CameraMgr.OnPossess(PossessedCharacter);
     }
 
-    FName GetAssignedKeyNameForAction(FName actionName) const {
-        TArray<FEnhancedActionKeyMapping> mappings;
-        mappings.Append(DefaultInputMappingContext.DefaultKeyMappings.Mappings);
-        mappings.Append(DebugInputMappingContext.DefaultKeyMappings.Mappings);
+    FName GetAssignedKeyNameForAction(FName ActionName) const {
+        TArray<FEnhancedActionKeyMapping> Mappings;
+        Mappings.Append(DefaultInputMappingContext.DefaultKeyMappings.Mappings);
+        Mappings.Append(DebugInputMappingContext.DefaultKeyMappings.Mappings);
 
-        for (const auto keymapping : mappings) {
-            if (keymapping.Action.Name == actionName) {
-                return keymapping.Key.KeyName;
+        for (const auto Keymapping : Mappings) {
+            if (Keymapping.Action.Name == ActionName) {
+                return Keymapping.Key.KeyName;
             }
         }
 
-        PrintError(f"[AALSPlayerController] GetAssignedKeyNameForAction | Unknown {actionName=}");
+        PrintError(f"[AALSPlayerController] GetAssignedKeyNameForAction | Unknown {ActionName=}");
         return FName("-");
     }
 
     UFUNCTION()
-    void ForwardMovementAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.ForwardMovementAction(value.Magnitude);
-    }
+    void ForwardMovementAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.ForwardMovementAction(Value.Magnitude); }
 
     UFUNCTION()
-    void RightMovementAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.RightMovementAction(value.Magnitude);
-    }
+    void RightMovementAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.RightMovementAction(Value.Magnitude); }
 
     UFUNCTION()
-    void CameraUpAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.CameraUpAction(value.Magnitude);
-    }
+    void CameraUpAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.CameraUpAction(Value.Magnitude); }
 
     UFUNCTION()
-    void CameraRightAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.CameraRightAction(value.Magnitude);
-    }
+    void CameraRightAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.CameraRightAction(Value.Magnitude); }
 
     UFUNCTION()
-    void JumpAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.JumpAction(value.Get());
-    }
+    void JumpAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.JumpAction(Value.Get()); }
 
     UFUNCTION()
-    void SprintAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.SprintAction(value.Get());
-    }
+    void SprintAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.SprintAction(Value.Get()); }
 
     UFUNCTION()
-    void AimAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.AimAction(value.Get());
-    }
+    void AimAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.AimAction(Value.Get()); }
 
     UFUNCTION()
-    void CameraTapAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.CameraTapAction();
-    }
+    void CameraTapAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.CameraTapAction(); }
 
     UFUNCTION()
-    void CameraHeldAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        PossessedCharacter.CameraHeldAction();
-    }
+    void CameraHeldAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.CameraHeldAction(); }
 
     UFUNCTION()
-    void StanceAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
+    void StanceAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get()) {
             PossessedCharacter.StanceAction();
         }
     }
 
     UFUNCTION()
-    void WalkAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
+    void WalkAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get()) {
             PossessedCharacter.WalkAction();
         }
     }
 
     UFUNCTION()
-    void RagdollAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
+    void RagdollAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get()) {
             PossessedCharacter.RagdollAction();
         }
     }
 
     UFUNCTION()
-    void VelocityDirectionAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
+    void VelocityDirectionAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get()) {
             PossessedCharacter.VelocityDirectionAction();
         }
     }
 
     UFUNCTION()
-    void LookingDirectionAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
+    void LookingDirectionAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get()) {
             PossessedCharacter.LookingDirectionAction();
         }
     }
 
     // Debug actions
     UFUNCTION()
-    void DebugToggleHudAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
-            auto debugComp = UDebugComponent::Get(PossessedCharacter);
-            if (debugComp.isValid()) {
-                debugComp.ToggleHud();
-            }
+    void DebugToggleHudAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get() && DebugComp.isValid()) {
+            DebugComp.ToggleHud();
         }
     }
 
     UFUNCTION()
-    void DebugToggleDebugViewAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
-            auto debugComp = UDebugComponent::Get(PossessedCharacter);
-            if (debugComp.isValid()) {
-                debugComp.ToggleDebugView();
-            }
+    void DebugToggleDebugViewAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get() && DebugComp.isValid()) {
+            DebugComp.ToggleDebugView();
         }
     }
 
     UFUNCTION()
-    void DebugToggleTracesAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
-            auto debugComp = UDebugComponent::Get(PossessedCharacter);
-            if (debugComp.isValid()) {
-                debugComp.ToggleTraces();
-            }
+    void DebugToggleTracesAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get() && DebugComp.isValid()) {
+            DebugComp.ToggleTraces();
         }
     }
 
     UFUNCTION()
-    void DebugToggleShapesAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
-            auto debugComp = UDebugComponent::Get(PossessedCharacter);
-            if (debugComp.isValid()) {
-                debugComp.ToggleDebugShapes();
-            }
+    void DebugToggleShapesAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get() && DebugComp.isValid()) {
+            DebugComp.ToggleDebugShapes();
         }
     }
 
     UFUNCTION()
-    void DebugToggleLayerColorsAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
-            auto debugComp = UDebugComponent::Get(PossessedCharacter);
-            if (debugComp.isValid()) {
-                debugComp.ToggleLayerColors();
-            }
+    void DebugToggleLayerColorsAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get() && DebugComp.isValid()) {
+            DebugComp.ToggleLayerColors();
         }
     }
 
     UFUNCTION()
-    void DebugToggleCharacterInfoAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
-            auto debugComp = UDebugComponent::Get(PossessedCharacter);
-            if (debugComp.isValid()) {
-                debugComp.ToggleCharacterInfo();
-            }
+    void DebugToggleCharacterInfoAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get() && DebugComp.isValid()) {
+            DebugComp.ToggleCharacterInfo();
         }
     }
 
     UFUNCTION()
-    void DebugToggleSlomoAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        if (value.Get()) {
-            auto debugComp = UDebugComponent::Get(PossessedCharacter);
-            if (debugComp.isValid()) {
-                debugComp.ToggleSlomo();
-            }
+    void DebugToggleSlomoAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Value.Get() && DebugComp.isValid()) {
+            DebugComp.ToggleSlomo();
         }
     }
 
     UFUNCTION()
-    void DebugFocusedCharacterCycleAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        auto debugComp = UDebugComponent::Get(PossessedCharacter);
-        if (debugComp.isValid()) {
-            debugComp.FocusedDebugCharacterCycle(value.Magnitude > 0);
+    void DebugFocusedCharacterCycleAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (DebugComp.isValid()) {
+            DebugComp.FocusedDebugCharacterCycle(Value.Magnitude > 0);
         }
     }
 
     UFUNCTION()
-    void DebugToggleDebugMeshAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        auto debugComp = UDebugComponent::Get(PossessedCharacter);
-        if (debugComp.isValid()) {
-            debugComp.ToggleDebugMesh();
+    void DebugToggleDebugMeshAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (DebugComp.isValid()) {
+            DebugComp.ToggleDebugMesh();
         }
     }
 
     UFUNCTION()
-    void DebugOpenOverlayMenuAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        auto debugComp = UDebugComponent::Get(PossessedCharacter);
-        if (debugComp.isValid()) {
-            debugComp.OpenOverlayMenu(value.Get());
+    void DebugOpenOverlayMenuAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (DebugComp.isValid()) {
+            DebugComp.OpenOverlayMenu(Value.Get());
         }
     }
 
     UFUNCTION()
-    void DebugOverlayMenuCycleAction(FInputActionValue value, float32 elapsedTime, float32 triggeredTime, const UInputAction sourceAction) {
-        auto debugComp = UDebugComponent::Get(PossessedCharacter);
-        if (debugComp.isValid()) {
-            debugComp.OverlayMenuCycle(value.Magnitude > 0);
+    void DebugOverlayMenuCycleAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (DebugComp.isValid()) {
+            DebugComp.OverlayMenuCycle(Value.Magnitude > 0);
         }
     }
 }

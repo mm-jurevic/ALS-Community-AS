@@ -15,43 +15,43 @@ class UFootstepComponent : UActorComponent {
     UFUNCTION(BlueprintOverride)
     void BeginPlay() { OwnerCharacter = Cast<ACharacter>(GetOwner()); }
 
-    void OnFootstep(USkeletalMeshComponent inMeshComp, FFootstepParams data) {
+    void OnFootstep(USkeletalMeshComponent InMeshComp, FFootstepParams Data) {
         if (HitDataTable.isNotValid())
             return;
 
-        check(inMeshComp == OwnerCharacter.Mesh);
+        check(InMeshComp == OwnerCharacter.Mesh);
 
-        const FVector footLocation = inMeshComp.GetSocketLocation(data.FootSocketName);
-        const FRotator footRotation = inMeshComp.GetSocketRotation(data.FootSocketName);
-        const FVector traceEnd = footLocation - OwnerCharacter.GetActorUpVector() * data.TraceLength;
+        const FVector FootLocation = InMeshComp.GetSocketLocation(Data.FootSocketName);
+        const FRotator FootRotation = InMeshComp.GetSocketRotation(Data.FootSocketName);
+        const FVector TraceEnd = FootLocation - OwnerCharacter.GetActorUpVector() * Data.TraceLength;
 
-        FHitResult hit;
+        FHitResult Hit;
 
-        if (!System::LineTraceSingle(footLocation, traceEnd, data.TraceChannel, true, OwnerCharacter.GetAttachedActors(true), data.DrawDebugType, hit, true))
+        if (!System::LineTraceSingle(FootLocation, TraceEnd, Data.TraceChannel, true, OwnerCharacter.GetAttachedActors(true), Data.DrawDebugType, Hit, true))
             return;
 
-        if (hit.PhysMaterial.isNotValid())
+        if (Hit.PhysMaterial.isNotValid())
             return;
 
-        const EPhysicalSurface surfaceType = hit.PhysMaterial.SurfaceType;
+        const EPhysicalSurface SurfaceType = Hit.PhysMaterial.SurfaceType;
 
-        TArray<FHitFXTableRow> hitFXRows;
-        hitFXRows.Reset();
+        TArray<FHitFXTableRow> HitFXRows;
+        HitFXRows.Reset();
 
-        HitDataTable.GetAllRows(hitFXRows);
+        HitDataTable.GetAllRows(HitFXRows);
 
-        FHitFXTableRow hitFX;
+        FHitFXTableRow HitFX;
         bool bFound = false;
-        for (auto it : hitFXRows) {
-            if (it.SurfaceType == surfaceType) {
-                hitFX = it;
+        for (auto it : HitFXRows) {
+            if (it.SurfaceType == SurfaceType) {
+                HitFX = it;
                 bFound = true;
             }
         }
         if (!bFound) {
-            for (auto it : hitFXRows) {
+            for (auto it : HitFXRows) {
                 if (it.SurfaceType == EPhysicalSurface::SurfaceType_Default) {
-                    hitFX = it;
+                    HitFX = it;
                     bFound = true;
                 }
             }
@@ -62,52 +62,52 @@ class UFootstepComponent : UActorComponent {
 
         // SOUND
 
-        if (data.bSpawnSound && System::LoadAsset_Blocking(hitFX.Sound).isValid()) {
-            UAudioComponent spawnedSound = nullptr;
+        if (Data.bSpawnSound && System::LoadAsset_Blocking(HitFX.Sound).isValid()) {
+            UAudioComponent SpawnedSound = nullptr;
 
-            const float maskCurveValue = inMeshComp.GetAnimInstance().GetCurveValue(NAME_Mask_FootstepSound);
-            const float finalVolMult = data.bOverrideMaskCurve ? data.VolumeMultiplier : data.VolumeMultiplier * (1.0 - maskCurveValue);
+            const float MaskCurveValue = InMeshComp.GetAnimInstance().GetCurveValue(NAME_Mask_FootstepSound);
+            const float FinalVolMult = Data.bOverrideMaskCurve ? Data.VolumeMultiplier : Data.VolumeMultiplier * (1.0 - MaskCurveValue);
 
-            switch (hitFX.SoundSpawnType) {
+            switch (HitFX.SoundSpawnType) {
             case EALSSpawnType::Location:
-                spawnedSound = Gameplay::SpawnSoundAtLocation(hitFX.Sound.Get(), hit.Location + hitFX.SoundLocationOffset, hitFX.SoundRotationOffset, finalVolMult, data.PitchMultiplier);
+                SpawnedSound = Gameplay::SpawnSoundAtLocation(HitFX.Sound.Get(), Hit.Location + HitFX.SoundLocationOffset, HitFX.SoundRotationOffset, FinalVolMult, Data.PitchMultiplier);
                 break;
 
             case EALSSpawnType::Attached:
-                spawnedSound = Gameplay::SpawnSoundAttached(hitFX.Sound.Get(),
-                                                            inMeshComp,
-                                                            data.FootSocketName,
-                                                            hitFX.SoundLocationOffset,
-                                                            hitFX.SoundRotationOffset,
-                                                            hitFX.SoundAttachmentType,
+                SpawnedSound = Gameplay::SpawnSoundAttached(HitFX.Sound.Get(),
+                                                            InMeshComp,
+                                                            Data.FootSocketName,
+                                                            HitFX.SoundLocationOffset,
+                                                            HitFX.SoundRotationOffset,
+                                                            HitFX.SoundAttachmentType,
                                                             true,
-                                                            finalVolMult,
-                                                            data.PitchMultiplier);
+                                                            FinalVolMult,
+                                                            Data.PitchMultiplier);
                 break;
             }
-            if (spawnedSound.isValid()) {
-                spawnedSound.SetIntParameter(data.SoundParameterName, int(data.FootstepType));
+            if (SpawnedSound.isValid()) {
+                SpawnedSound.SetIntParameter(Data.SoundParameterName, int(Data.FootstepType));
             }
         }
 
         // VFX
 
-        if (data.bSpawnNiagara && System::LoadAsset_Blocking(hitFX.NiagaraSystem).isValid()) {
+        if (Data.bSpawnNiagara && System::LoadAsset_Blocking(HitFX.NiagaraSystem).isValid()) {
             UNiagaraComponent SpawnedParticle = nullptr;
-            const FVector location = hit.Location + OwnerCharacter.ActorTransform.TransformVector(hitFX.DecalLocationOffset);
+            const FVector Location = Hit.Location + OwnerCharacter.ActorTransform.TransformVector(HitFX.DecalLocationOffset);
 
-            switch (hitFX.NiagaraSpawnType) {
+            switch (HitFX.NiagaraSpawnType) {
             case EALSSpawnType::Location:
-                SpawnedParticle = Niagara::SpawnSystemAtLocation(hitFX.NiagaraSystem.Get(), location, footRotation + hitFX.NiagaraRotationOffset);
+                SpawnedParticle = Niagara::SpawnSystemAtLocation(HitFX.NiagaraSystem.Get(), Location, FootRotation + HitFX.NiagaraRotationOffset);
                 break;
 
             case EALSSpawnType::Attached:
-                SpawnedParticle = Niagara::SpawnSystemAttached(hitFX.NiagaraSystem.Get(),
-                                                               inMeshComp,
-                                                               data.FootSocketName,
-                                                               hitFX.NiagaraLocationOffset,
-                                                               hitFX.NiagaraRotationOffset,
-                                                               hitFX.NiagaraAttachmentType,
+                SpawnedParticle = Niagara::SpawnSystemAttached(HitFX.NiagaraSystem.Get(),
+                                                               InMeshComp,
+                                                               Data.FootSocketName,
+                                                               HitFX.NiagaraLocationOffset,
+                                                               HitFX.NiagaraRotationOffset,
+                                                               HitFX.NiagaraAttachmentType,
                                                                true);
                 break;
             }
@@ -115,29 +115,29 @@ class UFootstepComponent : UActorComponent {
 
         // DECAL
 
-        if (data.bSpawnDecal && System::LoadAsset_Blocking(hitFX.DecalMaterial).isValid()) {
-            const FVector location = hit.Location + OwnerCharacter.ActorTransform.TransformVector(hitFX.DecalLocationOffset);
+        if (Data.bSpawnDecal && System::LoadAsset_Blocking(HitFX.DecalMaterial).isValid()) {
+            const FVector Location = Hit.Location + OwnerCharacter.ActorTransform.TransformVector(HitFX.DecalLocationOffset);
 
-            const FVector decalSize = FVector(data.bMirrorDecalX ? -hitFX.DecalSize.X : hitFX.DecalSize.X,
-                                              data.bMirrorDecalY ? -hitFX.DecalSize.Y : hitFX.DecalSize.Y,
-                                              data.bMirrorDecalZ ? -hitFX.DecalSize.Z : hitFX.DecalSize.Z);
+            const FVector DecalSize = FVector(Data.bMirrorDecalX ? -HitFX.DecalSize.X : HitFX.DecalSize.X,
+                                              Data.bMirrorDecalY ? -HitFX.DecalSize.Y : HitFX.DecalSize.Y,
+                                              Data.bMirrorDecalZ ? -HitFX.DecalSize.Z : HitFX.DecalSize.Z);
 
             UDecalComponent SpawnedDecal = nullptr;
 
-            switch (hitFX.DecalSpawnType) {
+            switch (HitFX.DecalSpawnType) {
             case EALSSpawnType::Location:
-                SpawnedDecal = Gameplay::SpawnDecalAtLocation(hitFX.DecalMaterial.Get(), decalSize, location, footRotation + hitFX.DecalRotationOffset, hitFX.DecalLifeSpan);
+                SpawnedDecal = Gameplay::SpawnDecalAtLocation(HitFX.DecalMaterial.Get(), DecalSize, Location, FootRotation + HitFX.DecalRotationOffset, HitFX.DecalLifeSpan);
                 break;
 
             case EALSSpawnType::Attached:
-                SpawnedDecal = Gameplay::SpawnDecalAttached(hitFX.DecalMaterial.Get(),
-                                                            decalSize,
-                                                            hit.Component,
+                SpawnedDecal = Gameplay::SpawnDecalAttached(HitFX.DecalMaterial.Get(),
+                                                            DecalSize,
+                                                            Hit.Component,
                                                             NAME_None,
-                                                            location,
-                                                            footRotation + hitFX.DecalRotationOffset,
-                                                            hitFX.DecalAttachmentType,
-                                                            hitFX.DecalLifeSpan);
+                                                            Location,
+                                                            FootRotation + HitFX.DecalRotationOffset,
+                                                            HitFX.DecalAttachmentType,
+                                                            HitFX.DecalLifeSpan);
                 break;
             }
         }

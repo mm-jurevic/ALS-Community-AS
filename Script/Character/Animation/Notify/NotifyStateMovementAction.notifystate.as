@@ -10,20 +10,20 @@ class UNotifyStateMovementAction : UAnimNotifyState {
     FString GetNotifyName() const { return f"MovementAction: {MovementAction :n}"; }
 
     UFUNCTION(BlueprintOverride)
-    bool NotifyBegin(USkeletalMeshComponent meshComp, UAnimSequenceBase animation, float totalDuration, FAnimNotifyEventReference eventReference) const {
-        auto baseCharacter = Cast<AALSBaseCharacter>(meshComp.GetOwner());
-        if (baseCharacter.isValid()) {
-            baseCharacter.SetMovementAction(MovementAction);
+    bool NotifyBegin(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, float TotalDuration, FAnimNotifyEventReference EventReference) const {
+        auto BaseCharacter = Cast<AALSBaseCharacter>(MeshComp.GetOwner());
+        if (BaseCharacter.isValid()) {
+            BaseCharacter.SetMovementAction(MovementAction);
         }
 
         return true;
     }
 
     UFUNCTION(BlueprintOverride)
-    bool NotifyEnd(USkeletalMeshComponent meshComp, UAnimSequenceBase animation, FAnimNotifyEventReference eventReference) const {
-        auto baseCharacter = Cast<AALSBaseCharacter>(meshComp.GetOwner());
-        if (baseCharacter.isValid() && baseCharacter.GetMovementAction() == MovementAction) {
-            baseCharacter.SetMovementAction(EALSMovementAction::None);
+    bool NotifyEnd(USkeletalMeshComponent meshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
+        auto BaseCharacter = Cast<AALSBaseCharacter>(meshComp.GetOwner());
+        if (BaseCharacter.isValid() && BaseCharacter.GetMovementAction() == MovementAction) {
+            BaseCharacter.SetMovementAction(EALSMovementAction::None);
         }
 
         return true;

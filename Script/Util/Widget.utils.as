@@ -1,43 +1,43 @@
-mixin void visible(UWidget self) {
-    self.SetVisibility(ESlateVisibility::Visible);
+mixin void visible(UWidget Self) {
+    Self.SetVisibility(ESlateVisibility::Visible);
 }
 
-mixin void hide(UWidget self) {
-    self.SetVisibility(ESlateVisibility::Hidden);
+mixin void hide(UWidget Self) {
+    Self.SetVisibility(ESlateVisibility::Hidden);
 }
 
-mixin void invisibleForHitTest(UWidget self) {
-    self.SetVisibility(ESlateVisibility::HitTestInvisible);
+mixin void invisibleForHitTest(UWidget Self) {
+    Self.SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
-mixin void visibleOrCollapsed(UWidget self, bool value) {
-    self.SetVisibility(value ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+mixin void visibleOrCollapsed(UWidget Self, bool Value) {
+    Self.SetVisibility(Value ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 }
 
-mixin void visibleOrHidden(UWidget self, bool value) {
-    self.SetVisibility(value ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+mixin void visibleOrHidden(UWidget Self, bool Value) {
+    Self.SetVisibility(Value ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 }
 
-mixin void setText(UTextBlock self, int value) {
-    self.SetText(FText::AsNumber(value, FNumberFormattingOptions()));
+mixin void setText(UTextBlock Self, int Value) {
+    Self.SetText(FText::AsNumber(Value, FNumberFormattingOptions()));
 }
 
-mixin const FVector2D getWidgetPosition(UWidget self) {
-    const auto geometry = self.GetCachedGeometry();
-    FVector2D pixelPosition;
-    FVector2D viewportPosition;
-    Slate::LocalToViewport(geometry, Slate::GetLocalTopLeft(geometry), pixelPosition, viewportPosition);
+mixin const FVector2D getWidgetPosition(UWidget Self) {
+    const auto geometry = Self.GetCachedGeometry();
+    FVector2D PixelPosition;
+    FVector2D ViewportPosition;
+    Slate::LocalToViewport(geometry, Slate::GetLocalTopLeft(geometry), PixelPosition, ViewportPosition);
 
-    return viewportPosition;
+    return ViewportPosition;
 }
 
-mixin const FVector2D getWidgetSize(UWidget self) {
-    return self.GetCachedGeometry().LocalSize;
+mixin const FVector2D getWidgetSize(UWidget Self) {
+    return Self.GetCachedGeometry().LocalSize;
 }
 
-mixin TArray<UWidget> GetChildWidgets(UUserWidget self) {
-    TArray<UWidget> widgets;
-    self.GetAllWidgets(widgets);
+mixin TArray<UWidget> GetChildWidgets(UUserWidget Self) {
+    TArray<UWidget> Widgets;
+    Self.GetAllWidgets(Widgets);
 
-    return widgets;
+    return Widgets;
 }

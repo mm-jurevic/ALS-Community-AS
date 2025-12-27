@@ -111,7 +111,7 @@ class UALSMantleComponentAS : UActorComponent {
     }
 
     UFUNCTION(BlueprintOverride)
-    protected void Tick(float deltaSeconds) {
+    protected void Tick(float DeltaSeconds) {
         if (OwnerCharacter.isValid() && OwnerCharacter.GetMovementState() == EALSMovementState::InAir) {
             // Perform a mantle check if falling while movement input is pressed.
             if (OwnerCharacter.HasMovementInput()) {
@@ -147,9 +147,7 @@ class UALSMantleComponentAS : UActorComponent {
 
     /** Mantling*/
     UFUNCTION(Server)
-    protected void Server_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
-        Multicast_MantleStart(MantleHeight, MantleLedgeWS, MantleType);
-    }
+    protected void Server_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) { Multicast_MantleStart(MantleHeight, MantleLedgeWS, MantleType); }
 
     UFUNCTION(NetMulticast)
     protected void Multicast_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
@@ -159,7 +157,7 @@ class UALSMantleComponentAS : UActorComponent {
     }
 
     UFUNCTION()
-    private bool MantleCheck(const FALSMantleTraceSettingsAS traceSettings, EDrawDebugTrace debugType) {
+    private bool MantleCheck(const FALSMantleTraceSettingsAS TraceSettings, EDrawDebugTrace DebugType) {
         if (OwnerCharacter.isNotValid())
             return false;
 
@@ -167,31 +165,31 @@ class UALSMantleComponentAS : UActorComponent {
         const FVector TraceDirection = OwnerCharacter.ActorForwardVector;
         const FVector CapsuleBaseLocation = ALSMath::GetCapsuleBaseLocationAS(2.0f, OwnerCharacter.CapsuleComponent);
         FVector TraceStart = CapsuleBaseLocation + TraceDirection * -30.0f;
-        TraceStart.Z += (traceSettings.MaxLedgeHeight + traceSettings.MinLedgeHeight) / 2.0f;
-        const FVector TraceEnd = TraceStart + TraceDirection * traceSettings.ReachDistance;
-        const float HalfHeight = 1.0f + (traceSettings.MaxLedgeHeight - traceSettings.MinLedgeHeight) / 2.0f;
+        TraceStart.Z += (TraceSettings.MaxLedgeHeight + TraceSettings.MinLedgeHeight) / 2.0f;
+        const FVector TraceEnd = TraceStart + TraceDirection * TraceSettings.ReachDistance;
+        const float HalfHeight = 1.0f + (TraceSettings.MaxLedgeHeight - TraceSettings.MinLedgeHeight) / 2.0f;
 
         check(World.isValid(), "World invalid");
 
-        TArray<AActor> actorsToIgnore;
-        actorsToIgnore.Add(OwnerCharacter);
+        TArray<AActor> ActorsToIgnore;
+        ActorsToIgnore.Add(OwnerCharacter);
 
         FHitResult HitResult;
         {
             const bool bHit = System::CapsuleTraceSingleByProfile(TraceStart,
                                                                   TraceEnd,
-                                                                  traceSettings.ForwardTraceRadius,
+                                                                  TraceSettings.ForwardTraceRadius,
                                                                   HalfHeight,
                                                                   MantleObjectDetectionProfile,
                                                                   false,
-                                                                  actorsToIgnore,
+                                                                  ActorsToIgnore,
                                                                   EDrawDebugTrace::None,
                                                                   HitResult,
                                                                   true);
 
             if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
-                const FCollisionShape CapsuleCollisionShape = FCollisionShape::MakeCapsule(traceSettings.ForwardTraceRadius, HalfHeight);
-                DebugUtils::DrawDebugCapsuleTraceSingle(TraceStart, TraceEnd, CapsuleCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
+                const FCollisionShape CapsuleCollisionShape = FCollisionShape::MakeCapsule(TraceSettings.ForwardTraceRadius, HalfHeight);
+                DebugUtils::DrawDebugCapsuleTraceSingle(TraceStart, TraceEnd, CapsuleCollisionShape, DebugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
             }
         }
 
@@ -216,22 +214,22 @@ class UALSMantleComponentAS : UActorComponent {
         DownwardTraceEnd.Z = CapsuleBaseLocation.Z;
         DownwardTraceEnd += InitialTraceNormal * -15.0f;
         FVector DownwardTraceStart = DownwardTraceEnd;
-        DownwardTraceStart.Z += traceSettings.MaxLedgeHeight + traceSettings.DownwardTraceRadius + 1.0f;
+        DownwardTraceStart.Z += TraceSettings.MaxLedgeHeight + TraceSettings.DownwardTraceRadius + 1.0f;
 
         {
             const bool bHit = System::SphereTraceSingle(DownwardTraceStart,
                                                         DownwardTraceEnd,
-                                                        traceSettings.DownwardTraceRadius,
+                                                        TraceSettings.DownwardTraceRadius,
                                                         UCollisionProfile::ConvertToTraceType(WalkableSurfaceDetectionChannel),
                                                         false,
-                                                        actorsToIgnore,
+                                                        ActorsToIgnore,
                                                         EDrawDebugTrace::None,
                                                         HitResult,
                                                         true);
 
             if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
-                const FCollisionShape sphereCollisionShape = FCollisionShape::MakeSphere(traceSettings.DownwardTraceRadius);
-                DebugUtils::DrawDebugSphereTraceSingle(TraceStart, TraceEnd, sphereCollisionShape, debugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
+                const FCollisionShape sphereCollisionShape = FCollisionShape::MakeSphere(TraceSettings.DownwardTraceRadius);
+                DebugUtils::DrawDebugSphereTraceSingle(TraceStart, TraceEnd, sphereCollisionShape, DebugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
             }
         }
 
@@ -247,7 +245,7 @@ class UALSMantleComponentAS : UActorComponent {
         // If so, set that location as the Target Transform and calculate the mantle height.
         const FVector CapsuleLocationFBase = ALSMath::GetCapsuleLocationFromBaseAS(DownTraceLocation, 2.0f, OwnerCharacter.CapsuleComponent);
         const bool bCapsuleHasRoom =
-            ALSMath::CapsuleHasRoomCheckAS(OwnerCharacter.CapsuleComponent, CapsuleLocationFBase, 0.0f, 0.0f, debugType, ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces);
+            ALSMath::CapsuleHasRoomCheckAS(OwnerCharacter.CapsuleComponent, CapsuleLocationFBase, 0.0f, 0.0f, DebugType, ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces);
 
         if (!bCapsuleHasRoom) {
             // Capsule doesn't have enough room to mantle
@@ -277,11 +275,11 @@ class UALSMantleComponentAS : UActorComponent {
     }
 
     UFUNCTION()
-    private void MantleStart(float mantleHeight, const FComponentAndTransform mantleLedgeWS, EALSMantleType mantleType) {
-        if (OwnerCharacter == nullptr || mantleLedgeWS.Component.isNotValid() || MantleTimeline.isNotValid())
+    private void MantleStart(float MantleHeight, const FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
+        if (OwnerCharacter == nullptr || MantleLedgeWS.Component.isNotValid() || MantleTimeline.isNotValid())
             return;
 
-        if (mantleType != EALSMantleType::LowMantle && OwnerCharacter.IsA(AALSCharacterAS)) {
+        if (MantleType != EALSMantleType::LowMantle && OwnerCharacter.IsA(AALSCharacterAS)) {
             Cast<AALSCharacterAS>(OwnerCharacter).ClearHeldObject();
         }
 
@@ -289,26 +287,26 @@ class UALSMantleComponentAS : UActorComponent {
         SetComponentTickEnabled(false);
 
         // Step 1: Get the Mantle Asset and use it to set the new Mantle Params.
-        const FALSMantleAssetAS mantleAsset = MantleAssetResolver.GetMantleAsset(mantleType, OwnerCharacter.GetOverlayState());
-        if (mantleAsset.PositionCorrectionCurve.isNotValid()) {
+        const FALSMantleAssetAS MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, OwnerCharacter.GetOverlayState());
+        if (MantleAsset.PositionCorrectionCurve.isNotValid()) {
             check(false, "Mantle asset invalid");
             return;
         }
 
-        MantleParams.AnimMontage = mantleAsset.AnimMontage;
-        MantleParams.PositionCorrectionCurve = mantleAsset.PositionCorrectionCurve;
-        MantleParams.StartingOffset = mantleAsset.StartingOffset;
+        MantleParams.AnimMontage = MantleAsset.AnimMontage;
+        MantleParams.PositionCorrectionCurve = MantleAsset.PositionCorrectionCurve;
+        MantleParams.StartingOffset = MantleAsset.StartingOffset;
         MantleParams.StartingPosition =
-            Math::GetMappedRangeValueClamped(FVector2D(mantleAsset.LowHeight, mantleAsset.HighHeight), FVector2D(mantleAsset.LowStartPosition, mantleAsset.HighStartPosition), mantleHeight);
-        MantleParams.PlayRate = Math::GetMappedRangeValueClamped(FVector2D(mantleAsset.LowHeight, mantleAsset.HighHeight), FVector2D(mantleAsset.LowPlayRate, mantleAsset.HighPlayRate), mantleHeight);
+            Math::GetMappedRangeValueClamped(FVector2D(MantleAsset.LowHeight, MantleAsset.HighHeight), FVector2D(MantleAsset.LowStartPosition, MantleAsset.HighStartPosition), MantleHeight);
+        MantleParams.PlayRate = Math::GetMappedRangeValueClamped(FVector2D(MantleAsset.LowHeight, MantleAsset.HighHeight), FVector2D(MantleAsset.LowPlayRate, MantleAsset.HighPlayRate), MantleHeight);
 
         // Step 2: Convert the world space target to the mantle component's local space for use in moving objects.
-        MantleLedgeLS.Component = mantleLedgeWS.Component;
-        MantleLedgeLS.Transform = mantleLedgeWS.Transform * mantleLedgeWS.Component.WorldTransform.Inverse();
+        MantleLedgeLS.Component = MantleLedgeWS.Component;
+        MantleLedgeLS.Transform = MantleLedgeWS.Transform * MantleLedgeWS.Component.WorldTransform.Inverse();
 
         // Step 3: Set the Mantle Target and calculate the Starting Offset
         // (offset amount between the actor and target transform).
-        MantleTarget = mantleLedgeWS.Transform;
+        MantleTarget = MantleLedgeWS.Transform;
         MantleActualStartOffset = ALSMath::TransformSubAS(OwnerCharacter.GetActorTransform(), MantleTarget);
 
         // Step 4: Calculate the Animated Start Offset from the Target Location.
@@ -325,10 +323,10 @@ class UALSMantleComponentAS : UActorComponent {
         // Step 6: Configure the Mantle Timeline so that it is the same length as the
         // Lerp/Correction curve minus the starting position, and plays at the same speed as the animation.
         // Then start the timeline.
-        float32 minTime = 0.0;
-        float32 maxTime = 0.0;
-        MantleParams.PositionCorrectionCurve.GetTimeRange(minTime, maxTime);
-        MantleTimeline.SetTimelineLength(maxTime - MantleParams.StartingPosition);
+        float32 MinTime = 0.0;
+        float32 MaxTime = 0.0;
+        MantleParams.PositionCorrectionCurve.GetTimeRange(MinTime, MaxTime);
+        MantleTimeline.SetTimelineLength(MaxTime - MantleParams.StartingPosition);
         MantleTimeline.SetPlayRate(MantleParams.PlayRate);
         MantleTimeline.PlayFromStart();
 

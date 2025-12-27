@@ -38,9 +38,9 @@ class UALSPlayerCameraBehaviorAS : UAnimInstance {
 
     // ---------------- Functions ------------------------
 
-    void SetRotationMode(EALSRotationMode rotationMode) {
-        bVelocityDirection = rotationMode == EALSRotationMode::VelocityDirection;
-        bLookingDirection = rotationMode == EALSRotationMode::LookingDirection;
-        bAiming = rotationMode == EALSRotationMode::Aiming;
+    void SetRotationMode(EALSRotationMode RotationMode) {
+        bVelocityDirection = RotationMode == EALSRotationMode::VelocityDirection;
+        bLookingDirection = RotationMode == EALSRotationMode::LookingDirection;
+        bAiming = RotationMode == EALSRotationMode::Aiming;
     }
 }

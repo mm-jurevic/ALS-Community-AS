@@ -18,19 +18,19 @@ class UALSMantleAssetResolver : UMantleAssetResolverBase {
     UPROPERTY(EditDefaultsOnly)
     protected FALSMantleAssetAS Mantle_1m_Box;
 
-    FALSMantleAssetAS GetMantleAsset(EALSMantleType mantleType, EALSOverlayState currentOverlayState) override {
-        switch (mantleType) {
+    FALSMantleAssetAS GetMantleAsset(EALSMantleType MantleType, EALSOverlayState CurrentOverlayState) override {
+        switch (MantleType) {
         case EALSMantleType::HighMantle:
         case EALSMantleType::FallingCatch:
             return Mantle_2m_Default;
 
         case EALSMantleType::LowMantle:
-            return GetByOverlayState(currentOverlayState);
+            return GetByOverlayState(CurrentOverlayState);
         }
     }
 
-    private FALSMantleAssetAS GetByOverlayState(EALSOverlayState currentOverlayState) {
-        switch (currentOverlayState) {
+    private FALSMantleAssetAS GetByOverlayState(EALSOverlayState CurrentOverlayState) {
+        switch (CurrentOverlayState) {
         case EALSOverlayState::Default:
         case EALSOverlayState::Masculine:
         case EALSOverlayState::Feminine:

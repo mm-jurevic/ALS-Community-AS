@@ -1,21 +1,21 @@
 namespace ALSMath {
 
-    bool AngleInRange(float angle, float minAngle, float maxAngle, float buffer, bool increaseBuffer) {
-        return angle >= minAngle + (increaseBuffer ? -buffer : buffer) && angle <= maxAngle + (increaseBuffer ? buffer : -buffer);
+    bool AngleInRange(float Angle, float MinAngle, float MaxAngle, float Buffer, bool IncreaseBuffer) {
+        return Angle >= MinAngle + (IncreaseBuffer ? -Buffer : Buffer) && Angle <= MaxAngle + (IncreaseBuffer ? Buffer : -Buffer);
     }
 
-    EALSMovementDirection CalculateQuadrant(EALSMovementDirection current, float FRThreshold, float FLThreshold, float BRThreshold, float BLThreshold, float buffer, float angle) {
+    EALSMovementDirection CalculateQuadrant(EALSMovementDirection Current, float FRThreshold, float FLThreshold, float BRThreshold, float BLThreshold, float Buffer, float Angle) {
         // Take the input angle and determine its quadrant (direction). Use the current Movement Direction to increase or
         // decrease the buffers on the angle ranges for each quadrant.
-        if (AngleInRange(angle, FLThreshold, FRThreshold, buffer, current != EALSMovementDirection::Forward && current != EALSMovementDirection::Backward)) {
+        if (AngleInRange(Angle, FLThreshold, FRThreshold, Buffer, Current != EALSMovementDirection::Forward && Current != EALSMovementDirection::Backward)) {
             return EALSMovementDirection::Forward;
         }
 
-        if (AngleInRange(angle, FRThreshold, BRThreshold, buffer, current != EALSMovementDirection::Right && current != EALSMovementDirection::Left)) {
+        if (AngleInRange(Angle, FRThreshold, BRThreshold, Buffer, Current != EALSMovementDirection::Right && Current != EALSMovementDirection::Left)) {
             return EALSMovementDirection::Right;
         }
 
-        if (AngleInRange(angle, BLThreshold, FLThreshold, buffer, current != EALSMovementDirection::Right && current != EALSMovementDirection::Left)) {
+        if (AngleInRange(Angle, BLThreshold, FLThreshold, Buffer, Current != EALSMovementDirection::Right && Current != EALSMovementDirection::Left)) {
             return EALSMovementDirection::Left;
         }
 
@@ -23,11 +23,11 @@ namespace ALSMath {
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    FTransform MantleComponentLocalToWorld(FComponentAndTransform compAndTransform) {
-        const FTransform InverseTransform = compAndTransform.Component.WorldTransform.Inverse();
-        const FVector Location = InverseTransform.InverseTransformPosition(compAndTransform.Transform.GetLocation());
-        const FQuat Quat = InverseTransform.InverseTransformRotation(compAndTransform.Transform.GetRotation());
-        const FVector Scale = InverseTransform.InverseTransformPosition(compAndTransform.Transform.GetScale3D());
+    FTransform MantleComponentLocalToWorld(FComponentAndTransform CompAndTransform) {
+        const FTransform InverseTransform = CompAndTransform.Component.WorldTransform.Inverse();
+        const FVector Location = InverseTransform.InverseTransformPosition(CompAndTransform.Transform.GetLocation());
+        const FQuat Quat = InverseTransform.InverseTransformRotation(CompAndTransform.Transform.GetRotation());
+        const FVector Scale = InverseTransform.InverseTransformPosition(CompAndTransform.Transform.GetScale3D());
 
         return FTransform(Quat, Location, Scale);
     }
@@ -44,56 +44,53 @@ namespace ALSMath {
 
     // TODO: rename
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    FVector GetCapsuleBaseLocationAS(float zOffset, UCapsuleComponent capsule) { return capsule.WorldLocation - capsule.UpVector * (capsule.ScaledCapsuleHalfHeight + zOffset); }
+    FVector GetCapsuleBaseLocationAS(float ZOffset, UCapsuleComponent Capsule) { return Capsule.WorldLocation - Capsule.UpVector * (Capsule.ScaledCapsuleHalfHeight + ZOffset); }
 
     // TODO: rename
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    FVector GetCapsuleLocationFromBaseAS(FVector baseLocation, float zOffset, UCapsuleComponent capsule) {
-        return FVector(baseLocation.X, baseLocation.Y, baseLocation.Z + capsule.GetScaledCapsuleHalfHeight() + zOffset);
+    FVector GetCapsuleLocationFromBaseAS(FVector BaseLocation, float ZOffset, UCapsuleComponent Capsule) {
+        return FVector(BaseLocation.X, BaseLocation.Y, BaseLocation.Z + Capsule.GetScaledCapsuleHalfHeight() + ZOffset);
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    bool CapsuleHasRoomCheckAS(UCapsuleComponent capsule, FVector targetLocation, float heightOffset, float radiusOffset, EDrawDebugTrace debugType = EDrawDebugTrace::None, bool drawDebugTrace = false) {
+    bool CapsuleHasRoomCheckAS(UCapsuleComponent Capsule, FVector TargetLocation, float HeightOffset, float RadiusOffset, EDrawDebugTrace DebugType = EDrawDebugTrace::None, bool DrawDebugTrace = false) {
 
         // Perform a trace to see if the capsule has room to be at the target location.
-        const float ZTarget = capsule.GetScaledCapsuleHalfHeight_WithoutHemisphere() - radiusOffset + heightOffset;
-        FVector traceStart = targetLocation;
-        traceStart.Z += ZTarget;
-        FVector traceEnd = targetLocation;
-        traceEnd.Z -= ZTarget;
-        const float radius = capsule.GetUnscaledCapsuleRadius() + radiusOffset;
+        const float ZTarget = Capsule.GetScaledCapsuleHalfHeight_WithoutHemisphere() - RadiusOffset + HeightOffset;
+        FVector TraceStart = TargetLocation;
+        TraceStart.Z += ZTarget;
+        FVector TraceEnd = TargetLocation;
+        TraceEnd.Z -= ZTarget;
+        const float Radius = Capsule.GetUnscaledCapsuleRadius() + RadiusOffset;
 
-        const UWorld world = capsule.GetWorld();
-        check(world.isValid(), "World invalid");
+        TArray<AActor> ActorsToIgnore;
+        ActorsToIgnore.Add(Capsule.GetOwner());
 
-        TArray<AActor> actorsToIgnore;
-        actorsToIgnore.Add(capsule.GetOwner());
-
-        FHitResult hitResult;
-        const bool bHit = System::SphereTraceSingle(traceStart,
-                                                    traceEnd,
-                                                    radius,
+        FHitResult HitResult;
+        const bool bHit = System::SphereTraceSingle(TraceStart,
+                                                    TraceEnd,
+                                                    Radius,
                                                     UCollisionProfile::ConvertToTraceType(ECollisionChannel::Visibility),
                                                     false,
-                                                    actorsToIgnore,
+                                                    ActorsToIgnore,
                                                     EDrawDebugTrace::None,
-                                                    hitResult,
+                                                    HitResult,
                                                     true);
 
-        if (drawDebugTrace) {
-            const FCollisionShape sphereCollisionShape = FCollisionShape::MakeSphere(radius);
-            DebugUtils::DrawDebugSphereTraceSingle(traceStart,
-                                                   traceEnd,
-                                                   sphereCollisionShape,
-                                                   debugType,
+        if (DrawDebugTrace) {
+            const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(Radius);
+            DebugUtils::DrawDebugSphereTraceSingle(TraceStart,
+                                                   TraceEnd,
+                                                   SphereCollisionShape,
+                                                   DebugType,
                                                    bHit,
-                                                   hitResult,
+                                                   HitResult,
                                                    FLinearColor(0.130706f, 0.896269f, 0.144582f, 1.0f), // light green
                                                    FLinearColor(0.932733f, 0.29136f, 1.0f, 1.0f), // light purple
                                                    1.0f);
         }
 
-        return !(hitResult.bBlockingHit || hitResult.bStartPenetrating);
+        return !(HitResult.bBlockingHit || HitResult.bStartPenetrating);
     }
 
 } // namespace ALSMath

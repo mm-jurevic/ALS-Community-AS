@@ -82,16 +82,16 @@ class UDebugComponent : UActorComponent {
         }
     }
 
-    void OnPlayerControllerInitialized(APlayerController controller) {
-        if (controller.isNotValid() || !controller.IsLocalController())
+    void OnPlayerControllerInitialized(APlayerController Controller) {
+        if (Controller.isNotValid() || !Controller.IsLocalController())
             return;
 
-        WidgetBlueprint::CreateWidget(HUDWidgetClass, controller).AddToViewport();
+        WidgetBlueprint::CreateWidget(HUDWidgetClass, Controller).AddToViewport();
     }
 
 #if !RELEASE
     UFUNCTION(BlueprintOverride)
-    void Tick(float deltaSeconds) {
+    void Tick(float DeltaSeconds) {
         if (OwnerCharacter.isNotValid()) {
             return;
         }
@@ -126,46 +126,46 @@ class UDebugComponent : UActorComponent {
             return;
 
         { // Head
-            const auto ovlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Head_Add"));
-            const auto baseCol = BaseLayerColor.lerp(ovlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Head"));
-            Head.setBaseColor(baseCol);
+            const auto OvlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Head_Add"));
+            const auto BaseCol = BaseLayerColor.lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Head"));
+            Head.setBaseColor(BaseCol);
         }
         { // Torso
-            const auto ovlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Spine_Add"));
-            const auto baseCol = BaseLayerColor.lerp(ovlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Spine"));
-            Torso.setBaseColor(baseCol);
+            const auto OvlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Spine_Add"));
+            const auto BaseCol = BaseLayerColor.lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Spine"));
+            Torso.setBaseColor(BaseCol);
         }
         { // Pelvis
-            const auto baseCol = BaseLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Pelvis"));
-            Pelvis.setBaseColor(baseCol);
+            const auto BaseCol = BaseLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Pelvis"));
+            Pelvis.setBaseColor(BaseCol);
         }
         { // Legs
-            const auto baseCol = BaseLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Legs"));
-            UpperLegs.setBaseColor(baseCol);
-            LowerLegs.setBaseColor(baseCol);
-            Feet.setBaseColor(baseCol);
+            const auto BaseCol = BaseLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Legs"));
+            UpperLegs.setBaseColor(BaseCol);
+            LowerLegs.setBaseColor(BaseCol);
+            Feet.setBaseColor(BaseCol);
         }
         { // Arm L
-            const auto ovlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_L_Add"));
-            const auto baseCol = BaseLayerColor.lerp(ovlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_L"));
-            Shoulder_L.setBaseColor(baseCol);
-            UpperArm_L.setBaseColor(baseCol);
-            LowerArm_L.setBaseColor(baseCol);
+            const auto OvlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_L_Add"));
+            const auto BaseCol = BaseLayerColor.lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_L"));
+            Shoulder_L.setBaseColor(BaseCol);
+            UpperArm_L.setBaseColor(BaseCol);
+            LowerArm_L.setBaseColor(BaseCol);
 
-            const auto col0 = baseCol.lerp(FLinearColor::Black, OwnerCharacter.GetAnimCurveValue(n"Layering_Hand_L"));
-            const auto handCol = col0.lerp(HandIK_Color, OwnerCharacter.GetAnimCurveValue(n"Enable_HandIK_L"));
-            Hand_L.setBaseColor(handCol);
+            const auto Col0 = BaseCol.lerp(FLinearColor::Black, OwnerCharacter.GetAnimCurveValue(n"Layering_Hand_L"));
+            const auto HandCol = Col0.lerp(HandIK_Color, OwnerCharacter.GetAnimCurveValue(n"Enable_HandIK_L"));
+            Hand_L.setBaseColor(HandCol);
         }
         { // Arm R
-            const auto ovlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_R_Add"));
-            const auto baseCol = BaseLayerColor.lerp(ovlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_R"));
-            Shoulder_R.setBaseColor(baseCol);
-            UpperArm_R.setBaseColor(baseCol);
-            LowerArm_R.setBaseColor(baseCol);
+            const auto OvlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_R_Add"));
+            const auto BaseCol = BaseLayerColor.lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_R"));
+            Shoulder_R.setBaseColor(BaseCol);
+            UpperArm_R.setBaseColor(BaseCol);
+            LowerArm_R.setBaseColor(BaseCol);
 
-            const auto col0 = baseCol.lerp(FLinearColor::Black, OwnerCharacter.GetAnimCurveValue(n"Layering_Hand_R"));
-            const auto handCol = col0.lerp(HandIK_Color, OwnerCharacter.GetAnimCurveValue(n"Enable_HandIK_R"));
-            Hand_R.setBaseColor(handCol);
+            const auto Col0 = BaseCol.lerp(FLinearColor::Black, OwnerCharacter.GetAnimCurveValue(n"Layering_Hand_R"));
+            const auto HandCol = Col0.lerp(HandIK_Color, OwnerCharacter.GetAnimCurveValue(n"Enable_HandIK_R"));
+            Hand_R.setBaseColor(HandCol);
         }
     }
 
@@ -173,52 +173,52 @@ class UDebugComponent : UActorComponent {
         if (System::IsDedicatedServer())
             return;
 
-        auto loc = OwnerCharacter.ActorLocation;
-        auto capHalfHeight = OwnerCharacter.CapsuleComponent.ScaledCapsuleHalfHeight;
-        auto velRotXVec = OwnerCharacter.LastVelocityRotation.getRotationXVector();
-        auto lineStart = loc - FVector(0, 0, capHalfHeight);
+        auto Loc = OwnerCharacter.ActorLocation;
+        auto CapHalfHeight = OwnerCharacter.CapsuleComponent.ScaledCapsuleHalfHeight;
+        auto VelRotXVec = OwnerCharacter.LastVelocityRotation.getRotationXVector();
+        auto LineStart = Loc - FVector(0, 0, CapHalfHeight);
 
         { // Velocity arrow
-            auto velocity = OwnerCharacter.Velocity;
-            auto isNearZero = velocity.isNearZeroVec();
-            auto selectedVector = isNearZero ? velRotXVec : velocity;
-            auto normal = selectedVector.NormalUnsafe();
+            auto Velocity = OwnerCharacter.Velocity;
+            auto IsNearZero = Velocity.isNearZeroVec();
+            auto SelectedVector = IsNearZero ? VelRotXVec : Velocity;
+            auto Normal = SelectedVector.NormalUnsafe();
 
-            auto velLength = velocity.length();
-            auto maxWalkSpeed = OwnerCharacter.CharacterMovement.MaxWalkSpeed;
+            auto VelLength = Velocity.length();
+            auto MaxWalkSpeed = OwnerCharacter.CharacterMovement.MaxWalkSpeed;
 
-            auto arrowLength = KismetMath::MapRangeClamped(velLength, 0, maxWalkSpeed, 50, 75);
-            auto lineEnd = lineStart + normal * arrowLength;
-            auto color = isNearZero ? FLinearColor(0.25, 0, 0.25, 1) : FLinearColor(1, 0, 1, 1);
+            auto ArrowLength = KismetMath::MapRangeClamped(VelLength, 0, MaxWalkSpeed, 50, 75);
+            auto LineEnd = LineStart + Normal * ArrowLength;
+            auto Color = IsNearZero ? FLinearColor(0.25, 0, 0.25, 1) : FLinearColor(1, 0, 1, 1);
 
-            System::DrawDebugArrow(lineStart, lineEnd, 60, color, 0, 5);
+            System::DrawDebugArrow(LineStart, LineEnd, 60, Color, 0, 5);
         }
         { // Movement Input arrow
-            auto acceleration = OwnerCharacter.CharacterMovement.CurrentAcceleration;
-            auto isNearZero = acceleration.isNearZeroVec();
-            auto selectedVector = isNearZero ? velRotXVec : acceleration;
-            auto normal = selectedVector.NormalUnsafe();
+            auto Acceleration = OwnerCharacter.CharacterMovement.CurrentAcceleration;
+            auto IsNearZero = Acceleration.isNearZeroVec();
+            auto SelectedVector = IsNearZero ? VelRotXVec : Acceleration;
+            auto Normal = SelectedVector.NormalUnsafe();
 
-            auto accLength = acceleration.length();
-            auto maxAcceleration = OwnerCharacter.CharacterMovement.MaxAcceleration;
+            auto AccLength = Acceleration.length();
+            auto MaxAcceleration = OwnerCharacter.CharacterMovement.MaxAcceleration;
 
-            auto arrowLength = KismetMath::MapRangeClamped(accLength / maxAcceleration, 0, 1, 50, 75);
-            auto lineEnd = lineStart + normal * arrowLength;
-            auto color = isNearZero ? FLinearColor(0.25, 0.125, 0, 1) : FLinearColor(1, 0.5, 0, 1);
+            auto ArrowLength = KismetMath::MapRangeClamped(AccLength / MaxAcceleration, 0, 1, 50, 75);
+            auto LineEnd = LineStart + Normal * ArrowLength;
+            auto Color = IsNearZero ? FLinearColor(0.25, 0.125, 0, 1) : FLinearColor(1, 0.5, 0, 1);
 
-            System::DrawDebugArrow(lineStart, lineEnd, 50, color, 0, 3);
+            System::DrawDebugArrow(LineStart, LineEnd, 50, Color, 0, 3);
         }
         { // Target Rotation arrow
-            auto lineEnd = lineStart + OwnerCharacter.TargetRotation.getRotationXVector().NormalUnsafe() * 50;
-            System::DrawDebugArrow(lineStart, lineEnd, 50, FLinearColor(0, 0.333, 1, 1), 0, 3);
+            auto LineEnd = LineStart + OwnerCharacter.TargetRotation.getRotationXVector().NormalUnsafe() * 50;
+            System::DrawDebugArrow(LineStart, LineEnd, 50, FLinearColor(0, 0.333, 1, 1), 0, 3);
         }
         { // Aiming Rotation cone
-            auto origin = OwnerCharacter.Mesh.GetSocketLocation(n"FP_Camera");
-            auto direction = OwnerCharacter.ControlRotation.getRotationXVector().NormalUnsafe();
-            System::DrawDebugConeInDegrees(origin, direction, 100, 30, 30, 8, FLinearColor(0, 0.5, 1, 1), 0, 0.5);
+            auto Origin = OwnerCharacter.Mesh.GetSocketLocation(n"FP_Camera");
+            auto Direction = OwnerCharacter.ControlRotation.getRotationXVector().NormalUnsafe();
+            System::DrawDebugConeInDegrees(Origin, Direction, 100, 30, 30, 8, FLinearColor(0, 0.5, 1, 1), 0, 0.5);
         }
         { // Capsule
-            System::DrawDebugCapsule(loc, capHalfHeight, OwnerCharacter.CapsuleComponent.GetScaledCapsuleRadius(), OwnerCharacter.ActorRotation, FLinearColor::Black, 0, 0.3);
+            System::DrawDebugCapsule(Loc, CapHalfHeight, OwnerCharacter.CapsuleComponent.GetScaledCapsuleRadius(), OwnerCharacter.ActorRotation, FLinearColor::Black, 0, 0.3);
         }
     }
 
@@ -251,18 +251,18 @@ class UDebugComponent : UActorComponent {
         Hand_L.setBaseColor(bGloves ? GlovesColor : SkinColor);
         Hand_R.setBaseColor(bGloves ? GlovesColor : SkinColor);
 
-        TArray<UMaterialInstanceDynamic> shirtParts;
-        shirtParts.Add(Torso);
-        shirtParts.Add(Shoulder_L);
-        shirtParts.Add(Shoulder_R);
-        shirtParts.Add(UpperArm_L);
-        shirtParts.Add(UpperArm_R);
-        shirtParts.Add(LowerArm_L);
-        shirtParts.Add(LowerArm_R);
+        TArray<UMaterialInstanceDynamic> ShirtParts;
+        ShirtParts.Add(Torso);
+        ShirtParts.Add(Shoulder_L);
+        ShirtParts.Add(Shoulder_R);
+        ShirtParts.Add(UpperArm_L);
+        ShirtParts.Add(UpperArm_R);
+        ShirtParts.Add(LowerArm_L);
+        ShirtParts.Add(LowerArm_R);
 
         switch (ShirtType) {
         case 0:
-            shirtParts.setBaseColor(SkinColor);
+            ShirtParts.setBaseColor(SkinColor);
             break;
         case 1:
             Torso.setBaseColor(ShirtColor);
@@ -283,7 +283,7 @@ class UDebugComponent : UActorComponent {
             LowerArm_R.setBaseColor(SkinColor);
             break;
         case 3:
-            shirtParts.setBaseColor(ShirtColor);
+            ShirtParts.setBaseColor(ShirtColor);
             break;
         }
         switch (PantsType) {
@@ -312,21 +312,21 @@ class UDebugComponent : UActorComponent {
         if (OwnerCharacter.isNotValid() || !IsMeshValid(OwnerCharacter.Mesh.GetSkeletalMeshAsset()))
             return;
 
-        auto mesh = OwnerCharacter.Mesh;
-        Head = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"Head_MAT"));
-        Torso = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"Torso_MAT"));
-        Pelvis = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"Pelvis_MAT"));
-        UpperLegs = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"UpperLeg_MAT"));
-        LowerLegs = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"LowerLeg_MAT"));
-        Feet = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"Feet_MAT"));
-        Shoulder_L = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"Shoulder_L_MAT"));
-        UpperArm_L = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"UpperArm_L_MAT"));
-        LowerArm_L = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"LowerArm_L_MAT"));
-        Hand_L = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"Hand_L_MAT"));
-        Shoulder_R = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"Shoulder_R_MAT"));
-        UpperArm_R = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"UpperArm_R_MAT"));
-        LowerArm_R = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"LowerArm_R_MAT"));
-        Hand_R = mesh.CreateDynamicMaterialInstance(mesh.GetMaterialIndex(n"Hand_R_MAT"));
+        auto Mesh = OwnerCharacter.Mesh;
+        Head = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"Head_MAT"));
+        Torso = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"Torso_MAT"));
+        Pelvis = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"Pelvis_MAT"));
+        UpperLegs = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"UpperLeg_MAT"));
+        LowerLegs = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"LowerLeg_MAT"));
+        Feet = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"Feet_MAT"));
+        Shoulder_L = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"Shoulder_L_MAT"));
+        UpperArm_L = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"UpperArm_L_MAT"));
+        LowerArm_L = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"LowerArm_L_MAT"));
+        Hand_L = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"Hand_L_MAT"));
+        Shoulder_R = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"Shoulder_R_MAT"));
+        UpperArm_R = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"UpperArm_R_MAT"));
+        LowerArm_R = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"LowerArm_R_MAT"));
+        Hand_R = Mesh.CreateDynamicMaterialInstance(Mesh.GetMaterialIndex(n"Hand_R_MAT"));
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
@@ -349,18 +349,18 @@ class UDebugComponent : UActorComponent {
     void ToggleDebugView() {
         bDebugView = !bDebugView;
 
-        auto camManager = Cast<AALSCameraManagerAS>(Gameplay::GetPlayerCameraManager(0));
-        if (camManager.isValid()) {
-            auto cameraBehavior = Cast<UALSPlayerCameraBehaviorAS>(camManager.CameraBehavior.GetAnimInstance());
-            if (cameraBehavior.isValid()) {
-                cameraBehavior.bDebugView = bDebugView;
+        auto CamManager = Cast<AALSCameraManagerAS>(Gameplay::GetPlayerCameraManager(0));
+        if (CamManager.isValid()) {
+            auto CameraBehavior = Cast<UALSPlayerCameraBehaviorAS>(CamManager.CameraBehavior.GetAnimInstance());
+            if (CameraBehavior.isValid()) {
+                CameraBehavior.bDebugView = bDebugView;
             }
         }
     }
 
     void OpenOverlayMenu(bool bValue) {
-        auto controller = Cast<AALSPlayerController>(OwnerCharacter.Controller);
-        if (controller.isNotValid())
+        auto Controller = Cast<AALSPlayerController>(OwnerCharacter.Controller);
+        if (Controller.isNotValid())
             return;
 
         bOverlayMenuOpen = bValue;
@@ -371,7 +371,7 @@ class UDebugComponent : UActorComponent {
         }
 
         if (bValue) {
-            OverlaySwitcher = Cast<UOverlayStateSwitcherWidget>(WidgetBlueprint::CreateWidget(OverlayStateSwitcherWidgetClass, controller));
+            OverlaySwitcher = Cast<UOverlayStateSwitcherWidget>(WidgetBlueprint::CreateWidget(OverlayStateSwitcherWidgetClass, Controller));
             OverlaySwitcher.AddToViewport();
         } else {
             OverlaySwitcher.SelectOverlayState();
@@ -411,17 +411,17 @@ class UDebugComponent : UActorComponent {
     void ToggleCharacterInfo() { bShowCharacterInfo = !bShowCharacterInfo; }
 
     DebugParams GetCurrentDebugParams() const {
-        DebugParams result;
-        result.DebugFocusCharacter = DebugFocusCharacter;
-        result.bSlomo = bSlomo;
-        result.bShowHud = bShowHud;
-        result.bShowCharacterInfo = bShowCharacterInfo;
-        result.bDebugView = bDebugView;
-        result.bShowTraces = bShowTraces;
-        result.bShowDebugShapes = bShowDebugShapes;
-        result.bShowLayerColors = bShowLayerColors;
+        DebugParams Result;
+        Result.DebugFocusCharacter = DebugFocusCharacter;
+        Result.bSlomo = bSlomo;
+        Result.bShowHud = bShowHud;
+        Result.bShowCharacterInfo = bShowCharacterInfo;
+        Result.bDebugView = bDebugView;
+        Result.bShowTraces = bShowTraces;
+        Result.bShowDebugShapes = bShowDebugShapes;
+        Result.bShowLayerColors = bShowLayerColors;
 
-        return result;
+        return Result;
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")

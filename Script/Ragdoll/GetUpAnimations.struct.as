@@ -1,4 +1,5 @@
 struct FGetUpAnimations {
+
     UPROPERTY() UAnimMontage GetUpFront_Default;
     UPROPERTY() UAnimMontage GetUpFront_LH;
     UPROPERTY() UAnimMontage GetUpFront_2H;

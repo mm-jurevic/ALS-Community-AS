@@ -213,7 +213,6 @@ class UALSCharacterAnim : UAnimInstance {
 
     UFUNCTION(BlueprintOverride)
     void BlueprintInitializeAnimation() {
-        // TODO: use basic ACharacter
         Character = Cast<AALSBaseCharacter>(TryGetPawnOwner());
         if (Character.isValid()) {
             Character.OnJumpedDelegate.AddUFunction(this, n"OnJumped");

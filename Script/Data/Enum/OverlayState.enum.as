@@ -19,10 +19,10 @@ namespace OverlayState {
 
     int Num() { return Helper.Num(); }
     TArray<EOverlayState> Entries() { return Helper.Entries(); }
-    const FText LocalizedName(EOverlayState enumEntry) { return Helper.LocalizedName(enumEntry); }
-    const FString NameStr(const EOverlayState enumEntry) { return Helper.NameStr(enumEntry); }
-    const FText GetDisplayNameTextByValue(int value) { return Helper.GetDisplayNameTextByValue(value); }
-    const FText GetDisplayNameTextByIndex(int value) { return Helper.GetDisplayNameTextByIndex(value); }
+    const FText LocalizedName(EOverlayState EnumEntry) { return Helper.LocalizedName(EnumEntry); }
+    const FString NameStr(const EOverlayState EnumEntry) { return Helper.NameStr(EnumEntry); }
+    const FText GetDisplayNameTextByValue(int Value) { return Helper.GetDisplayNameTextByValue(Value); }
+    const FText GetDisplayNameTextByIndex(int Value) { return Helper.GetDisplayNameTextByIndex(Value); }
 
     struct OverlayStateEnumHelper {
 
@@ -35,18 +35,18 @@ namespace OverlayState {
         }
 
         TArray<EOverlayState> Entries() const { return EntriesList; }
-        const FText LocalizedName(const EOverlayState enumEntry) const { return GetDisplayNameTextByIndex(EnumClass.GetIndexByNameString(NameStr(enumEntry))); }
-        const FString NameStr(const EOverlayState enumEntry) const { return f"{enumEntry :n}"; }
-        const FText GetDisplayNameTextByValue(int value) const { return EnumClass.GetDisplayNameTextByValue(value); }
-        const FText GetDisplayNameTextByIndex(int index) const { return EnumClass.GetDisplayNameTextByIndex(index); }
+        const FText LocalizedName(const EOverlayState EnumEntry) const { return GetDisplayNameTextByIndex(EnumClass.GetIndexByNameString(NameStr(EnumEntry))); }
+        const FString NameStr(const EOverlayState EnumEntry) const { return f"{EnumEntry :n}"; }
+        const FText GetDisplayNameTextByValue(int Value) const { return EnumClass.GetDisplayNameTextByValue(Value); }
+        const FText GetDisplayNameTextByIndex(int Index) const { return EnumClass.GetDisplayNameTextByIndex(Index); }
 
         private TArray<EOverlayState> MakeEntries() const {
-            TArray<EOverlayState> result;
+            TArray<EOverlayState> Result;
             for (uint8 i = 0; i < uint8(Num()); i++) {
-                result.Add(EOverlayState(i));
+                Result.Add(EOverlayState(i));
             }
 
-            return result;
+            return Result;
         }
     }
 } // namespace OverlayState

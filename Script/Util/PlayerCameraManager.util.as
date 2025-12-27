@@ -1,16 +1,16 @@
 namespace CameraMgrUtils {
-    FVector CalculateAxisIndependentLag(FVector currentLocation, FVector targetLocation, FRotator cameraRotation, FVector lagSpeeds, float deltaTime) {
-        auto rotationCopy = cameraRotation;
-        rotationCopy.Roll = 0;
-        rotationCopy.Pitch = 0;
+    FVector CalculateAxisIndependentLag(FVector CurrentLocation, FVector TargetLocation, FRotator CameraRotation, FVector LagSpeeds, float DeltaTime) {
+        auto RotationCopy = CameraRotation;
+        RotationCopy.Roll = 0;
+        RotationCopy.Pitch = 0;
 
-        const FVector UnrotatedCurLoc = rotationCopy.UnrotateVector(currentLocation);
-        const FVector UnrotatedTargetLoc = rotationCopy.UnrotateVector(targetLocation);
-        const FVector ResultVector(Math::FInterpTo(UnrotatedCurLoc.X, UnrotatedTargetLoc.X, deltaTime, lagSpeeds.X),
-                                   Math::FInterpTo(UnrotatedCurLoc.Y, UnrotatedTargetLoc.Y, deltaTime, lagSpeeds.Y),
-                                   Math::FInterpTo(UnrotatedCurLoc.Z, UnrotatedTargetLoc.Z, deltaTime, lagSpeeds.Z));
+        const FVector UnrotatedCurLoc = RotationCopy.UnrotateVector(CurrentLocation);
+        const FVector UnrotatedTargetLoc = RotationCopy.UnrotateVector(TargetLocation);
+        const FVector ResultVector(Math::FInterpTo(UnrotatedCurLoc.X, UnrotatedTargetLoc.X, DeltaTime, LagSpeeds.X),
+                                   Math::FInterpTo(UnrotatedCurLoc.Y, UnrotatedTargetLoc.Y, DeltaTime, LagSpeeds.Y),
+                                   Math::FInterpTo(UnrotatedCurLoc.Z, UnrotatedTargetLoc.Z, DeltaTime, LagSpeeds.Z));
 
-        return rotationCopy.RotateVector(ResultVector);
+        return RotationCopy.RotateVector(ResultVector);
     }
 
-} // namespace CameraMgr
+} // namespace CameraMgrUtils

@@ -10,8 +10,8 @@ class UNotifyStateOverlayOverride : UAnimNotifyState {
     FString GetNotifyName() const { return f"Overlay Override State: {OverlayOverrideState}"; }
 
     UFUNCTION(BlueprintOverride)
-    bool NotifyBegin(USkeletalMeshComponent meshComp, UAnimSequenceBase animation, float totalDuration, FAnimNotifyEventReference eventReference) const {
-        AALSBaseCharacter Character = Cast<AALSBaseCharacter>(meshComp.GetOwner());
+    bool NotifyBegin(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, float TotalDuration, FAnimNotifyEventReference EventReference) const {
+        AALSBaseCharacter Character = Cast<AALSBaseCharacter>(MeshComp.GetOwner());
         if (Character.isValid()) {
             Character.SetOverlayOverrideState(OverlayOverrideState);
         }
@@ -20,8 +20,8 @@ class UNotifyStateOverlayOverride : UAnimNotifyState {
     }
 
     UFUNCTION(BlueprintOverride)
-    bool NotifyEnd(USkeletalMeshComponent meshComp, UAnimSequenceBase animation, FAnimNotifyEventReference eventReference) const {
-        AALSBaseCharacter Character = Cast<AALSBaseCharacter>(meshComp.GetOwner());
+    bool NotifyEnd(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
+        AALSBaseCharacter Character = Cast<AALSBaseCharacter>(MeshComp.GetOwner());
         if (Character.isValid()) {
             Character.SetOverlayOverrideState(0);
         }
