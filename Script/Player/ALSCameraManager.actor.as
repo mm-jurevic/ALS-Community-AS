@@ -48,11 +48,18 @@ class AALSCameraManagerAS : APlayerCameraManager {
     private FName NAME_Weight_FirstPerson = n"Weight_FirstPerson";
     private FName NAME_Override_Debug = n"Override_Debug";
 
+    private float LastDeltaSecods = 0;
+
     // ---------------- Defaults ------------------------
 
     default CameraBehavior.bHiddenInGame = true;
 
     // ---------------- Functions ------------------------
+
+    UFUNCTION(BlueprintOverride)
+    void Tick(float DeltaSeconds) {
+        LastDeltaSecods = DeltaSeconds;
+    }
 
     void OnPossess(ATempBaseCharacter NewCharacter) {
         // Set "Controlled Pawn" when Player Controller Possesses new character. (called from Player Controller)
@@ -100,7 +107,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
     }
 
     UFUNCTION(BlueprintOverride)
-    protected bool BlueprintUpdateCamera(AActor CameraTarget, float DeltaTime, FVector& NewCameraLocation, FRotator& NewCameraRotation, float32& NewCameraFOV) {
+    protected bool BlueprintUpdateCamera(AActor CameraTarget, FVector& NewCameraLocation, FRotator& NewCameraRotation, float32& NewCameraFOV) {
         if (!CameraTarget.IsA(ATempBaseCharacter) || ControlledCharacter.isNotValid())
             return false;
 
@@ -114,7 +121,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
         ControlledCharacter.GetCameraParameters(TPFOV, FPFOV, bRightShoulder);
 
         // Step 2: Calculate Target Camera Rotation. Use the Control Rotation and interpolate for smooth camera rotation.
-        const FRotator InterpResult = KismetMath::RInterpTo(GetCameraRotation(), GetOwningPlayerController().ControlRotation, DeltaTime, GetCameraBehaviorParam(NAME_RotationLagSpeed));
+        const FRotator InterpResult = KismetMath::RInterpTo(GetCameraRotation(), GetOwningPlayerController().ControlRotation, LastDeltaSecods, GetCameraBehaviorParam(NAME_RotationLagSpeed));
 
         TargetCameraRotation = KismetMath::Lerp(InterpResult, DebugViewRotation, GetCameraBehaviorParam(NAME_Override_Debug), true);
 
@@ -122,7 +129,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
         // Get the 3P Pivot Target (Green Sphere) and interpolate using axis independent lag for maximum control.
         const FVector LagSpd(GetCameraBehaviorParam(NAME_PivotLagSpeed_X), GetCameraBehaviorParam(NAME_PivotLagSpeed_Y), GetCameraBehaviorParam(NAME_PivotLagSpeed_Z));
 
-        const FVector AxisIndpLag = CameraMgrUtils::CalculateAxisIndependentLag(SmoothedPivotTarget.Location, pivotTarget.Location, TargetCameraRotation, LagSpd, DeltaTime);
+        const FVector AxisIndpLag = CameraMgrUtils::CalculateAxisIndependentLag(SmoothedPivotTarget.Location, pivotTarget.Location, TargetCameraRotation, LagSpd, LastDeltaSecods);
 
         SmoothedPivotTarget.Rotation = pivotTarget.Rotation;
         SmoothedPivotTarget.Location = AxisIndpLag;
