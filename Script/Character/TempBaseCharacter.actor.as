@@ -594,13 +594,13 @@ class ATempBaseCharacter : ACharacter {
     /** Input */
 
     UPROPERTY(Category = "ALS|Input")
-    FJumpPressedSignature JumpPressedDelegate;
+    FEvent_JumpPressed JumpPressedDelegate;
 
     UPROPERTY(Category = "ALS|Input")
-    FOnJumpedSignature OnJumpedDelegate;
+    FEvent_OnJumped OnJumpedDelegate;
 
     UPROPERTY(Category = "ALS|Input")
-    FRagdollStateChangedSignature RagdollStateChangedDelegate;
+    FEvent_RagdollStateChanged RagdollStateChangedDelegate;
 
     UFUNCTION(Category = "ALS|Input")
     EALSStance GetDesiredStance() const { return DesiredStance; }

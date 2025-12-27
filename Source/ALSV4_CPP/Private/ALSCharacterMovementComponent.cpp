@@ -2,7 +2,7 @@
 // Source Code:     https://github.com/dyanikoglu/ALS-Community
 
 
-#include "Character/ALSCharacterMovementComponent.h"
+#include "ALSCharacterMovementComponent.h"
 
 #include "Curves/CurveVector.h"
 #include "GameFramework/Character.h"

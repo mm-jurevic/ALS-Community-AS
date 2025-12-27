@@ -1,13 +1,7 @@
 // Copyright:       Copyright (C) 2022 Doğa Can Yanıkoğlu
 // Source Code:     https://github.com/dyanikoglu/ALS-Community
 
-#include "AI/ALSAIController.h"
-
-#include "Character/ALSBaseCharacter.h"
-
-AALSAIController::AALSAIController()
-{
-}
+#include "ALSAIController.h"
 
 void AALSAIController::OnPossess(APawn* InPawn)
 {

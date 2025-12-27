@@ -18,8 +18,6 @@ class ALSV4_CPP_API AALSAIController : public AAIController
 	GENERATED_BODY()
 
 public:
-	AALSAIController();
-
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "AI")
 	TObjectPtr<UBehaviorTree> Behaviour = nullptr;
 
