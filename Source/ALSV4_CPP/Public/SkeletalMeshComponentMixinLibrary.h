@@ -10,7 +10,7 @@ class UAngelscriptSkeletalMeshComponentMixinLibrary : public UObject {
 
 public:
 	UFUNCTION(ScriptCallable)
-	static void SetRagdollAutonomousPoseLock(USkeletalMeshComponent* Mesh, bool bEnable) {
+	static void SetRagdollAutonomousPoseLock(USkeletalMeshComponent* Mesh, const bool bEnable) {
 		Mesh->bOnlyAllowAutonomousTickPose = bEnable;
 	}
 };
