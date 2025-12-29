@@ -1,19 +1,6 @@
-UCLASS()
 class AALSCharacterAS : ATempBaseCharacter {
 
     // -------------------- Properties --------------------
-
-    // TODO: Move to Equipment component
-    UPROPERTY(DefaultComponent, Attach = CharacterMesh0, EditAnywhere, BlueprintReadWrite, Category = "ALS|Component")
-    USceneComponent HeldObjectRoot;
-
-    // TODO: Move to Equipment component
-    UPROPERTY(DefaultComponent, Attach = HeldObjectRoot, EditAnywhere, BlueprintReadWrite, Category = "ALS|Component")
-    USkeletalMeshComponent SkeletalMesh;
-
-    // TODO: Move to Equipment component
-    UPROPERTY(DefaultComponent, Attach = HeldObjectRoot, EditAnywhere, BlueprintReadWrite, Category = "ALS|Component")
-    UStaticMeshComponent StaticMesh;
 
     // Get Up Animations TODO: Move to Ragdoll component
     UPROPERTY(Category = Ragdoll) FGetUpAnimations GetUpAnimations;
@@ -31,51 +18,16 @@ class AALSCharacterAS : ATempBaseCharacter {
 
     // -------------------- Functions --------------------
 
-    // TODO: Move to Equipment component
-    UFUNCTION(BlueprintEvent, Category = "ALS|HeldObject")
-    void UpdateHeldObject() {
-        // TODO: move from BP
-    }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|HeldObject")
-    void ClearHeldObject() {
-        StaticMesh.SetStaticMesh(nullptr);
-        SkeletalMesh.SetSkeletalMeshAsset(nullptr);
-        SkeletalMesh.SetAnimInstanceClass(nullptr);
-    }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|HeldObject")
-    void AttachToHand(UStaticMesh NewStaticMesh, USkeletalMesh NewSkeletalMesh, UClass NewAnimClass, bool bLeftHand, FVector Offset) {
-        ClearHeldObject();
-
-        if (NewStaticMesh.isValid()) {
-            StaticMesh.SetStaticMesh(NewStaticMesh);
-        } else if (NewSkeletalMesh.isValid()) {
-            SkeletalMesh.SetSkeletalMeshAsset(NewSkeletalMesh);
-            if (NewAnimClass.isValid()) {
-                SkeletalMesh.SetAnimInstanceClass(NewAnimClass);
-            }
-        }
-
-        FName AttachBone;
-        if (bLeftHand) {
-            AttachBone = n"VB LHS_ik_hand_gun";
-        } else {
-            AttachBone = n"VB RHS_ik_hand_gun";
-        }
-
-        HeldObjectRoot.AttachToComponent(Mesh, AttachBone, EAttachmentRule::SnapToTarget);
-        HeldObjectRoot.SetRelativeLocation(Offset);
-    }
-
+    // TODO: use event
     protected void RagdollStart() override {
-        ClearHeldObject();
+        ULocomotionSystemComponent::Get(this).GetHeldObjectComponent().ClearHeldObject();
         Super::RagdollStart();
     }
 
+    // TODO: use event
     protected void RagdollEnd() override {
         Super::RagdollEnd();
-        UpdateHeldObject();
+        ULocomotionSystemComponent::Get(this).GetHeldObjectComponent().UpdateHeldObject();
     }
 
     ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) override {
@@ -88,26 +40,10 @@ class AALSCharacterAS : ATempBaseCharacter {
 
     FTransform GetThirdPersonPivotTarget() override { return FTransform(GetActorRotation(), (Mesh.GetSocketLocation(n"Head") + Mesh.GetSocketLocation(n"root")) / 2.0, FVector::OneVector); }
 
-    UFUNCTION(BlueprintOverride)
-    protected void Tick(float DeltaSeconds) {
-        Super::Tick(DeltaSeconds);
-        UpdateHeldObjectAnimations();
-    }
-
-    UFUNCTION(BlueprintOverride)
-    protected void BeginPlay() {
-        Super::BeginPlay();
-        UpdateHeldObject();
-    }
-
-    protected void OnOverlayStateChanged(EALSOverlayState previousState) override {
-        Super::OnOverlayStateChanged(previousState);
-        UpdateHeldObject();
-    }
-
-    UFUNCTION(BlueprintEvent, Category = "ALS|HeldObject")
-    protected void UpdateHeldObjectAnimations() {
-        // TODO: move from BP
+    // TODO use event
+    protected void OnOverlayStateChanged(EALSOverlayState PreviousState) override {
+        Super::OnOverlayStateChanged(PreviousState);
+        ULocomotionSystemComponent::Get(this).GetHeldObjectComponent().UpdateHeldObject();
     }
 
     // TODO: move to Ragdoll component

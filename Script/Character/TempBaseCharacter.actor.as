@@ -108,6 +108,7 @@ class ATempBaseCharacter : ACharacter {
 
     /** State Values */
 
+    // TODO: move to HeldObjectComponent
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_OverlayState, Category = "ALS|State Values")
     EALSOverlayState OverlayState = EALSOverlayState::Default;
 

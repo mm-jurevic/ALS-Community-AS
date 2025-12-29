@@ -31,6 +31,9 @@ class UALSMantleComponentAS : UActorComponent {
 
     // -------------------- Variables --------------------
 
+    FEvent_Notify MantleStartEvent;
+    FEvent_Notify MantleEndEvent;
+
     UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
     protected FALSMantleParamsAS MantleParams;
 
@@ -279,8 +282,8 @@ class UALSMantleComponentAS : UActorComponent {
         if (OwnerCharacter == nullptr || MantleLedgeWS.Component.isNotValid() || MantleTimeline.isNotValid())
             return;
 
-        if (MantleType != EALSMantleType::LowMantle && OwnerCharacter.IsA(AALSCharacterAS)) {
-            Cast<AALSCharacterAS>(OwnerCharacter).ClearHeldObject();
+        if (MantleType != EALSMantleType::LowMantle) {
+            MantleStartEvent.Broadcast();
         }
 
         // Disable ticking during mantle
@@ -388,10 +391,7 @@ class UALSMantleComponentAS : UActorComponent {
 
         // Set the Character Movement Mode to Walking
         OwnerCharacter.CharacterMovement.SetMovementMode(EMovementMode::MOVE_Walking);
-
-        if (OwnerCharacter.IsA(AALSCharacterAS)) {
-            Cast<AALSCharacterAS>(OwnerCharacter).UpdateHeldObject();
-        }
+        MantleEndEvent.Broadcast();
 
         // Enable ticking back after mantle ends
         SetComponentTickEnabled(true);
