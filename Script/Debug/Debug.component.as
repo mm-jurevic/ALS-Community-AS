@@ -9,19 +9,17 @@ class UDebugComponent : UActorComponent {
     UPROPERTY() private TSubclassOf<UUserWidget> HUDWidgetClass;
     UPROPERTY() private TSubclassOf<UOverlayStateSwitcherWidget> OverlayStateSwitcherWidgetClass;
 
-    UPROPERTY() private FLinearColor SkinColor = FLinearColor(0.761, 0.376, 0.25, 1);
+    UPROPERTY(meta = (EditCondition = "!bRandomColors && !bRandomClothes", EditConditionHides))
+    private bool bSolidColor = false;
+
+    UPROPERTY(meta = (EditCondition = "!bSolidColor && !bRandomClothes", EditConditionHides))
+    private bool bRandomColors = false;
+
+    UPROPERTY(meta = (EditCondition = "!bSolidColor && !bRandomColors", EditConditionHides))
+    private bool bRandomClothes = false;
+
     UPROPERTY() private FLinearColor DefaultColor = FLinearColor(0.259, 0.659, 1, 1);
-    UPROPERTY() private FLinearColor GlovesColor = FLinearColor(0.026, 0.026, 0.026, 1);
-    UPROPERTY() private FLinearColor ShoesColor = FLinearColor(0.75, 0.75, 0.75, 1);
-    UPROPERTY() private FLinearColor PantsColor = FLinearColor(0, 0.5, 0.099, 1);
-    UPROPERTY() private FLinearColor ShirtColor = FLinearColor::Black;
-
-    UPROPERTY() private bool bSolidColor = false;
-    UPROPERTY() private bool bShoes = true;
-    UPROPERTY() private bool bGloves = true;
-
-    UPROPERTY() private int ShirtType = 2; // TODO: mb enum
-    UPROPERTY() private int PantsType = 2; // TODO: mb enum
+    UPROPERTY() private FDataTableRowHandle ClothModel;
 
     // -------------------- Variables --------------------
 
@@ -102,8 +100,6 @@ class UDebugComponent : UActorComponent {
 
         if (bShowLayerColors) {
             UpdateColoringSystem();
-        } else {
-            bNeedsColorReset = true;
         }
 
         if (bShowDebugShapes) {
@@ -242,6 +238,54 @@ class UDebugComponent : UActorComponent {
             Hand_R.setBaseColor(DefaultColor);
 
             return;
+        }
+
+        // TODO: replicate colors
+        FLinearColor SkinColor = DefaultColor;
+        FLinearColor PantsColor = DefaultColor;
+        FLinearColor ShoesColor = DefaultColor;
+        FLinearColor GlovesColor = DefaultColor;
+        FLinearColor ShirtColor = DefaultColor;
+        bool bShoes = true;
+        bool bGloves = true;
+        int ShirtType = 3;
+        int PantsType = 2;
+
+        if (bRandomColors) {
+            SkinColor = FLinearColor::MakeRandomColor();
+            PantsColor = FLinearColor::MakeRandomColor();
+            ShoesColor = FLinearColor::MakeRandomColor();
+            GlovesColor = FLinearColor::MakeRandomColor();
+            ShirtColor = FLinearColor::MakeRandomColor();
+            bShoes = Math::RandBool();
+            bGloves = Math::RandBool();
+            ShirtType = Math::RandRange(1, 3);
+            PantsType = Math::RandRange(1, 2);
+
+        } else if (!ClothModel.IsNull()) {
+            FDebugClothTableRow OutRow;
+            bool bFound = false;
+            if (bRandomClothes) {
+                TArray<FDebugClothTableRow> AllRows;
+                ClothModel.DataTable.GetAllRows(AllRows);
+                if (!AllRows.IsEmpty()) {
+                    OutRow = AllRows[Math::RandRange(0, AllRows.Num() - 1)];
+                    bFound = true;
+                }
+            } else {
+                bFound = ClothModel.DataTable.FindRow(ClothModel.RowName, OutRow);
+            }
+            if (bFound) {
+                SkinColor = OutRow.SkinColor;
+                PantsColor = OutRow.PantsColor;
+                ShoesColor = OutRow.ShoesColor;
+                GlovesColor = OutRow.GlovesColor;
+                ShirtColor = OutRow.ShirtColor;
+                bShoes = OutRow.bShoes;
+                bGloves = OutRow.bGloves;
+                ShirtType = OutRow.ShirtType;
+                PantsType = OutRow.PantsType;
+            }
         }
 
         Head.setBaseColor(SkinColor);
@@ -404,7 +448,12 @@ class UDebugComponent : UActorComponent {
     void ToggleDebugShapes() { bShowDebugShapes = !bShowDebugShapes; }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
-    void ToggleLayerColors() { bShowLayerColors = !bShowLayerColors; }
+    void ToggleLayerColors() {
+        bShowLayerColors = !bShowLayerColors;
+        if (!bShowLayerColors) {
+            bNeedsColorReset = true;
+        }
+    }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
     void ToggleCharacterInfo() { bShowCharacterInfo = !bShowCharacterInfo; }
