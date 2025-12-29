@@ -22,60 +22,6 @@ class USoundBase;
 class UPrimitiveComponent;
 
 USTRUCT(BlueprintType)
-struct FALSCameraSettings
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	float TargetArmLength = 0.0f;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	FVector SocketOffset = FVector::ZeroVector;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	float LagSpeed = 0.0f;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	float RotationLagSpeed = 0.0f;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	bool bDoCollisionTest = true;
-};
-
-USTRUCT(BlueprintType)
-struct FALSCameraGaitSettings
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	FALSCameraSettings Walking;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	FALSCameraSettings Running;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	FALSCameraSettings Sprinting;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	FALSCameraSettings Crouching;
-};
-
-USTRUCT(BlueprintType)
-struct FALSCameraStateSettings
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	FALSCameraGaitSettings VelocityDirection;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	FALSCameraGaitSettings LookingDirection;
-
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	FALSCameraGaitSettings Aiming;
-};
-
-USTRUCT(BlueprintType)
 struct FALSMovementSettings
 {
 	GENERATED_BODY()
