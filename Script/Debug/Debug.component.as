@@ -1,4 +1,3 @@
-UCLASS(Abstract)
 class UDebugComponent : UActorComponent {
 
     access PrivateSet = private, *(readonly);

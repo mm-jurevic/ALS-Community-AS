@@ -2,7 +2,7 @@ class ULocomotionSystemComponent : UActorComponent {
 
     // -------------------- Variables --------------------
 
-    private UALSMantleComponentAS MantleComponent;
+    private UMantleComponent MantleComponent;
     private UHeldObjectComponent HeldObjectComponent;
     private URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
@@ -17,7 +17,7 @@ class ULocomotionSystemComponent : UActorComponent {
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
         HeldObjectComponent = UHeldObjectComponent::Get(GetOwner());
-        MantleComponent = UALSMantleComponentAS::Get(GetOwner());
+        MantleComponent = UMantleComponent::Get(GetOwner());
         RagdollComponent = URagdollComponent::Get(GetOwner());
         RollComponent = URollComponent::Get(GetOwner());
 

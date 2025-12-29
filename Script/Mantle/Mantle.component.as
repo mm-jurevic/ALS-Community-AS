@@ -1,5 +1,4 @@
-UCLASS(Abstract)
-class UALSMantleComponentAS : UActorComponent {
+class UMantleComponent : UActorComponent {
 
     // -------------------- Properties --------------------
 
@@ -20,7 +19,7 @@ class UALSMantleComponentAS : UActorComponent {
     protected FName MantleObjectDetectionProfile = n"IgnoreOnlyPawn";
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
-    protected ECollisionChannel WalkableSurfaceDetectionChannel = ECollisionChannel::ECC_Visibility;
+    protected ECollisionChannel WalkableSurfaceDetectionChannel = ECollisionChannel::ECC_Pawn;
 
     /** If a dynamic object has a velocity bigger than this value, do not start mantle */
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")

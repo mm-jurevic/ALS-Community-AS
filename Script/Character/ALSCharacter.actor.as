@@ -1,9 +1,5 @@
 class AALSCharacterAS : ATempBaseCharacter {
 
-    // -------------------- Variables --------------------
-
-    private bool bNeedsColorReset = false;
-
     // -------------------- Functions --------------------
 
     ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) override {
