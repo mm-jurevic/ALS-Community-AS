@@ -17,6 +17,7 @@ class AALSPlayerController : APlayerController {
 
     private UEnhancedInputComponent InputComponent;
     private UDebugComponent DebugComp;
+    private ULocomotionSystemComponent Locomotion;
 
     // -------------------- Functions --------------------
 
@@ -28,6 +29,7 @@ class AALSPlayerController : APlayerController {
         if (IsLocalController()) {
             PossessedCharacter = Cast<ATempBaseCharacter>(GetControlledPawn());
             DebugComp = UDebugComponent::Get(PossessedCharacter);
+            Locomotion = ULocomotionSystemComponent::Get(PossessedCharacter);
 
             if (PossessedCharacter.isNotValid()) {
                 check(false, "PossessedCharacter invalid");
@@ -151,8 +153,8 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void RagdollAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get()) {
-            PossessedCharacter.RagdollAction();
+        if (Value.Get() && Locomotion.isValid()) {
+            Locomotion.RagdollAction();
         }
     }
 

@@ -110,7 +110,6 @@ class UALSMantleComponentAS : UActorComponent {
         MantleTimeline.AddInterpFloat(MantleTimelineCurve, TimelineUpdated);
 
         OwnerCharacter.JumpPressedDelegate.AddUFunction(this, n"OnOwnerJumpInput");
-        OwnerCharacter.RagdollStateChangedDelegate.AddUFunction(this, n"OnOwnerRagdollStateChanged");
     }
 
     UFUNCTION(BlueprintOverride)
@@ -140,13 +139,7 @@ class UALSMantleComponentAS : UActorComponent {
         }
     }
 
-    UFUNCTION()
-    private void OnOwnerRagdollStateChanged(bool bRagdollState) {
-        // If owner is going into ragdoll state, stop mantling immediately
-        if (bRagdollState) {
-            MantleTimeline.Stop();
-        }
-    }
+    void StopMantiling() { MantleTimeline.Stop(); }
 
     /** Mantling*/
     UFUNCTION(Server)

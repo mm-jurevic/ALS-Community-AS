@@ -1,6 +1,5 @@
 event void FEvent_JumpPressed();
 event void FEvent_OnJumped();
-event void FEvent_RagdollStateChanged(bool bRagdollState);
 
 /*
  * Base character class
@@ -9,19 +8,15 @@ UCLASS(Abstract)
 class ATempBaseCharacter : ACharacter {
 
     const FName NAME_FP_Camera("FP_Camera");
-    const FName NAME_Pelvis("Pelvis");
-    const FName NAME_RagdollPose("RagdollPose");
+
     const FName NAME_RotationAmount("RotationAmount");
     const FName NAME_YawOffset("YawOffset");
-    const FName NAME_pelvis("pelvis");
-    const FName NAME_root("root");
-    const FName NAME_spine_03("spine_03");
 
     // -------------------- Properties --------------------
 
     /* Custom movement component*/
     UPROPERTY(OverrideComponent = CharMoveComp)
-    protected UALSCharacterMovementComponent CharacterMovementComp;
+    UALSCharacterMovementComponent CharacterMovementComp;
 
     /** Input */
 
@@ -167,9 +162,7 @@ class ATempBaseCharacter : ACharacter {
 
     /** Ragdoll System */
 
-    /** If the skeleton uses a reversed pelvis bone, flip the calculation operator */
-    UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Ragdoll System")
-    protected bool bReversedPelvis = false;
+
 
     /** If player hits to the ground with a specified amount of velocity, switch to ragdoll state */
     UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Ragdoll System")
@@ -179,30 +172,10 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Ragdoll System", meta = (EditCondition = "bRagdollOnLand"))
     protected float RagdollOnLandVelocity = 1000.0;
 
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Ragdoll System")
-    protected bool bRagdollOnGround = false;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Ragdoll System")
-    protected bool bRagdollFaceUp = false;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Ragdoll System")
-    protected FVector LastRagdollVelocity = FVector::ZeroVector;
-
-    UPROPERTY(BlueprintReadOnly, Replicated, Category = "ALS|Ragdoll System")
-    protected FVector TargetRagdollLocation = FVector::ZeroVector;
-
     UPROPERTY(BlueprintReadOnly, Category = "ALS|Camera")
     protected UALSPlayerCameraBehaviorAS CameraBehavior;
 
     // -------------------- Variables --------------------
-
-    /* Server ragdoll pull force storage*/
-    protected float ServerRagdollPull = 0.0f;
-
-    /* Dedicated server mesh default visibility based anim tick option*/
-    protected EVisibilityBasedAnimTickOption DefVisBasedTickOp;
-
-    protected bool bPreRagdollURO = false;
 
     /** Cached Variables */
 
@@ -222,7 +195,7 @@ class ATempBaseCharacter : ACharacter {
     /** We won't use curve based movement and a few other features on networked games */
     protected bool bEnableNetworkOptimizations = false;
 
-    private UDebugComponent ALSDebugComponent = nullptr;
+    UDebugComponent ALSDebugComponent = nullptr;
 
     // -------------------- Defaults --------------------
 
@@ -275,107 +248,12 @@ class ATempBaseCharacter : ACharacter {
             UpdateGroundedRotation(DeltaSeconds);
         } else if (MovementState == EALSMovementState::InAir) {
             UpdateInAirRotation(DeltaSeconds);
-        } else if (MovementState == EALSMovementState::Ragdoll) {
-            RagdollUpdate(DeltaSeconds);
         }
 
         // Cache values
         PreviousVelocity = GetVelocity();
         PreviousAimYaw = AimingRotation.Yaw;
     }
-
-    /** Ragdoll System */
-
-    /** Implement on BP to get required get up animation according to character's state */
-    UFUNCTION(BlueprintCallable, BlueprintEvent, Category = "ALS|Ragdoll System")
-    UAnimMontage GetGetUpAnimation(bool bRagdollFaceUpState) { return nullptr; }
-
-    protected void RagdollStart() {
-        if (RagdollStateChangedDelegate.IsBound()) {
-            RagdollStateChangedDelegate.Broadcast(true);
-        }
-
-        /** When Networked, disables replicate movement reset TargetRagdollLocation and ServerRagdollPull variable
-        and if the host is a dedicated server, change character mesh optimisation option to avoid z-location bug*/
-        CharacterMovementComp.bIgnoreClientMovementErrorChecksAndCorrection = true;
-
-        if (System::IsDedicatedServer()) {
-            DefVisBasedTickOp = Mesh.VisibilityBasedAnimTickOption;
-            Mesh.VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-        }
-        TargetRagdollLocation = Mesh.GetSocketLocation(NAME_Pelvis);
-        ServerRagdollPull = 0;
-
-        // Disable URO
-        bPreRagdollURO = Mesh.bEnableUpdateRateOptimizations;
-        Mesh.bEnableUpdateRateOptimizations = false;
-
-        // Step 1: Clear the Character Movement Mode and set the Movement State to Ragdoll
-        CharacterMovementComp.SetMovementMode(EMovementMode::MOVE_None);
-        SetMovementState(EALSMovementState::Ragdoll);
-
-        // Step 2: Disable capsule collision and enable mesh physics simulation starting from the pelvis.
-        CapsuleComponent.SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Mesh.SetCollisionObjectType(ECollisionChannel::PhysicsBody);
-        Mesh.SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-        Mesh.SetAllBodiesBelowSimulatePhysics(NAME_Pelvis, true, true);
-
-        // Step 3: Stop any active montages.
-        if (Mesh.GetAnimInstance().isValid()) {
-            Mesh.GetAnimInstance().Montage_Stop(0.2f);
-        }
-
-        // Fixes character mesh is showing default A pose for a split-second just before ragdoll ends in listen server games
-        Mesh.SetRagdollAutonomousPoseLock(true);
-
-        SetReplicateMovement(false);
-    }
-
-    protected void RagdollEnd() {
-        /** Re-enable Replicate Movement and if the host is a dedicated server set mesh visibility based anim
-            tick option back to default*/
-
-        if (System::IsDedicatedServer()) {
-            Mesh.VisibilityBasedAnimTickOption = DefVisBasedTickOp;
-        }
-
-        Mesh.bEnableUpdateRateOptimizations = bPreRagdollURO;
-
-        // Revert back to default settings
-        CharacterMovementComp.bIgnoreClientMovementErrorChecksAndCorrection = false;
-        Mesh.SetRagdollAutonomousPoseLock(false);
-        SetReplicateMovement(true);
-
-        // Step 1: Save a snapshot of the current Ragdoll Pose for use in AnimGraph to blend out of the ragdoll
-        if (Mesh.GetAnimInstance().isValid()) {
-            Mesh.GetAnimInstance().SavePoseSnapshot(NAME_RagdollPose);
-        }
-
-        // Step 2: If the ragdoll is on the ground, set the movement mode to walking and play a Get Up animation.
-        // If not, set the movement mode to falling and update the character movement velocity to match the last ragdoll velocity.
-        if (bRagdollOnGround) {
-            CharacterMovementComp.SetMovementMode(EMovementMode::MOVE_Walking);
-            if (Mesh.GetAnimInstance().isValid()) {
-                Mesh.GetAnimInstance().Montage_Play(GetGetUpAnimation(bRagdollFaceUp), 1.0f, EMontagePlayReturnType::MontageLength, 0.0f, true);
-            }
-        } else {
-            CharacterMovementComp.SetMovementMode(EMovementMode::MOVE_Falling);
-            CharacterMovementComp.Velocity = LastRagdollVelocity;
-        }
-
-        // Step 3: Re-Enable capsule collision, and disable physics simulation on the mesh.
-        CapsuleComponent.SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-        Mesh.SetCollisionObjectType(ECollisionChannel::Pawn);
-        Mesh.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-        Mesh.SetAllBodiesSimulatePhysics(false);
-
-        if (RagdollStateChangedDelegate.IsBound()) {
-            RagdollStateChangedDelegate.Broadcast(false);
-        }
-    }
-
-    UFUNCTION(BlueprintCallable, Server, Unreliable, Category = "ALS|Ragdoll System")
-    void Server_SetMeshLocationDuringRagdoll(FVector MeshLocation) { TargetRagdollLocation = MeshLocation; }
 
     /** Character States */
 
@@ -509,7 +387,7 @@ class ATempBaseCharacter : ACharacter {
         const float VelZ = Math::Abs(CharacterMovementComp.Velocity.Z);
 
         if (bRagdollOnLand && VelZ > RagdollOnLandVelocity) {
-            ReplicatedRagdollStart();
+            URagdollComponent::Get(this).ReplicatedRagdollStart();
         } else if (bBreakfallOnLand && bHasMovementInput && VelZ >= BreakfallOnLandVelocity) {
             OnBreakfall();
         } else {
@@ -561,37 +439,6 @@ class ATempBaseCharacter : ACharacter {
         }
     }
 
-    /** Ragdolling*/
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void ReplicatedRagdollStart() {
-        if (HasAuthority()) {
-            Multicast_RagdollStart();
-        } else {
-            Server_RagdollStart();
-        }
-    }
-
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
-    void Server_RagdollStart() { Multicast_RagdollStart(); }
-
-    UFUNCTION(BlueprintCallable, NetMulticast, Category = "ALS|Character States")
-    void Multicast_RagdollStart() { RagdollStart(); }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void ReplicatedRagdollEnd() {
-        if (HasAuthority()) {
-            Multicast_RagdollEnd(GetActorLocation());
-        } else {
-            Server_RagdollEnd(GetActorLocation());
-        }
-    }
-
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
-    void Server_RagdollEnd(FVector CharacterLocation) { Multicast_RagdollEnd(CharacterLocation); }
-
-    UFUNCTION(BlueprintCallable, NetMulticast, Category = "ALS|Character States")
-    void Multicast_RagdollEnd(FVector CharacterLocation) { RagdollEnd(); }
-
     /** Input */
 
     UPROPERTY(Category = "ALS|Input")
@@ -599,9 +446,6 @@ class ATempBaseCharacter : ACharacter {
 
     UPROPERTY(Category = "ALS|Input")
     FEvent_OnJumped OnJumpedDelegate;
-
-    UPROPERTY(Category = "ALS|Input")
-    FEvent_RagdollStateChanged RagdollStateChangedDelegate;
 
     UFUNCTION(Category = "ALS|Input")
     EALSStance GetDesiredStance() const { return DesiredStance; }
@@ -907,7 +751,7 @@ class ATempBaseCharacter : ACharacter {
                         UnCrouch();
                     }
                 } else if (MovementState == EALSMovementState::Ragdoll) {
-                    ReplicatedRagdollEnd();
+                    URagdollComponent::Get(this).ReplicatedRagdollEnd();
                 }
             }
         } else {
@@ -1001,17 +845,6 @@ class ATempBaseCharacter : ACharacter {
     }
 
     UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void RagdollAction() {
-        // Ragdoll Action: Press "Ragdoll Action" to toggle the ragdoll state on or off.
-
-        if (GetMovementState() == EALSMovementState::Ragdoll) {
-            ReplicatedRagdollEnd();
-        } else {
-            ReplicatedRagdollStart();
-        }
-    }
-
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
     void VelocityDirectionAction() {
         // Select Rotation Mode: Switch the desired (default) rotation mode to Velocity or Looking Direction.
         // This will be the mode the character reverts back to when un-aiming
@@ -1023,80 +856,6 @@ class ATempBaseCharacter : ACharacter {
     void LookingDirectionAction() {
         SetDesiredRotationMode(EALSRotationMode::LookingDirection);
         SetRotationMode(EALSRotationMode::LookingDirection);
-    }
-
-    /** Ragdoll System */
-
-    protected void RagdollUpdate(float DeltaTime) {
-        Mesh.SetRagdollAutonomousPoseLock(false);
-
-        // Set the Last Ragdoll Velocity.
-        const FVector NewRagdollVel = Mesh.GetPhysicsLinearVelocity(NAME_root);
-        LastRagdollVelocity = (NewRagdollVel != FVector::ZeroVector || IsLocallyControlled()) ? NewRagdollVel : LastRagdollVelocity / 2;
-
-        // Use the Ragdoll Velocity to scale the ragdoll's joint strength for physical animation.
-        const float SpringValue = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 1000.0), FVector2D(0.0f, 25000.0), LastRagdollVelocity.Size());
-        Mesh.SetAllMotorsAngularDriveParams(SpringValue, 0.0f, 0.0f, false);
-
-        // Disable Gravity if falling faster than -4000 to prevent continual acceleration.
-        // This also prevents the ragdoll from going through the floor.
-        const bool bEnableGrav = LastRagdollVelocity.Z > -4000.0f;
-        Mesh.SetEnableGravity(bEnableGrav);
-
-        // Update the Actor location to follow the ragdoll.
-        SetActorLocationDuringRagdoll(DeltaTime);
-    }
-
-    protected void SetActorLocationDuringRagdoll(float DeltaTime) {
-        if (IsLocallyControlled()) {
-            // Set the pelvis as the target location.
-            TargetRagdollLocation = Mesh.GetSocketLocation(NAME_Pelvis);
-            if (!HasAuthority()) {
-                Server_SetMeshLocationDuringRagdoll(TargetRagdollLocation);
-            }
-        }
-
-        // Determine whether the ragdoll is facing up or down and set the target rotation accordingly.
-        const FRotator PelvisRot = Mesh.GetSocketRotation(NAME_Pelvis);
-
-        if (bReversedPelvis) {
-            bRagdollFaceUp = PelvisRot.Roll > 0.0f;
-        } else {
-            bRagdollFaceUp = PelvisRot.Roll < 0.0f;
-        }
-
-        const FRotator TargetRagdollRotation(0.0f, bRagdollFaceUp ? PelvisRot.Yaw - 180.0f : PelvisRot.Yaw, 0.0f);
-
-        // Trace downward from the target location to offset the target location,
-        // preventing the lower half of the capsule from going through the floor when the ragdoll is laying on the ground.
-        const FVector TraceVect(TargetRagdollLocation.X, TargetRagdollLocation.Y, TargetRagdollLocation.Z - CapsuleComponent.GetScaledCapsuleHalfHeight());
-
-        FCollisionQueryParams Params;
-        Params.AddIgnoredActor(this);
-
-        FHitResult HitResult;
-        const bool bHit = System::LineTraceSingleByChannel(HitResult, TargetRagdollLocation, TraceVect, ECollisionChannel::ECC_Visibility, Params);
-
-        if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
-            DebugUtils::DrawDebugLineTraceSingle(TargetRagdollLocation, TraceVect, EDrawDebugTrace::ForOneFrame, bHit, HitResult, FLinearColor::Red, FLinearColor::Green, 1.0f);
-        }
-
-        bRagdollOnGround = HitResult.isValidBlockingHit();
-        FVector NewRagdollLoc = TargetRagdollLocation;
-
-        if (bRagdollOnGround) {
-            const float ImpactDistZ = Math::Abs(HitResult.ImpactPoint.Z - HitResult.TraceStart.Z);
-            NewRagdollLoc.Z += CapsuleComponent.GetScaledCapsuleHalfHeight() - ImpactDistZ + 2.0f;
-        }
-
-        if (!IsLocallyControlled()) {
-            ServerRagdollPull = Math::FInterpTo(ServerRagdollPull, 750.0f, DeltaTime, 0.6f);
-            float RagdollSpeed = FVector(LastRagdollVelocity.X, LastRagdollVelocity.Y, 0).Size();
-            FName RagdollSocketPullName = RagdollSpeed > 300 ? NAME_spine_03 : NAME_pelvis;
-            Mesh.AddForce((TargetRagdollLocation - Mesh.GetSocketLocation(RagdollSocketPullName)) * ServerRagdollPull, RagdollSocketPullName, true);
-        }
-
-        SetActorLocationAndTargetRotation(bRagdollOnGround ? NewRagdollLoc : TargetRagdollLocation, TargetRagdollRotation);
     }
 
     UFUNCTION(BlueprintOverride)
@@ -1124,7 +883,7 @@ class ATempBaseCharacter : ACharacter {
 
             } else if (MovementAction == EALSMovementAction::Rolling) {
                 // If the character is currently rolling, enable the ragdoll.
-                ReplicatedRagdollStart();
+                URagdollComponent::Get(this).ReplicatedRagdollStart();
             }
         }
 
