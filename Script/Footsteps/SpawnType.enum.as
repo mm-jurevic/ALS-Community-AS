@@ -1,0 +1,1 @@
+enum EALSSpawnType { Location, Attached }

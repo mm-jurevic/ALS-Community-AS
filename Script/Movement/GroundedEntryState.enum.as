@@ -1,0 +1,4 @@
+enum EALSGroundedEntryState {
+    None,
+    Roll,
+}

@@ -1,0 +1,4 @@
+enum EALSStance {
+    Standing,
+    Crouching,
+}

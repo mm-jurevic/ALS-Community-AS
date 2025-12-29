@@ -1,0 +1,4 @@
+enum EALSViewMode {
+    ThirdPerson,
+    FirstPerson,
+}
