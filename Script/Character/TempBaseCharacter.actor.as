@@ -863,7 +863,8 @@ class ATempBaseCharacter : ACharacter {
         }
     }
 
-    protected void OnOverlayStateChanged(EALSOverlayState PreviousState) { /* empty */ }
+    // TODO use event
+    protected void OnOverlayStateChanged(EALSOverlayState PreviousState) { ULocomotionSystemComponent::Get(this).GetHeldObjectComponent().UpdateHeldObject(); }
 
     protected void OnVisibleMeshChanged(const USkeletalMesh PreviousSkeletalMesh) {
         // Update the Skeletal Mesh before we update materials and anim bp variables
