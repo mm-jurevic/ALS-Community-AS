@@ -141,7 +141,7 @@ class ATempBaseCharacter : ACharacter {
     /** Movement System */
 
     UPROPERTY(BlueprintReadOnly, Category = "ALS|Movement System")
-    protected FALSMovementStateSettings MovementData;
+    protected FALSMovementStateSettingsTableRow MovementData;
 
     /** Rotation System */
 
@@ -1421,8 +1421,7 @@ class ATempBaseCharacter : ACharacter {
     }
 
     protected void SetMovementModel() {
-        // TODO test
-        FALSMovementStateSettings OutRow;
+        FALSMovementStateSettingsTableRow OutRow;
         bool bFound = MovementModel.DataTable.FindRow(MovementModel.RowName, OutRow);
         check(bFound);
 
