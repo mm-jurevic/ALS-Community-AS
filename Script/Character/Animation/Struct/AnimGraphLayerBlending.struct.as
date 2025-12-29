@@ -71,4 +71,4 @@ struct FALSAnimGraphLayerBlending {
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Anim Graph - Layer Blending")
     float EnableHandIK_R = 1.0;
-};
+}

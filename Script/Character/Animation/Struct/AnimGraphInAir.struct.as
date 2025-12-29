@@ -11,4 +11,4 @@ struct FALSAnimGraphInAir {
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Anim Graph - In Air")
     float LandPrediction = 1.0;
-};
+}

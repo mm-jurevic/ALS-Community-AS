@@ -11,4 +11,4 @@ struct FALSVelocityBlend {
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Anim Graph - Grounded")
     float R = 0.0;
-};
+}

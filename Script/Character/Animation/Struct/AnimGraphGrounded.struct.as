@@ -47,4 +47,4 @@ struct FALSAnimGraphGrounded {
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Anim Graph - Grounded")
     float RYaw = 0.0;
-};
+}

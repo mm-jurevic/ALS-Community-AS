@@ -5,4 +5,4 @@ struct FALSLeanAmount {
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Anim Graph - Grounded")
     float FB = 0.0;
-};
+}

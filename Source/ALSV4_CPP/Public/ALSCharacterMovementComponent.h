@@ -4,8 +4,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "ALSGaitEnum.h"
+#include "ALSMovementSettings.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Library/ALSCharacterStructLibrary.h"
 
 #include "ALSCharacterMovementComponent.generated.h"
 

@@ -41,4 +41,4 @@ struct FALSAnimTurnInPlace {
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|Turn In Place")
     FALSTurnInPlaceAsset CLF_TurnIP_R180;
-};
+}

@@ -1,29 +1,13 @@
-// Copyright:       Copyright (C) 2022 Doğa Can Yanıkoğlu
-// Source Code:     https://github.com/dyanikoglu/ALS-Community
+﻿#pragma once
 
-
-#pragma once
-
-#include "CoreMinimal.h"
 #include "ALSGaitEnum.h"
-#include "Engine/DataTable.h"
-#include "PhysicalMaterials/PhysicalMaterial.h"
-#include "Materials/MaterialInterface.h"
 
-#include "ALSCharacterStructLibrary.generated.h"
+#include "ALSMovementSettings.generated.h"
 
 class UCurveVector;
-class UAnimMontage;
-class UAnimSequenceBase;
-class UCurveFloat;
-class UNiagaraSystem;
-class UMaterialInterface;
-class USoundBase;
-class UPrimitiveComponent;
 
 USTRUCT(BlueprintType)
-struct FALSMovementSettings
-{
+struct FALSMovementSettings {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
@@ -41,10 +25,8 @@ struct FALSMovementSettings
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement Settings")
 	TObjectPtr<UCurveFloat> RotationRateCurve = nullptr;
 
-	float GetSpeedForGait(const EALSGait Gait) const
-	{
-		switch (Gait)
-		{
+	float GetSpeedForGait(const EALSGait Gait) const {
+		switch (Gait) {
 		case EALSGait::Running:
 			return RunSpeed;
 		case EALSGait::Sprinting:

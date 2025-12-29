@@ -42,4 +42,4 @@ struct FALSAnimConfiguration {
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|Main Configuration")
     float IK_TraceDistanceBelowFoot = 45.0;
-};
+}

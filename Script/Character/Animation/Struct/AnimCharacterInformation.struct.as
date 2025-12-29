@@ -41,4 +41,4 @@ struct FALSAnimCharacterInformation {
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Character Information")
     EALSViewMode ViewMode = EALSViewMode::ThirdPerson;
-};
+}

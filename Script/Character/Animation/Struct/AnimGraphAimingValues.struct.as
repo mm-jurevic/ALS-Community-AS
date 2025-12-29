@@ -23,4 +23,4 @@ struct FALSAnimGraphAimingValues {
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Anim Graph - Aiming Values")
     float RightYawTime = 0.0;
-};
+}

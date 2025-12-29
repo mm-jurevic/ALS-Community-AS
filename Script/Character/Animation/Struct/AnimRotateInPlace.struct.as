@@ -17,4 +17,4 @@ struct FALSAnimRotateInPlace {
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|Rotate In Place")
     float MaxPlayRate = 3.0;
-};
+}

@@ -14,4 +14,4 @@ struct FALSTurnInPlaceAsset {
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALS|Turn In Place")
     bool ScaleTurnAngle = true;
-};
+}

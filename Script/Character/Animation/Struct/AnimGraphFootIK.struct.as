@@ -50,4 +50,4 @@ struct FALSAnimGraphFootIK {
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Anim Graph - Foot IK")
     float PelvisAlpha = 0.0;
-};
+}
