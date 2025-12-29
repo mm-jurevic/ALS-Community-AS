@@ -19,6 +19,9 @@ class UFootstepComponent : UActorComponent {
         if (HitDataTable.isNotValid())
             return;
 
+        if (OwnerCharacter.isNotValid())
+            return;
+
         check(InMeshComp == OwnerCharacter.Mesh);
 
         const FVector FootLocation = InMeshComp.GetSocketLocation(Data.FootSocketName);
