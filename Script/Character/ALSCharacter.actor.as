@@ -1,17 +1,5 @@
 class AALSCharacterAS : ATempBaseCharacter {
 
-    // -------------------- Functions --------------------
-
-    ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) override {
-        const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
-        TraceOrigin = Mesh.GetSocketLocation(CameraSocketName);
-        TraceRadius = 15.0f; // TODO: magic num
-
-        return ECollisionChannel::ECC_Camera;
-    }
-
-    FTransform GetThirdPersonPivotTarget() override { return FTransform(GetActorRotation(), (Mesh.GetSocketLocation(n"Head") + Mesh.GetSocketLocation(n"root")) / 2.0, FVector::OneVector); }
-
     // TODO use event
     protected void OnOverlayStateChanged(EALSOverlayState PreviousState) override {
         Super::OnOverlayStateChanged(PreviousState);

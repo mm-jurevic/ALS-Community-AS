@@ -608,13 +608,14 @@ class ATempBaseCharacter : ACharacter {
     }
 
     ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) {
-        TraceOrigin = GetActorLocation();
-        TraceRadius = 10.0;
+        const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
+        TraceOrigin = Mesh.GetSocketLocation(CameraSocketName);
+        TraceRadius = 15.0f; // TODO: magic num
 
-        return ECollisionChannel::ECC_Visibility;
+        return ECollisionChannel::ECC_Camera;
     }
 
-    FTransform GetThirdPersonPivotTarget() { return GetActorTransform(); }
+    FTransform GetThirdPersonPivotTarget() { return FTransform(GetActorRotation(), (Mesh.GetSocketLocation(n"Head") + Mesh.GetSocketLocation(n"root")) / 2.0, FVector::OneVector); }
 
     UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Camera System")
     FVector GetFirstPersonCameraTarget() { return Mesh.GetSocketLocation(NAME_FP_Camera); }
