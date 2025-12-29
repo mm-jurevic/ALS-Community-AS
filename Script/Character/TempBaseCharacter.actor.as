@@ -35,15 +35,6 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(EditDefaultsOnly, Category = "ALS|Input", BlueprintReadOnly)
     protected float LookLeftRightRate = 1.25f;
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Input", BlueprintReadOnly)
-    protected float RollDoubleTapTimeout = 0.3f;
-
-    UPROPERTY(Category = "ALS|Input", BlueprintReadOnly)
-    protected bool bBreakFall = false;
-
-    UPROPERTY(Category = "ALS|Input", BlueprintReadOnly)
-    protected bool bSprintHeld = false;
-
     /** Camera System */
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Camera System")
@@ -160,10 +151,6 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Breakfall System", meta = (EditCondition = "bBreakfallOnLand"))
     protected float BreakfallOnLandVelocity = 700.0f;
 
-    /** Ragdoll System */
-
-
-
     /** If player hits to the ground with a specified amount of velocity, switch to ragdoll state */
     UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Ragdoll System")
     protected bool bRagdollOnLand = false;
@@ -183,9 +170,6 @@ class ATempBaseCharacter : ACharacter {
 
     protected float PreviousAimYaw = 0.0;
 
-    /** Last time the 'first' crouch/roll button is pressed */
-    protected float LastStanceInputTime = 0.0;
-
     /* Timer to manage reset of braking friction factor after on landed event */
     protected FTimerHandle OnLandedFrictionResetTimer;
 
@@ -194,8 +178,6 @@ class ATempBaseCharacter : ACharacter {
 
     /** We won't use curve based movement and a few other features on networked games */
     protected bool bEnableNetworkOptimizations = false;
-
-    UDebugComponent ALSDebugComponent = nullptr;
 
     // -------------------- Defaults --------------------
 
@@ -234,8 +216,6 @@ class ATempBaseCharacter : ACharacter {
         }
 
         CharacterMovementComp.SetMovementSettings(GetTargetMovementSettings());
-
-        ALSDebugComponent = UDebugComponent::Get(this);
     }
 
     UFUNCTION(BlueprintOverride)
@@ -389,7 +369,7 @@ class ATempBaseCharacter : ACharacter {
         if (bRagdollOnLand && VelZ > RagdollOnLandVelocity) {
             URagdollComponent::Get(this).ReplicatedRagdollStart();
         } else if (bBreakfallOnLand && bHasMovementInput && VelZ >= BreakfallOnLandVelocity) {
-            OnBreakfall();
+            ULocomotionSystemComponent::Get(this).OnBreakfall();
         } else {
             CharacterMovementComp.BrakingFrictionFactor = bHasMovementInput ? 0.5f : 3.0f;
 
@@ -418,24 +398,6 @@ class ATempBaseCharacter : ACharacter {
     void Multicast_OnJumped() {
         if (!IsLocallyControlled()) {
             EventOnJumped();
-        }
-    }
-
-    /** Rolling Montage Play Replication*/
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
-    void Server_PlayMontage(UAnimMontage Montage, float PlayRate) {
-        if (Mesh.GetAnimInstance().isValid()) {
-            Mesh.GetAnimInstance().Montage_Play(Montage, PlayRate);
-        }
-
-        ForceNetUpdate();
-        Multicast_PlayMontage(Montage, PlayRate);
-    }
-
-    UFUNCTION(BlueprintCallable, NetMulticast, Category = "ALS|Character States")
-    void Multicast_PlayMontage(UAnimMontage Montage, float PlayRate) {
-        if (Mesh.GetAnimInstance().isValid() && !IsLocallyControlled()) {
-            Mesh.GetAnimInstance().Montage_Play(Montage, PlayRate);
         }
     }
 
@@ -604,25 +566,6 @@ class ATempBaseCharacter : ACharacter {
 
         return false;
     }
-
-    /** BP implementable function that called when Breakfall starts */
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Movement System")
-    void OnBreakfall() { Replicated_PlayMontage(GetRollAnimation(), 1.35); }
-
-    /** BP implementable function that called when A Montage starts, e.g. during rolling */
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Movement System")
-    void Replicated_PlayMontage(UAnimMontage Montage, float PlayRate) {
-        // Roll: Simply play a Root Motion Montage.
-        if (Mesh.GetAnimInstance().isValid()) {
-            Mesh.GetAnimInstance().Montage_Play(Montage, PlayRate);
-
-            Server_PlayMontage(Montage, PlayRate);
-        }
-    }
-
-    /** Implement on BP to get required roll animation according to character's state */
-    UFUNCTION(BlueprintCallable, BlueprintEvent, Category = "ALS|Movement System")
-    UAnimMontage GetRollAnimation() { return nullptr; }
 
     /** Utility */
 
@@ -795,43 +738,6 @@ class ATempBaseCharacter : ACharacter {
         } else if (ViewMode == EALSViewMode::ThirdPerson) {
             SetViewMode(EALSViewMode::FirstPerson);
         }
-    }
-
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void StanceAction() {
-        // Stance Action: Press "Stance Action" to toggle Standing / Crouching, double tap to Roll.
-
-        if (MovementAction != EALSMovementAction::None) {
-            return;
-        }
-
-        const float PrevStanceInputTime = LastStanceInputTime;
-        LastStanceInputTime = World.GetTimeSeconds();
-
-        if (LastStanceInputTime - PrevStanceInputTime <= RollDoubleTapTimeout) {
-            // Roll
-            Replicated_PlayMontage(GetRollAnimation(), 1.15);
-
-            if (Stance == EALSStance::Standing) {
-                SetDesiredStance(EALSStance::Crouching);
-            } else if (Stance == EALSStance::Crouching) {
-                SetDesiredStance(EALSStance::Standing);
-            }
-            return;
-        }
-
-        if (MovementState == EALSMovementState::Grounded) {
-            if (Stance == EALSStance::Standing) {
-                SetDesiredStance(EALSStance::Crouching);
-                Crouch();
-
-            } else if (Stance == EALSStance::Crouching) {
-                SetDesiredStance(EALSStance::Standing);
-                UnCrouch();
-            }
-        }
-
-        // Notice: MovementState == EALSMovementState::InAir case is removed
     }
 
     UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")

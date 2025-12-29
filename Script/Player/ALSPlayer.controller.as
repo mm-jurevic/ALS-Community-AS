@@ -139,8 +139,8 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void StanceAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get()) {
-            PossessedCharacter.StanceAction();
+        if (Value.Get() && Locomotion.isValid()) {
+            Locomotion.StanceAction();
         }
     }
 

@@ -24,6 +24,7 @@ class URagdollComponent : UActorComponent {
     FEvent_Notify RagdollEndEvent;
 
     protected ATempBaseCharacter OwnerCharacter;
+    protected UDebugComponent DebugComponent;
 
     /* Server ragdoll pull force storage*/
     protected float ServerRagdollPull = 0.0f;
@@ -68,7 +69,10 @@ class URagdollComponent : UActorComponent {
     }
 
     UFUNCTION(BlueprintOverride)
-    protected void BeginPlay() { OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner()); }
+    protected void BeginPlay() {
+        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+        DebugComponent = UDebugComponent::Get(GetOwner());
+    }
 
     UFUNCTION(BlueprintOverride)
     void Tick(float DeltaSeconds) {
@@ -222,7 +226,7 @@ class URagdollComponent : UActorComponent {
         FHitResult HitResult;
         const bool bHit = System::LineTraceSingleByChannel(HitResult, TargetRagdollLocation, TraceVect, ECollisionChannel::ECC_Visibility, Params);
 
-        if (OwnerCharacter.ALSDebugComponent.isValid() && OwnerCharacter.ALSDebugComponent.bShowTraces) {
+        if (DebugComponent.isValid() && DebugComponent.bShowTraces) {
             DebugUtils::DrawDebugLineTraceSingle(TargetRagdollLocation, TraceVect, EDrawDebugTrace::ForOneFrame, bHit, HitResult, FLinearColor::Red, FLinearColor::Green, 1.0f);
         }
 

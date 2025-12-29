@@ -1,10 +1,5 @@
 class AALSCharacterAS : ATempBaseCharacter {
 
-    // -------------------- Properties --------------------
-
-    // Get Up Animations TODO: Move to Roll component
-    UPROPERTY(Category = Roll) FRollAnimations RollAnimations;
-
     // -------------------- Variables --------------------
 
     private bool bNeedsColorReset = false;
@@ -25,32 +20,5 @@ class AALSCharacterAS : ATempBaseCharacter {
     protected void OnOverlayStateChanged(EALSOverlayState PreviousState) override {
         Super::OnOverlayStateChanged(PreviousState);
         ULocomotionSystemComponent::Get(this).GetHeldObjectComponent().UpdateHeldObject();
-    }
-
-    // TODO: move to Roll component
-    UFUNCTION(BlueprintOverride)
-    UAnimMontage GetRollAnimation() {
-        switch (OverlayState) {
-        case EALSOverlayState::Default:
-        case EALSOverlayState::Masculine:
-        case EALSOverlayState::Feminine:
-            return RollAnimations.LandRoll_Default;
-
-        case EALSOverlayState::Injured:
-        case EALSOverlayState::Bow:
-        case EALSOverlayState::Torch:
-        case EALSOverlayState::Barrel:
-            return RollAnimations.LandRoll_LH;
-
-        case EALSOverlayState::HandsTied:
-        case EALSOverlayState::Rifle:
-        case EALSOverlayState::Binoculars:
-        case EALSOverlayState::Box:
-            return RollAnimations.LandRoll_2H;
-
-        case EALSOverlayState::PistolOneHanded:
-        case EALSOverlayState::PistolTwoHanded:
-            return RollAnimations.LandRoll_RH;
-        }
     }
 }
