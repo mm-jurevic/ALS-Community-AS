@@ -8,6 +8,9 @@ class UDebugComponent : UActorComponent {
     UPROPERTY() private USoundBase ClickSound;
     UPROPERTY() private TSubclassOf<UUserWidget> HUDWidgetClass;
     UPROPERTY() private TSubclassOf<UOverlayStateSwitcherWidget> OverlayStateSwitcherWidgetClass;
+    
+    UPROPERTY(Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_VisibleMesh)
+    private USkeletalMesh VisibleMesh = nullptr;
 
     UPROPERTY(meta = (EditCondition = "!bRandomColors && !bRandomClothes", EditConditionHides))
     private bool bSolidColor = false;
@@ -66,6 +69,8 @@ class UDebugComponent : UActorComponent {
     private FLinearColor BaseLayerColor = FLinearColor::Black;
     private FLinearColor HandIK_Color = FLinearColor::Green;
     private FLinearColor Hand_Color = FLinearColor(0, 0.667, 1, 1);
+
+    default bReplicates = true;
 
     // -------------------- Functions --------------------
 
@@ -430,13 +435,12 @@ class UDebugComponent : UActorComponent {
         Gameplay::PlaySound2D(ClickSound, 1.25, 1, 0.2);
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
     void ToggleDebugMesh() {
         if (bDebugMeshVisible) {
-            OwnerCharacter.SetVisibleMesh(DefaultSkeletalMesh);
+            SetVisibleMesh(DefaultSkeletalMesh);
         } else {
             DefaultSkeletalMesh = OwnerCharacter.Mesh.GetSkeletalMeshAsset();
-            OwnerCharacter.SetVisibleMesh(DebugSkeletalMesh);
+            SetVisibleMesh(DebugSkeletalMesh);
         }
         bDebugMeshVisible = !bDebugMeshVisible;
     }
@@ -521,4 +525,40 @@ class UDebugComponent : UActorComponent {
             }
         }
     }
+
+    private void SetVisibleMesh(USkeletalMesh NewVisibleMesh) {
+        if (VisibleMesh != NewVisibleMesh) {
+            const USkeletalMesh Prev = VisibleMesh;
+            VisibleMesh = NewVisibleMesh;
+            OnVisibleMeshChanged(Prev);
+
+            if (OwnerCharacter.GetLocalRole() != ENetRole::ROLE_Authority) {
+                Server_SetVisibleMesh(NewVisibleMesh);
+            }
+        }
+    }
+
+    UFUNCTION(Server)
+    private void Server_SetVisibleMesh(USkeletalMesh NewVisibleMesh) { //
+        SetVisibleMesh(NewVisibleMesh);
+    }
+
+    private void OnVisibleMeshChanged(const USkeletalMesh PreviousSkeletalMesh) {
+        // Update the Skeletal Mesh before we update materials and anim bp variables
+        OwnerCharacter.Mesh.SetSkeletalMeshAsset(VisibleMesh);
+
+        // Reset materials to their new mesh defaults
+        if (OwnerCharacter.Mesh != nullptr) {
+            for (int32 MaterialIndex = 0; MaterialIndex < OwnerCharacter.Mesh.GetNumMaterials(); ++MaterialIndex) {
+                OwnerCharacter.Mesh.SetMaterial(MaterialIndex, nullptr);
+            }
+        }
+
+        // Force set variables. This ensures anim instance & character stay synchronized on mesh changes
+        // TODO: breaks stance
+        ULocomotionSystemComponent::Get(OwnerCharacter).ForceUpdateCharacterState();
+    }
+
+    UFUNCTION(Category = "ALS|Replication")
+    private void OnRep_VisibleMesh(const USkeletalMesh PreviousSkeletalMesh) { OnVisibleMeshChanged(PreviousSkeletalMesh); }
 }

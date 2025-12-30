@@ -69,10 +69,6 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Essential Information")
     protected FRotator ReplicatedControlRotation = FRotator::ZeroRotator;
 
-    /** Replicated Skeletal Mesh Information*/
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_VisibleMesh, Category = "ALS|Skeletal Mesh")
-    protected USkeletalMesh VisibleMesh = nullptr;
-
     /** State Values */
 
     // TODO: move to HeldObjectComponent
@@ -535,23 +531,6 @@ class ATempBaseCharacter : ACharacter {
         return 0.0;
     }
 
-    // TODO: move to debug component
-    UFUNCTION(BlueprintCallable, Category = "ALS|Utility")
-    void SetVisibleMesh(USkeletalMesh NewVisibleMesh) {
-        if (VisibleMesh != NewVisibleMesh) {
-            const USkeletalMesh Prev = VisibleMesh;
-            VisibleMesh = NewVisibleMesh;
-            OnVisibleMeshChanged(Prev);
-
-            if (GetLocalRole() != ENetRole::ROLE_Authority) {
-                Server_SetVisibleMesh(NewVisibleMesh);
-            }
-        }
-    }
-
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Utility")
-    void Server_SetVisibleMesh(USkeletalMesh NewVisibleMesh) { SetVisibleMesh(NewVisibleMesh); }
-
     /** Essential Information Getters/Setters */
 
     UFUNCTION(Category = "ALS|Essential Information")
@@ -751,22 +730,6 @@ class ATempBaseCharacter : ACharacter {
 
     // TODO use event
     protected void OnOverlayStateChanged(EALSOverlayState PreviousState) { ULocomotionSystemComponent::Get(this).GetHeldObjectComponent().UpdateHeldObject(); }
-
-    // TODO move to debug comp
-    protected void OnVisibleMeshChanged(const USkeletalMesh PreviousSkeletalMesh) {
-        // Update the Skeletal Mesh before we update materials and anim bp variables
-        Mesh.SetSkeletalMeshAsset(VisibleMesh);
-
-        // Reset materials to their new mesh defaults
-        if (Mesh != nullptr) {
-            for (int32 MaterialIndex = 0; MaterialIndex < Mesh.GetNumMaterials(); ++MaterialIndex) {
-                Mesh.SetMaterial(MaterialIndex, nullptr);
-            }
-        }
-
-        // Force set variables. This ensures anim instance & character stay synchronized on mesh changes
-        ULocomotionSystemComponent::Get(this).ForceUpdateCharacterState();
-    }
 
     UFUNCTION(BlueprintOverride)
     protected void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) { SetStance(EALSStance::Crouching); }
@@ -991,7 +954,4 @@ class ATempBaseCharacter : ACharacter {
 
     UFUNCTION(Category = "ALS|Replication")
     protected void OnRep_OverlayState(EALSOverlayState PrevOverlayState) { OnOverlayStateChanged(PrevOverlayState); }
-
-    UFUNCTION(Category = "ALS|Replication")
-    protected void OnRep_VisibleMesh(const USkeletalMesh PreviousSkeletalMesh) { OnVisibleMeshChanged(PreviousSkeletalMesh); }
 }
