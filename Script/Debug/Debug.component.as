@@ -109,7 +109,7 @@ class UDebugComponent : UActorComponent {
             if (Controller.isValid()) {
                 AALSCameraManagerAS CamManager = Cast<AALSCameraManagerAS>(Controller.PlayerCameraManager);
                 if (CamManager.isValid()) {
-                    CamManager.DrawDebugTargets(OwnerCharacter.GetThirdPersonPivotTarget().GetLocation());
+                    CamManager.DrawDebugTargets();
                 }
             }
         }

@@ -2,10 +2,12 @@ class ULocomotionSystemComponent : UActorComponent {
 
     // -------------------- Variables --------------------
 
+    // TODO: private set all
     private UMantleComponent MantleComponent;
     private UHeldObjectComponent HeldObjectComponent;
     private URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
+    AALSCameraManagerAS CameraManager;
 
     private ATempBaseCharacter OwnerCharacter;
 
@@ -20,8 +22,12 @@ class ULocomotionSystemComponent : UActorComponent {
         MantleComponent = UMantleComponent::Get(GetOwner());
         RagdollComponent = URagdollComponent::Get(GetOwner());
         RollComponent = URollComponent::Get(GetOwner());
-
         OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+
+        APlayerController Controller = Cast<APlayerController>(OwnerCharacter.Controller);
+        if (Controller.isValid()) {
+            CameraManager = Cast<AALSCameraManagerAS>(Controller.PlayerCameraManager);
+        }
 
         if (MantleComponent.isValid()) {
             MantleComponent.MantleStartEvent.AddUFunction(this, n"OnMantleStart");
@@ -32,6 +38,23 @@ class ULocomotionSystemComponent : UActorComponent {
             RagdollComponent.RagdollStartEvent.AddUFunction(this, n"OnRagdollStart");
             RagdollComponent.RagdollEndEvent.AddUFunction(this, n"OnRagdollEnd");
         }
+
+        if (CameraManager.isValid()) {
+            CameraManager.ViewModeChangeEvent.AddUFunction(this, n"OnViewModeChanged");
+        }
+    }
+
+    void ForceUpdateCharacterState() {
+        OwnerCharacter.SetGait(OwnerCharacter.DesiredGait, true);
+        OwnerCharacter.SetStance(OwnerCharacter.DesiredStance, true);
+        OwnerCharacter.SetRotationMode(OwnerCharacter.DesiredRotationMode, true);
+        OwnerCharacter.SetOverlayState(OwnerCharacter.OverlayState, true);
+        OwnerCharacter.SetMovementState(OwnerCharacter.MovementState, true);
+        OwnerCharacter.SetMovementAction(OwnerCharacter.MovementAction, true);
+    }
+
+    EALSViewMode GetViewMode() const { //
+        return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson;
     }
 
     void RagdollAction() {
@@ -107,4 +130,17 @@ class ULocomotionSystemComponent : UActorComponent {
 
     UFUNCTION()
     private void OnMantleEnd() { HeldObjectComponent.UpdateHeldObject(); }
+
+    UFUNCTION()
+    private void OnViewModeChanged(EALSViewMode NewViewMode, EALSViewMode OldViewMode) {
+        if (NewViewMode == EALSViewMode::ThirdPerson) {
+            if (OwnerCharacter.RotationMode == EALSRotationMode::VelocityDirection || OwnerCharacter.RotationMode == EALSRotationMode::LookingDirection) {
+                // If Third Person, set the rotation mode back to the desired mode.
+                OwnerCharacter.SetRotationMode(OwnerCharacter.DesiredRotationMode);
+            }
+        } else if (NewViewMode == EALSViewMode::FirstPerson && OwnerCharacter.RotationMode == EALSRotationMode::VelocityDirection) {
+            // If First Person, set the rotation mode to looking direction if currently in the velocity direction mode.
+            OwnerCharacter.SetRotationMode(EALSRotationMode::LookingDirection);
+        }
+    }
 }

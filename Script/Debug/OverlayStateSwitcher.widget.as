@@ -14,6 +14,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     // -------------------- Variables --------------------
 
     private TWeakObjectPtr<ATempBaseCharacter> Character;
+    private TWeakObjectPtr<AALSCameraManagerAS> CameraManager;
     private TArray<FOverlayStateButtonParams> OverlayStateButtons;
     private EALSOverlayState CurrentOverlayState;
     private TArray<EALSOverlayState> OverlayStateEnumEntries;
@@ -24,7 +25,12 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     void Construct() {
         FillInEnumEntries();
 
-        Character = Cast<ATempBaseCharacter>(GetOwningPlayer().ControlledPawn);
+        const auto Controller = Cast<AALSPlayerController>(GetOwningPlayer());
+        if (Controller.isNotValid())
+            return;
+
+        Character = Cast<ATempBaseCharacter>(Controller.ControlledPawn);
+        CameraManager = Controller.CameraManager;
         CurrentOverlayState = Character.Get().OverlayState;
 
         CreateButtons();
@@ -33,7 +39,8 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     UFUNCTION(BlueprintOverride)
     void Tick(FGeometry MyGeometry, float InDeltaTime) {
-        auto WorldLocation = Character.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
+        // TODO: get from certain character
+        auto WorldLocation = CameraManager.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
         FVector2D ScreenPosition;
         WidgetLayout::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), WorldLocation, ScreenPosition, false);
         WidgetLayout::SlotAsCanvasSlot(MovablePanel1).SetPosition(ScreenPosition);

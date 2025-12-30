@@ -7,8 +7,6 @@ event void FEvent_OnJumped();
 UCLASS(Abstract)
 class ATempBaseCharacter : ACharacter {
 
-    const FName NAME_FP_Camera("FP_Camera");
-
     const FName NAME_RotationAmount("RotationAmount");
     const FName NAME_YawOffset("YawOffset");
 
@@ -21,30 +19,13 @@ class ATempBaseCharacter : ACharacter {
     /** Input */
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
-    protected EALSRotationMode DesiredRotationMode = EALSRotationMode::LookingDirection;
+    EALSRotationMode DesiredRotationMode = EALSRotationMode::LookingDirection;
 
     UPROPERTY(EditAnywhere, Replicated, BlueprintReadWrite, Category = "ALS|Input")
-    protected EALSGait DesiredGait = EALSGait::Running;
+    EALSGait DesiredGait = EALSGait::Running;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
-    protected EALSStance DesiredStance = EALSStance::Standing;
-
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Input", BlueprintReadOnly)
-    protected float LookUpDownRate = 1.25f;
-
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Input", BlueprintReadOnly)
-    protected float LookLeftRightRate = 1.25f;
-
-    /** Camera System */
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Camera System")
-    protected float ThirdPersonFOV = 90.0f;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Camera System")
-    protected float FirstPersonFOV = 90.0f;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Camera System")
-    protected bool bRightShoulder = false;
+    EALSStance DesiredStance = EALSStance::Standing;
 
     /** Movement System */
 
@@ -119,9 +100,6 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|State Values")
     EALSStance Stance = EALSStance::Standing;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_ViewMode, Category = "ALS|State Values")
-    EALSViewMode ViewMode = EALSViewMode::ThirdPerson;
-
     UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
     protected int32 OverlayOverrideState = 0;
 
@@ -159,9 +137,6 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Ragdoll System", meta = (EditCondition = "bRagdollOnLand"))
     protected float RagdollOnLandVelocity = 1000.0;
 
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Camera")
-    protected UALSPlayerCameraBehaviorAS CameraBehavior;
-
     // -------------------- Variables --------------------
 
     /** Cached Variables */
@@ -198,7 +173,7 @@ class ATempBaseCharacter : ACharacter {
         SetMovementModel();
 
         // Force update states to use the initial desired values.
-        ForceUpdateCharacterState();
+        ULocomotionSystemComponent::Get(this).ForceUpdateCharacterState();
 
         if (Stance == EALSStance::Standing) {
             UnCrouch();
@@ -315,25 +290,6 @@ class ATempBaseCharacter : ACharacter {
 
     UFUNCTION(Category = "ALS|Character States")
     EALSRotationMode GetRotationMode() const { return RotationMode; }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void SetViewMode(EALSViewMode NewViewMode, bool bForce = false) {
-        if (bForce || ViewMode != NewViewMode) {
-            const EALSViewMode Prev = ViewMode;
-            ViewMode = NewViewMode;
-            OnViewModeChanged(Prev);
-
-            if (GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
-                Server_SetViewMode(NewViewMode, bForce);
-            }
-        }
-    }
-
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
-    void Server_SetViewMode(EALSViewMode NewViewMode, bool bForce) { SetViewMode(NewViewMode, bForce); }
-
-    UFUNCTION(Category = "ALS|Character States")
-    EALSViewMode GetViewMode() const { return ViewMode; }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
     void SetOverlayState(EALSOverlayState NewState, bool bForce = false) {
@@ -569,6 +525,7 @@ class ATempBaseCharacter : ACharacter {
 
     /** Utility */
 
+    // TODO: move to mixin
     UFUNCTION(BlueprintCallable, Category = "ALS|Utility")
     float GetAnimCurveValue(FName CurveName) const {
         if (Mesh.GetAnimInstance().isValid()) {
@@ -578,6 +535,7 @@ class ATempBaseCharacter : ACharacter {
         return 0.0;
     }
 
+    // TODO: move to debug component
     UFUNCTION(BlueprintCallable, Category = "ALS|Utility")
     void SetVisibleMesh(USkeletalMesh NewVisibleMesh) {
         if (VisibleMesh != NewVisibleMesh) {
@@ -593,42 +551,6 @@ class ATempBaseCharacter : ACharacter {
 
     UFUNCTION(BlueprintCallable, Server, Category = "ALS|Utility")
     void Server_SetVisibleMesh(USkeletalMesh NewVisibleMesh) { SetVisibleMesh(NewVisibleMesh); }
-
-    /** Camera System */
-
-    UFUNCTION(Category = "ALS|Camera System")
-    bool IsRightShoulder() const { return bRightShoulder; }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
-    void SetRightShoulder(bool bNewRightShoulder) {
-        bRightShoulder = bNewRightShoulder;
-        if (CameraBehavior.isValid()) {
-            CameraBehavior.bRightShoulder = bRightShoulder;
-        }
-    }
-
-    ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) {
-        const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
-        TraceOrigin = Mesh.GetSocketLocation(CameraSocketName);
-        TraceRadius = 15.0f; // TODO: magic num
-
-        return ECollisionChannel::ECC_Camera;
-    }
-
-    FTransform GetThirdPersonPivotTarget() { return FTransform(GetActorRotation(), (Mesh.GetSocketLocation(n"Head") + Mesh.GetSocketLocation(n"root")) / 2.0, FVector::OneVector); }
-
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Camera System")
-    FVector GetFirstPersonCameraTarget() { return Mesh.GetSocketLocation(NAME_FP_Camera); }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
-    void GetCameraParameters(float& TPFOVOut, float& FPFOVOut, bool& bRightShoulderOut) const {
-        TPFOVOut = ThirdPersonFOV;
-        FPFOVOut = FirstPersonFOV;
-        bRightShoulderOut = bRightShoulder;
-    }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Camera System")
-    void SetCameraBehavior(UALSPlayerCameraBehaviorAS CamBeh) { CameraBehavior = CamBeh; }
 
     /** Essential Information Getters/Setters */
 
@@ -674,12 +596,6 @@ class ATempBaseCharacter : ACharacter {
     }
 
     UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void CameraUpAction(float Value) { AddControllerPitchInput(LookUpDownRate * Value); }
-
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void CameraRightAction(float Value) { AddControllerYawInput(LookLeftRightRate * Value); }
-
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
     void JumpAction(bool bValue) {
         if (bValue) {
             // Jump Action: Press "Jump Action" to end the ragdoll if ragdolling, stand up if crouching, or jump if standing.
@@ -712,32 +628,12 @@ class ATempBaseCharacter : ACharacter {
             // AimAction: Hold "AimAction" to enter the aiming mode, release to revert back the desired rotation mode.
             SetRotationMode(EALSRotationMode::Aiming);
         } else {
+            auto ViewMode = ULocomotionSystemComponent::Get(this).GetViewMode();
             if (ViewMode == EALSViewMode::ThirdPerson) {
                 SetRotationMode(DesiredRotationMode);
             } else if (ViewMode == EALSViewMode::FirstPerson) {
                 SetRotationMode(EALSRotationMode::LookingDirection);
             }
-        }
-    }
-
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void CameraTapAction() {
-        if (ViewMode == EALSViewMode::FirstPerson) {
-            // Don't swap shoulders on first person mode
-            return;
-        }
-        // Switch shoulders
-        SetRightShoulder(!bRightShoulder);
-    }
-
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void CameraHeldAction() {
-        // Switch camera mode
-        if (ViewMode == EALSViewMode::FirstPerson) {
-            SetViewMode(EALSViewMode::ThirdPerson);
-
-        } else if (ViewMode == EALSViewMode::ThirdPerson) {
-            SetViewMode(EALSViewMode::FirstPerson);
         }
     }
 
@@ -794,8 +690,9 @@ class ATempBaseCharacter : ACharacter {
             }
         }
 
-        if (CameraBehavior.isValid()) {
-            CameraBehavior.MovementState = MovementState;
+        auto CameraManager = ULocomotionSystemComponent::Get(this).CameraManager;
+        if (CameraManager.isValid()) {
+            CameraManager.OnMovementStateChanged(MovementState);
         }
     }
 
@@ -814,58 +711,48 @@ class ATempBaseCharacter : ACharacter {
             }
         }
 
-        if (CameraBehavior.isValid()) {
-            CameraBehavior.MovementAction = MovementAction;
+        auto CameraManager = ULocomotionSystemComponent::Get(this).CameraManager;
+        if (CameraManager.isValid()) {
+            CameraManager.OnMovementActionChanged(MovementAction);
         }
     }
 
     protected void OnStanceChanged(EALSStance PreviousStance) {
-        if (CameraBehavior.isValid()) {
-            CameraBehavior.Stance = Stance;
+        auto CameraManager = ULocomotionSystemComponent::Get(this).CameraManager;
+        if (CameraManager.isValid()) {
+            CameraManager.OnStanceChanged(Stance);
         }
 
         CharacterMovementComp.SetMovementSettings(GetTargetMovementSettings());
     }
 
     protected void OnRotationModeChanged(EALSRotationMode PreviousRotationMode) {
-        if (RotationMode == EALSRotationMode::VelocityDirection && ViewMode == EALSViewMode::FirstPerson) {
-            // If the new rotation mode is Velocity Direction and the character is in First Person,
-            // set the viewmode to Third Person.
-            SetViewMode(EALSViewMode::ThirdPerson);
-        }
+        auto CameraManager = ULocomotionSystemComponent::Get(this).CameraManager;
+        if (CameraManager.isValid()) {
 
-        if (CameraBehavior.isValid()) {
-            CameraBehavior.SetRotationMode(RotationMode);
+            if (RotationMode == EALSRotationMode::VelocityDirection && CameraManager.ViewMode == EALSViewMode::FirstPerson) {
+                // If the new rotation mode is Velocity Direction and the character is in First Person,
+                // set the viewmode to Third Person.
+                CameraManager.SetViewMode(EALSViewMode::ThirdPerson);
+            }
+
+            CameraManager.OnRotationModeChanged(RotationMode);
         }
 
         CharacterMovementComp.SetMovementSettings(GetTargetMovementSettings());
     }
 
     protected void OnGaitChanged(EALSGait PreviousGait) {
-        if (CameraBehavior.isValid()) {
-            CameraBehavior.Gait = Gait;
-        }
-    }
-
-    protected void OnViewModeChanged(EALSViewMode PreviousViewMode) {
-        if (ViewMode == EALSViewMode::ThirdPerson) {
-            if (RotationMode == EALSRotationMode::VelocityDirection || RotationMode == EALSRotationMode::LookingDirection) {
-                // If Third Person, set the rotation mode back to the desired mode.
-                SetRotationMode(DesiredRotationMode);
-            }
-        } else if (ViewMode == EALSViewMode::FirstPerson && RotationMode == EALSRotationMode::VelocityDirection) {
-            // If First Person, set the rotation mode to looking direction if currently in the velocity direction mode.
-            SetRotationMode(EALSRotationMode::LookingDirection);
-        }
-
-        if (CameraBehavior.isValid()) {
-            CameraBehavior.ViewMode = ViewMode;
+        auto CameraManager = ULocomotionSystemComponent::Get(this).CameraManager;
+        if (CameraManager.isValid()) {
+            CameraManager.OnGaitChanged(Gait);
         }
     }
 
     // TODO use event
     protected void OnOverlayStateChanged(EALSOverlayState PreviousState) { ULocomotionSystemComponent::Get(this).GetHeldObjectComponent().UpdateHeldObject(); }
 
+    // TODO move to debug comp
     protected void OnVisibleMeshChanged(const USkeletalMesh PreviousSkeletalMesh) {
         // Update the Skeletal Mesh before we update materials and anim bp variables
         Mesh.SetSkeletalMeshAsset(VisibleMesh);
@@ -878,7 +765,7 @@ class ATempBaseCharacter : ACharacter {
         }
 
         // Force set variables. This ensures anim instance & character stay synchronized on mesh changes
-        ForceUpdateCharacterState();
+        ULocomotionSystemComponent::Get(this).ForceUpdateCharacterState();
     }
 
     UFUNCTION(BlueprintOverride)
@@ -1009,7 +896,7 @@ class ATempBaseCharacter : ACharacter {
                 }
             } else {
                 // Not Moving
-
+                auto ViewMode = ULocomotionSystemComponent::Get(this).GetViewMode();
                 if ((ViewMode == EALSViewMode::ThirdPerson && RotationMode == EALSRotationMode::Aiming) || ViewMode == EALSViewMode::FirstPerson) {
                     LimitRotation(-100.0f, 100.0f, 20.0f, DeltaTime);
                 }
@@ -1096,22 +983,11 @@ class ATempBaseCharacter : ACharacter {
         MovementData = OutRow;
     }
 
-    protected void ForceUpdateCharacterState() {
-        SetGait(DesiredGait, true);
-        SetStance(DesiredStance, true);
-        SetRotationMode(DesiredRotationMode, true);
-        SetViewMode(ViewMode, true);
-        SetOverlayState(OverlayState, true);
-        SetMovementState(MovementState, true);
-        SetMovementAction(MovementAction, true);
-    }
-
     /** Replication */
     UFUNCTION(Category = "ALS|Replication")
-    protected void OnRep_RotationMode(EALSRotationMode PrevRotMode) { OnRotationModeChanged(PrevRotMode); }
-
-    UFUNCTION(Category = "ALS|Replication")
-    protected void OnRep_ViewMode(EALSViewMode PrevViewMode) { OnViewModeChanged(PrevViewMode); }
+    protected void OnRep_RotationMode(EALSRotationMode PrevRotMode) { //
+        OnRotationModeChanged(PrevRotMode);
+    }
 
     UFUNCTION(Category = "ALS|Replication")
     protected void OnRep_OverlayState(EALSOverlayState PrevOverlayState) { OnOverlayStateChanged(PrevOverlayState); }

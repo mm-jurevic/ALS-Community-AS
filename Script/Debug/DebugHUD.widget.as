@@ -30,6 +30,7 @@ class UDebugHUDWidget : UUserWidget {
     private DebugParams DebugParams;
 
     private TWeakObjectPtr<UDebugComponent> DebugComponent;
+    private TWeakObjectPtr<AALSCameraManagerAS> CameraManager;
 
     // -------------------- Functions --------------------
 
@@ -44,6 +45,7 @@ class UDebugHUDWidget : UUserWidget {
 
         // TODO: get ControllerPawn (no cast needed)
         DebugComponent = UDebugComponent::Get(Controller.PossessedCharacter);
+        CameraManager = Controller.CameraManager;
 
         TextBlock_ShowHUD.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleHudAction").toText());
         TextBlock_DebugShapes.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleShapesAction").toText());
@@ -57,11 +59,12 @@ class UDebugHUDWidget : UUserWidget {
     void Tick(FGeometry MyGeometry, float InDeltaTime) {
         DebugParams = DebugComponent.Get().GetCurrentDebugParams();
 
-        const auto CharacterInfoVisible = GetCharacterInfoVisibility() == ESlateVisibility::Visible;
-        MovablePanels.visibleOrHidden(CharacterInfoVisible);
+        const auto bCharacterInfoVisible = GetCharacterInfoVisibility() == ESlateVisibility::Visible;
+        MovablePanels.visibleOrHidden(bCharacterInfoVisible);
 
-        if (CharacterInfoVisible && DebugParams.DebugFocusCharacter.IsValid()) {
-            const auto WorldLocation = DebugParams.DebugFocusCharacter.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
+        if (bCharacterInfoVisible && DebugParams.DebugFocusCharacter.IsValid() && CameraManager.IsValid()) {
+            // TODO: get from certain character
+            const auto WorldLocation = CameraManager.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
             FVector2D ScreenPosition;
             WidgetLayout::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), WorldLocation, ScreenPosition, bPlayerViewportRelative = false);
             WidgetLayout::SlotAsCanvasSlot(MovablePanels).SetPosition(ScreenPosition);
@@ -107,7 +110,8 @@ class UDebugHUDWidget : UUserWidget {
             return FText();
 
         const auto Character = DebugParams.DebugFocusCharacter.Get();
-        const auto StatsString = f"{Character.CharacterMovement.MovementMode :n}\n{Character.MovementState :n}\n{Character.MovementAction :n}\n{Character.RotationMode :n}\n{Character.Gait :n}\n{Character.Stance :n}\n{Character.ViewMode :n}\n{Character.OverlayState :n}";
+        const auto LocomotionComp = ULocomotionSystemComponent::Get(Character);
+        const auto StatsString = f"{Character.CharacterMovement.MovementMode :n}\n{Character.MovementState :n}\n{Character.MovementAction :n}\n{Character.RotationMode :n}\n{Character.Gait :n}\n{Character.Stance :n}\n{LocomotionComp.GetViewMode() :n}\n{Character.OverlayState :n}";
 
         return StatsString.toText();
     }

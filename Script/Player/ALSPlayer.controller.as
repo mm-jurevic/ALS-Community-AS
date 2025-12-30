@@ -3,17 +3,16 @@ class AALSPlayerController : APlayerController {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Input")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS|Input")
     UInputMappingContext DefaultInputMappingContext = nullptr;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Input")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS|Input")
     UInputMappingContext DebugInputMappingContext = nullptr;
 
     // -------------------- Variables --------------------
 
-    /** Main character reference */
-    UPROPERTY(BlueprintReadOnly)
-    ATempBaseCharacter PossessedCharacter = nullptr;
+    ATempBaseCharacter PossessedCharacter;
+    AALSCameraManagerAS CameraManager;
 
     private UEnhancedInputComponent InputComponent;
     private UDebugComponent DebugComp;
@@ -28,6 +27,7 @@ class AALSPlayerController : APlayerController {
     void BeginPlay() {
         if (IsLocalController()) {
             PossessedCharacter = Cast<ATempBaseCharacter>(GetControlledPawn());
+            CameraManager = Cast<AALSCameraManagerAS>(PlayerCameraManager);
             DebugComp = UDebugComponent::Get(PossessedCharacter);
             Locomotion = ULocomotionSystemComponent::Get(PossessedCharacter);
 
@@ -88,11 +88,10 @@ class AALSPlayerController : APlayerController {
 
     protected void SetupCamera() {
         // Call "OnPossess" in Player Camera Manager when possessing a pawn
-        auto CameraMgr = Cast<AALSCameraManagerAS>(PlayerCameraManager);
-        if (PossessedCharacter.isNotValid() || CameraMgr.isNotValid())
+        if (PossessedCharacter.isNotValid() || CameraManager.isNotValid())
             return;
 
-        CameraMgr.OnPossess(PossessedCharacter);
+        CameraManager.OnPossess(PossessedCharacter);
     }
 
     FName GetAssignedKeyNameForAction(FName ActionName) const {
@@ -111,31 +110,57 @@ class AALSPlayerController : APlayerController {
     }
 
     UFUNCTION()
-    void ForwardMovementAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.ForwardMovementAction(Value.Magnitude); }
+    void ForwardMovementAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        PossessedCharacter.ForwardMovementAction(Value.Magnitude);
+    }
 
     UFUNCTION()
-    void RightMovementAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.RightMovementAction(Value.Magnitude); }
+    void RightMovementAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        PossessedCharacter.RightMovementAction(Value.Magnitude);
+    }
 
     UFUNCTION()
-    void CameraUpAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.CameraUpAction(Value.Magnitude); }
+    void CameraUpAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (CameraManager.isValid()) {
+            CameraManager.CameraUpAction(Value.Magnitude);
+        }
+    }
 
     UFUNCTION()
-    void CameraRightAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.CameraRightAction(Value.Magnitude); }
+    void CameraRightAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (CameraManager.isValid()) {
+            CameraManager.CameraRightAction(Value.Magnitude);
+        }
+    }
 
     UFUNCTION()
-    void JumpAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.JumpAction(Value.Get()); }
+    void JumpAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { //
+        PossessedCharacter.JumpAction(Value.Get());
+    }
 
     UFUNCTION()
-    void SprintAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.SprintAction(Value.Get()); }
+    void SprintAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { //
+        PossessedCharacter.SprintAction(Value.Get());
+    }
 
     UFUNCTION()
-    void AimAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.AimAction(Value.Get()); }
+    void AimAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { //
+        PossessedCharacter.AimAction(Value.Get());
+    }
 
     UFUNCTION()
-    void CameraTapAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.CameraTapAction(); }
+    void CameraTapAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (CameraManager.isValid()) {
+            CameraManager.CameraTapAction();
+        }
+    }
 
     UFUNCTION()
-    void CameraHeldAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { PossessedCharacter.CameraHeldAction(); }
+    void CameraHeldAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (CameraManager.isValid()) {
+            CameraManager.CameraHeldAction();
+        }
+    }
 
     UFUNCTION()
     void StanceAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
