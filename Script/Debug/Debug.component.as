@@ -8,7 +8,7 @@ class UDebugComponent : UActorComponent {
     UPROPERTY() private USoundBase ClickSound;
     UPROPERTY() private TSubclassOf<UUserWidget> HUDWidgetClass;
     UPROPERTY() private TSubclassOf<UOverlayStateSwitcherWidget> OverlayStateSwitcherWidgetClass;
-    
+
     UPROPERTY(Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_VisibleMesh)
     private USkeletalMesh VisibleMesh = nullptr;
 
@@ -556,9 +556,9 @@ class UDebugComponent : UActorComponent {
 
         // Force set variables. This ensures anim instance & character stay synchronized on mesh changes
         // TODO: breaks stance
-        ULocomotionSystemComponent::Get(OwnerCharacter).ForceUpdateCharacterState();
+        OwnerCharacter.LocomotionSystemComp.ForceUpdateCharacterState();
     }
 
-    UFUNCTION(Category = "ALS|Replication")
+    UFUNCTION()
     private void OnRep_VisibleMesh(const USkeletalMesh PreviousSkeletalMesh) { OnVisibleMeshChanged(PreviousSkeletalMesh); }
 }

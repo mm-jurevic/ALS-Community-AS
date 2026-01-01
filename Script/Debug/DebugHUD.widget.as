@@ -111,7 +111,7 @@ class UDebugHUDWidget : UUserWidget {
 
         const auto Character = DebugParams.DebugFocusCharacter.Get();
         const auto LocomotionComp = ULocomotionSystemComponent::Get(Character);
-        const auto StatsString = f"{Character.CharacterMovement.MovementMode :n}\n{Character.MovementState :n}\n{Character.MovementAction :n}\n{Character.RotationMode :n}\n{Character.Gait :n}\n{Character.Stance :n}\n{LocomotionComp.GetViewMode() :n}\n{Character.OverlayState :n}";
+        const auto StatsString = f"{Character.CharacterMovement.MovementMode :n}\n{Character.MovementState :n}\n{Character.MovementAction :n}\n{Character.RotationMode :n}\n{Character.Gait :n}\n{Character.Stance :n}\n{LocomotionComp.GetViewMode() :n}\n{Character.LocomotionSystemComp.GetOverlayState() :n}";
 
         return StatsString.toText();
     }

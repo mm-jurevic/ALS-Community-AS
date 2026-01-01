@@ -282,7 +282,7 @@ class UMantleComponent : UActorComponent {
         SetComponentTickEnabled(false);
 
         // Step 1: Get the Mantle Asset and use it to set the new Mantle Params.
-        const FALSMantleAssetAS MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, OwnerCharacter.GetOverlayState());
+        const FALSMantleAssetAS MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, OwnerCharacter.LocomotionSystemComp.GetOverlayState());
         if (MantleAsset.PositionCorrectionCurve.isNotValid()) {
             check(false, "Mantle asset invalid");
             return;

@@ -4,7 +4,7 @@ class ULocomotionSystemComponent : UActorComponent {
 
     // TODO: private set all
     private UMantleComponent MantleComponent;
-    private UHeldObjectComponent HeldObjectComponent;
+    UHeldObjectComponent HeldObjectComponent;
     URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
     AALSCameraManagerAS CameraManager;
@@ -48,13 +48,24 @@ class ULocomotionSystemComponent : UActorComponent {
         OwnerCharacter.SetGait(OwnerCharacter.DesiredGait, true);
         OwnerCharacter.SetStance(OwnerCharacter.DesiredStance, true);
         OwnerCharacter.SetRotationMode(OwnerCharacter.DesiredRotationMode, true);
-        OwnerCharacter.SetOverlayState(OwnerCharacter.OverlayState, true);
+        if (HeldObjectComponent.isValid()) {
+            HeldObjectComponent.SetOverlayState(HeldObjectComponent.OverlayState, true);
+        }
+
         OwnerCharacter.SetMovementState(OwnerCharacter.MovementState, true);
         OwnerCharacter.SetMovementAction(OwnerCharacter.MovementAction, true);
     }
 
     EALSViewMode GetViewMode() const { //
         return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson;
+    }
+
+    EALSOverlayState GetOverlayState() const { //
+        return HeldObjectComponent.isValid() ? HeldObjectComponent.OverlayState : EALSOverlayState::Default;
+    }
+
+    int32 GetOverlayOverrideState() const { //
+        return HeldObjectComponent.isValid() ? HeldObjectComponent.OverlayOverrideState : 0;
     }
 
     bool CheckRagdollOnLand(float VelZ) {
@@ -139,9 +150,6 @@ class ULocomotionSystemComponent : UActorComponent {
             HeldObjectComponent.UpdateHeldObject();
         }
     }
-
-    // TODO: remove
-    UHeldObjectComponent GetHeldObjectComponent() { return HeldObjectComponent; }
 
     UFUNCTION()
     private void OnMantleStart() { HeldObjectComponent.ClearHeldObject(); }

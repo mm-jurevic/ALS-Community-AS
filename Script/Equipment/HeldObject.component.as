@@ -1,5 +1,7 @@
 class UHeldObjectComponent : USceneComponent {
 
+    access PrivateSet = private, *(readonly);
+
     // -------------------- Properties --------------------
 
     UPROPERTY() USkeletalMesh RifleMesh;
@@ -15,16 +17,23 @@ class UHeldObjectComponent : USceneComponent {
 
     // -------------------- Variables --------------------
 
+    UPROPERTY(Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_OverlayState, Category = "ALS|State Values")
+    access: PrivateSet EALSOverlayState OverlayState = EALSOverlayState::Default;
+
+    int32 OverlayOverrideState = 0;
+
     private USkeletalMeshComponent ObjectSkeletalMesh;
     private UStaticMeshComponent ObjectStaticMesh;
 
-    private ATempBaseCharacter OwnerCharacter; // TODO: ACharacter
+    private ACharacter OwnerCharacter;
+
+    default bReplicates = true;
 
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+        OwnerCharacter = Cast<ACharacter>(GetOwner());
         ObjectSkeletalMesh = USkeletalMeshComponent::Create(GetOwner());
         ObjectSkeletalMesh.AttachToComponent(this);
         ObjectStaticMesh = UStaticMeshComponent::Create(GetOwner());
@@ -43,7 +52,7 @@ class UHeldObjectComponent : USceneComponent {
     }
 
     void UpdateHeldObject() {
-        switch (OwnerCharacter.OverlayState) {
+        switch (OverlayState) {
         case EALSOverlayState::Default:
         case EALSOverlayState::Masculine:
         case EALSOverlayState::Feminine:
@@ -84,7 +93,7 @@ class UHeldObjectComponent : USceneComponent {
     }
 
     void UpdateHeldObjectAnimations() {
-        if (OwnerCharacter.OverlayState == EALSOverlayState::Bow) {
+        if (OverlayState == EALSOverlayState::Bow) {
             auto BowAnim = Cast<UBowAnim>(ObjectSkeletalMesh.GetAnimInstance());
             if (BowAnim.isValid()) {
                 BowAnim.DrawTime = OwnerCharacter.GetAnimCurveValue(n"Enable_SpineRotation");
@@ -114,4 +123,24 @@ class UHeldObjectComponent : USceneComponent {
         this.AttachToComponent(OwnerCharacter.Mesh, AttachBone, EAttachmentRule::SnapToTarget);
         this.SetRelativeLocation(Offset);
     }
+
+    void SetOverlayState(EALSOverlayState NewState, bool bForce = false) {
+        if (bForce || OverlayState != NewState) {
+            const EALSOverlayState Prev = OverlayState;
+            OverlayState = NewState;
+            OnOverlayStateChanged(Prev);
+
+            if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
+                Server_SetOverlayState(NewState, bForce);
+            }
+        }
+    }
+
+    UFUNCTION(Server)
+    void Server_SetOverlayState(EALSOverlayState NewState, bool bForce) { SetOverlayState(NewState, bForce); }
+
+    protected void OnOverlayStateChanged(EALSOverlayState PreviousState) { UpdateHeldObject(); }
+
+    UFUNCTION()
+    protected void OnRep_OverlayState(EALSOverlayState PrevOverlayState) { OnOverlayStateChanged(PrevOverlayState); }
 }

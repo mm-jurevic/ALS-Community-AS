@@ -11,9 +11,9 @@ class UNotifyStateOverlayOverride : UAnimNotifyState {
 
     UFUNCTION(BlueprintOverride)
     bool NotifyBegin(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, float TotalDuration, FAnimNotifyEventReference EventReference) const {
-        ATempBaseCharacter Character = Cast<ATempBaseCharacter>(MeshComp.GetOwner());
-        if (Character.isValid()) {
-            Character.SetOverlayOverrideState(OverlayOverrideState);
+        auto Comp = UHeldObjectComponent::Get(MeshComp.GetOwner());
+        if (Comp.isValid()) {
+            Comp.OverlayOverrideState = OverlayOverrideState;
         }
 
         return true;
@@ -21,10 +21,11 @@ class UNotifyStateOverlayOverride : UAnimNotifyState {
 
     UFUNCTION(BlueprintOverride)
     bool NotifyEnd(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
-        ATempBaseCharacter Character = Cast<ATempBaseCharacter>(MeshComp.GetOwner());
-        if (Character.isValid()) {
-            Character.SetOverlayOverrideState(0);
+        auto Comp = UHeldObjectComponent::Get(MeshComp.GetOwner());
+        if (Comp.isValid()) {
+            Comp.OverlayOverrideState = 0;
         }
+
         return true;
     }
 }

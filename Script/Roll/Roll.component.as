@@ -36,6 +36,7 @@ class URollComponent : UActorComponent {
     /** Rolling Montage Play Replication*/
     UFUNCTION(Server)
     private void Server_PlayMontage(UAnimMontage Montage, float PlayRate) {
+        // TODO: make play montage mixin for char
         if (OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
             OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(Montage, PlayRate);
         }
@@ -52,7 +53,7 @@ class URollComponent : UActorComponent {
     }
 
     private UAnimMontage GetRollAnimation() {
-        switch (OwnerCharacter.OverlayState) {
+        switch (OwnerCharacter.LocomotionSystemComp.GetOverlayState()) {
         case EALSOverlayState::Default:
         case EALSOverlayState::Masculine:
         case EALSOverlayState::Feminine:

@@ -208,7 +208,6 @@ class UALSCharacterAnim : UAnimInstance {
     private bool bCanPlayDynamicTransition = true;
 
     private UDebugComponent ALSDebugComponent;
-    private ULocomotionSystemComponent LocomotionComp;
 
     // ---------------- Functions -------------------------
 
@@ -228,13 +227,12 @@ class UALSCharacterAnim : UAnimInstance {
         APawn Owner = TryGetPawnOwner();
         if (Owner.isValid()) {
             ALSDebugComponent = UDebugComponent::Get(Owner);
-            LocomotionComp = ULocomotionSystemComponent::Get(Owner);
         }
     }
 
     UFUNCTION(BlueprintOverride)
     void BlueprintUpdateAnimation(float DeltaTimeSeconds) {
-        if (Character.isNotValid() || LocomotionComp.isNotValid() || DeltaTimeSeconds == 0.0)
+        if (Character.isNotValid() || DeltaTimeSeconds == 0.0)
             return;
 
         // Update rest of character information. Others are reflected into anim bp when they're set inside character class
@@ -248,15 +246,15 @@ class UALSCharacterAnim : UAnimInstance {
         CharacterInformation.MovementInput = Character.GetMovementInput();
         CharacterInformation.AimingRotation = Character.GetAimingRotation();
         CharacterInformation.CharacterActorRotation = Character.GetActorRotation();
-        CharacterInformation.ViewMode = LocomotionComp.GetViewMode();
+        CharacterInformation.ViewMode = Character.LocomotionSystemComp.GetViewMode();
         CharacterInformation.PrevMovementState = Character.GetPrevMovementState();
-        LayerBlendingValues.OverlayOverrideState = Character.GetOverlayOverrideState();
+        LayerBlendingValues.OverlayOverrideState = Character.LocomotionSystemComp.GetOverlayOverrideState();
         MovementState = Character.GetMovementState();
         MovementAction = Character.GetMovementAction();
         Stance = Character.GetStance();
         RotationMode = Character.GetRotationMode();
         Gait = Character.GetGait();
-        OverlayState = Character.GetOverlayState();
+        OverlayState = Character.LocomotionSystemComp.GetOverlayState();
         GroundedEntryState = Character.GetGroundedEntryState();
 
         UpdateAimingValues(DeltaTimeSeconds);

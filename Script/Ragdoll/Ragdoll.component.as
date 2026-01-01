@@ -254,7 +254,7 @@ class URagdollComponent : UActorComponent {
 
     // TODO: remove overlay state dep from here
     private UAnimMontage GetGetUpAnimation(bool bRagdollFaceUpState) {
-        switch (OwnerCharacter.OverlayState) {
+        switch (OwnerCharacter.LocomotionSystemComp.GetOverlayState()) {
         case EALSOverlayState::Default:
         case EALSOverlayState::Masculine:
         case EALSOverlayState::Feminine:

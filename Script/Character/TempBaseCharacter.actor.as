@@ -16,6 +16,9 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(OverrideComponent = CharMoveComp)
     UALSCharacterMovementComponent CharacterMovementComp;
 
+    UPROPERTY(DefaultComponent)
+    ULocomotionSystemComponent LocomotionSystemComp;
+
     /** Input */
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
@@ -71,10 +74,6 @@ class ATempBaseCharacter : ACharacter {
 
     /** State Values */
 
-    // TODO: move to HeldObjectComponent
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_OverlayState, Category = "ALS|State Values")
-    EALSOverlayState OverlayState = EALSOverlayState::Default;
-
     UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
     protected EALSGroundedEntryState GroundedEntryState;
 
@@ -95,9 +94,6 @@ class ATempBaseCharacter : ACharacter {
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|State Values")
     EALSStance Stance = EALSStance::Standing;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
-    protected int32 OverlayOverrideState = 0;
 
     /** Movement System */
 
@@ -230,12 +226,6 @@ class ATempBaseCharacter : ACharacter {
     EALSStance GetStance() const { return Stance; }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void SetOverlayOverrideState(int32 NewState) { OverlayOverrideState = NewState; }
-
-    UFUNCTION(Category = "ALS|Character States")
-    int32 GetOverlayOverrideState() const { return OverlayOverrideState; }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
     void SetGait(EALSGait NewGait, bool bForce = false) {
         if (bForce || Gait != NewGait) {
             const EALSGait Prev = Gait;
@@ -270,26 +260,8 @@ class ATempBaseCharacter : ACharacter {
     EALSRotationMode GetRotationMode() const { return RotationMode; }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void SetOverlayState(EALSOverlayState NewState, bool bForce = false) {
-        if (bForce || OverlayState != NewState) {
-            const EALSOverlayState Prev = OverlayState;
-            OverlayState = NewState;
-            OnOverlayStateChanged(Prev);
-
-            if (GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
-                Server_SetOverlayState(NewState, bForce);
-            }
-        }
-    }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
     void SetGroundedEntryState(EALSGroundedEntryState NewState) { GroundedEntryState = NewState; }
 
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
-    void Server_SetOverlayState(EALSOverlayState NewState, bool bForce) { SetOverlayState(NewState, bForce); }
-
-    UFUNCTION(Category = "ALS|Character States")
-    EALSOverlayState GetOverlayState() const { return OverlayState; }
 
     UFUNCTION(Category = "ALS|Character States")
     EALSGroundedEntryState GetGroundedEntryState() const { return GroundedEntryState; }
@@ -698,9 +670,6 @@ class ATempBaseCharacter : ACharacter {
         }
     }
 
-    // TODO use event
-    protected void OnOverlayStateChanged(EALSOverlayState PreviousState) { ULocomotionSystemComponent::Get(this).GetHeldObjectComponent().UpdateHeldObject(); }
-
     UFUNCTION(BlueprintOverride)
     protected void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) { SetStance(EALSStance::Crouching); }
 
@@ -917,12 +886,8 @@ class ATempBaseCharacter : ACharacter {
         MovementData = OutRow;
     }
 
-    /** Replication */
-    UFUNCTION(Category = "ALS|Replication")
+    UFUNCTION()
     protected void OnRep_RotationMode(EALSRotationMode PrevRotMode) { //
         OnRotationModeChanged(PrevRotMode);
     }
-
-    UFUNCTION(Category = "ALS|Replication")
-    protected void OnRep_OverlayState(EALSOverlayState PrevOverlayState) { OnOverlayStateChanged(PrevOverlayState); }
 }

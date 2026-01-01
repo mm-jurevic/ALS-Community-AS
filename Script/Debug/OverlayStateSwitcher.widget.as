@@ -13,7 +13,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     // -------------------- Variables --------------------
 
-    private TWeakObjectPtr<ATempBaseCharacter> Character;
+    private TWeakObjectPtr<UHeldObjectComponent> HeldObjectComponent;
     private TWeakObjectPtr<AALSCameraManagerAS> CameraManager;
     private TArray<FOverlayStateButtonParams> OverlayStateButtons;
     private EALSOverlayState CurrentOverlayState;
@@ -29,9 +29,9 @@ class UOverlayStateSwitcherWidget : UUserWidget {
         if (Controller.isNotValid())
             return;
 
-        Character = Cast<ATempBaseCharacter>(Controller.ControlledPawn);
+        HeldObjectComponent = UHeldObjectComponent::Get(Controller.ControlledPawn);
         CameraManager = Controller.CameraManager;
-        CurrentOverlayState = Character.Get().OverlayState;
+        CurrentOverlayState = HeldObjectComponent.IsValid() ? HeldObjectComponent.Get().OverlayState : EALSOverlayState::Default;
 
         CreateButtons();
         UpdateButtonFocus();
@@ -47,7 +47,9 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     }
 
     void SelectOverlayState() {
-        Character.Get().SetOverlayState(CurrentOverlayState, false);
+        if (HeldObjectComponent.IsValid()) {
+            HeldObjectComponent.Get().SetOverlayState(CurrentOverlayState, false);
+        }
     }
 
     void CycleState(bool bUp) {
@@ -68,13 +70,8 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     private void CreateButtons() {
         for (auto Item : OverlayStateEnumEntries) {
-            // Get enum name
-            FString Left;
-            FString Right;
-            (f"{Item}").Split("::", Left, Right); // TODO: after moving to EOverlayState, get name from OverlayState namespace
-
             auto Button = Cast<UOverlayStateButtonWidget>(WidgetBlueprint::CreateWidget(OverlayStateButtonWidgetClass, GetOwningPlayer()));
-            Button.Text.SetText(Right.toText());
+            Button.Text.SetText(f"{Item :n}".toText());
             VerticalBox1.AddChildToVerticalBox(Button);
 
             FOverlayStateButtonParams params;
