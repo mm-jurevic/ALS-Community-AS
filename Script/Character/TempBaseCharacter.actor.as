@@ -501,18 +501,6 @@ class ATempBaseCharacter : ACharacter {
         return false;
     }
 
-    /** Utility */
-
-    // TODO: move to mixin
-    UFUNCTION(BlueprintCallable, Category = "ALS|Utility")
-    float GetAnimCurveValue(FName CurveName) const {
-        if (Mesh.GetAnimInstance().isValid()) {
-            return Mesh.GetAnimInstance().GetCurveValue(CurveName);
-        }
-
-        return 0.0;
-    }
-
     /** Essential Information Getters/Setters */
 
     UFUNCTION(Category = "ALS|Essential Information")
