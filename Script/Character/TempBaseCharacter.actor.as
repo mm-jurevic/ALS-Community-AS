@@ -115,24 +115,6 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(BlueprintReadOnly, Category = "ALS|Rotation System")
     protected float YawOffset = 0.0f;
 
-    /** Breakfall System */
-
-    /** If player hits to the ground with a specified amount of velocity, switch to breakfall state */
-    UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Breakfall System")
-    protected bool bBreakfallOnLand = true;
-
-    /** If player hits to the ground with an amount of velocity greater than specified value, switch to breakfall state */
-    UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Breakfall System", meta = (EditCondition = "bBreakfallOnLand"))
-    protected float BreakfallOnLandVelocity = 700.0f;
-
-    /** If player hits to the ground with a specified amount of velocity, switch to ragdoll state */
-    UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Ragdoll System")
-    protected bool bRagdollOnLand = false;
-
-    /** If player hits to the ground with an amount of velocity greater than specified value, switch to ragdoll state */
-    UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, Category = "ALS|Ragdoll System", meta = (EditCondition = "bRagdollOnLand"))
-    protected float RagdollOnLandVelocity = 1000.0;
-
     // -------------------- Variables --------------------
 
     /** Cached Variables */
@@ -318,10 +300,10 @@ class ATempBaseCharacter : ACharacter {
     void EventOnLanded() {
         const float VelZ = Math::Abs(CharacterMovementComp.Velocity.Z);
 
-        if (bRagdollOnLand && VelZ > RagdollOnLandVelocity) {
-            URagdollComponent::Get(this).ReplicatedRagdollStart();
-        } else if (bBreakfallOnLand && bHasMovementInput && VelZ >= BreakfallOnLandVelocity) {
-            ULocomotionSystemComponent::Get(this).OnBreakfall();
+        if (ULocomotionSystemComponent::Get(this).CheckRagdollOnLand(VelZ)) {
+            return;
+        } else if (ULocomotionSystemComponent::Get(this).CheckBreakfallOnLand(VelZ)) {
+            return;
         } else {
             CharacterMovementComp.BrakingFrictionFactor = bHasMovementInput ? 0.5f : 3.0f;
 
@@ -747,6 +729,7 @@ class ATempBaseCharacter : ACharacter {
         }
     }
 
+    // TODO: Use LandedDelegate
     UFUNCTION(BlueprintOverride)
     protected void OnLanded(FHitResult Hit) {
         if (IsLocallyControlled()) {

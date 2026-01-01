@@ -8,8 +8,14 @@ class URagdollComponent : UActorComponent {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY()
-    FGetUpAnimations GetUpAnimations;
+    UPROPERTY(EditDefaultsOnly) FGetUpAnimations GetUpAnimations;
+
+    /** If player hits to the ground with a specified amount of velocity, switch to ragdoll state */
+    UPROPERTY(EditDefaultsOnly) bool bRagdollOnLand = true;
+
+    /** If player hits to the ground with an amount of velocity greater than specified value, switch to ragdoll state */
+    UPROPERTY(EditDefaultsOnly, meta = (EditCondition = "bRagdollOnLand"))
+    float RagdollOnLandVelocity = 1000.0;
 
     /** If the skeleton uses a reversed pelvis bone, flip the calculation operator */
     UPROPERTY(EditDefaultsOnly)
@@ -36,8 +42,6 @@ class URagdollComponent : UActorComponent {
     protected bool bRagdollOnGround = false;
     protected bool bRagdollFaceUp = false;
     protected FVector LastRagdollVelocity = FVector::ZeroVector;
-
-    // -------------------- Defaults --------------------
 
     default bReplicates = true;
 

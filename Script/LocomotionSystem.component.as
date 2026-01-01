@@ -5,7 +5,7 @@ class ULocomotionSystemComponent : UActorComponent {
     // TODO: private set all
     private UMantleComponent MantleComponent;
     private UHeldObjectComponent HeldObjectComponent;
-    private URagdollComponent RagdollComponent;
+    URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
     AALSCameraManagerAS CameraManager;
 
@@ -57,6 +57,30 @@ class ULocomotionSystemComponent : UActorComponent {
         return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson;
     }
 
+    bool CheckRagdollOnLand(float VelZ) {
+        if (RagdollComponent.isNotValid())
+            return false;
+
+        bool bDoRagdoll = RagdollComponent.bRagdollOnLand && VelZ > RagdollComponent.RagdollOnLandVelocity;
+        if (bDoRagdoll) {
+            RagdollComponent.ReplicatedRagdollStart();
+        }
+
+        return bDoRagdoll;
+    }
+
+    bool CheckBreakfallOnLand(float VelZ) {
+        if (RollComponent.isNotValid())
+            return false;
+
+        bool bDoBreakfall = RollComponent.bBreakfallOnLand && VelZ > RollComponent.BreakfallOnLandVelocity;
+        if (bDoBreakfall) {
+            RollComponent.Roll(1.35);
+        }
+
+        return bDoBreakfall;
+    }
+
     void RagdollAction() {
         if (RagdollComponent.isValid()) {
             RagdollComponent.RagdollAction();
@@ -95,12 +119,6 @@ class ULocomotionSystemComponent : UActorComponent {
                 OwnerCharacter.SetDesiredStance(EALSStance::Standing);
                 OwnerCharacter.UnCrouch();
             }
-        }
-    }
-
-    void OnBreakfall() {
-        if (RollComponent.isValid()) {
-            RollComponent.Roll(1.35);
         }
     }
 

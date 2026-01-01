@@ -4,6 +4,10 @@ class URollComponent : UActorComponent {
 
     UPROPERTY() FRollAnimations RollAnimations;
     UPROPERTY() float RollDoubleTapTimeout = 0.3;
+    /** If player hits to the ground with a specified amount of velocity, switch to breakfall state */
+    UPROPERTY() bool bBreakfallOnLand = true;
+    /** If player hits to the ground with an amount of velocity greater than specified value, switch to breakfall state */
+    UPROPERTY() float BreakfallOnLandVelocity = 700.0f;
 
     // -------------------- Variables --------------------
 
