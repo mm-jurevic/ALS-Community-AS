@@ -84,12 +84,12 @@ class AALSCameraManagerAS : APlayerCameraManager {
         // Update references in the Camera Behavior AnimBP.
         CameraBehaviorAnim = Cast<UALSPlayerCameraBehaviorAS>(CameraBehavior.GetAnimInstance());
         if (CameraBehaviorAnim.isValid()) {
-            CameraBehaviorAnim.MovementState = NewCharacter.GetMovementState();
-            CameraBehaviorAnim.MovementAction = NewCharacter.GetMovementAction();
+            CameraBehaviorAnim.MovementState = NewCharacter.LocomotionSystemComp.GetMovementState();
+            CameraBehaviorAnim.MovementAction = NewCharacter.LocomotionSystemComp.GetMovementAction();
             CameraBehaviorAnim.bRightShoulder = bRightShoulder;
-            CameraBehaviorAnim.Gait = NewCharacter.GetGait();
-            CameraBehaviorAnim.SetRotationMode(NewCharacter.GetRotationMode());
-            CameraBehaviorAnim.Stance = NewCharacter.GetStance();
+            CameraBehaviorAnim.Gait = NewCharacter.LocomotionSystemComp.GetGait();
+            CameraBehaviorAnim.SetRotationMode(NewCharacter.LocomotionSystemComp.GetRotationMode());
+            CameraBehaviorAnim.Stance = NewCharacter.LocomotionSystemComp.GetStance();
             CameraBehaviorAnim.ViewMode = ViewMode;
         }
 

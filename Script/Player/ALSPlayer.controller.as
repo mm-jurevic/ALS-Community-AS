@@ -111,12 +111,12 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void ForwardMovementAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        PossessedCharacter.ForwardMovementAction(Value.Magnitude);
+        Locomotion.ForwardMovementAction(Value.Magnitude);
     }
 
     UFUNCTION()
     void RightMovementAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        PossessedCharacter.RightMovementAction(Value.Magnitude);
+        Locomotion.RightMovementAction(Value.Magnitude);
     }
 
     UFUNCTION()
@@ -135,17 +135,17 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void JumpAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { //
-        PossessedCharacter.JumpAction(Value.Get());
+        Locomotion.JumpAction(Value.Get());
     }
 
     UFUNCTION()
     void SprintAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { //
-        PossessedCharacter.SprintAction(Value.Get());
+        Locomotion.SprintAction(Value.Get());
     }
 
     UFUNCTION()
     void AimAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) { //
-        PossessedCharacter.AimAction(Value.Get());
+        Locomotion.AimAction(Value.Get());
     }
 
     UFUNCTION()
@@ -172,7 +172,7 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void WalkAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
         if (Value.Get()) {
-            PossessedCharacter.WalkAction();
+            Locomotion.WalkAction();
         }
     }
 
@@ -186,14 +186,14 @@ class AALSPlayerController : APlayerController {
     UFUNCTION()
     void VelocityDirectionAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
         if (Value.Get()) {
-            PossessedCharacter.VelocityDirectionAction();
+            Locomotion.VelocityDirectionAction();
         }
     }
 
     UFUNCTION()
     void LookingDirectionAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
         if (Value.Get()) {
-            PossessedCharacter.LookingDirectionAction();
+            Locomotion.LookingDirectionAction();
         }
     }
 

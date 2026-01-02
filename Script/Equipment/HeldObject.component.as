@@ -31,8 +31,7 @@ class UHeldObjectComponent : USceneComponent {
 
     // -------------------- Functions --------------------
 
-    UFUNCTION(BlueprintOverride)
-    void BeginPlay() {
+    void InitComponent() {
         OwnerCharacter = Cast<ACharacter>(GetOwner());
         ObjectSkeletalMesh = USkeletalMeshComponent::Create(GetOwner());
         ObjectSkeletalMesh.AttachToComponent(this);

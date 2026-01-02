@@ -108,14 +108,14 @@ class UMantleComponent : UActorComponent {
         MantleTimeline.SetTimelineLengthMode(ETimelineLengthMode::TL_TimelineLength);
         MantleTimeline.AddInterpFloat(MantleTimelineCurve, TimelineUpdated);
 
-        OwnerCharacter.JumpPressedDelegate.AddUFunction(this, n"OnOwnerJumpInput");
+        OwnerCharacter.LocomotionSystemComp.JumpPressedDelegate.AddUFunction(this, n"OnOwnerJumpInput");
     }
 
     UFUNCTION(BlueprintOverride)
     protected void Tick(float DeltaSeconds) {
-        if (OwnerCharacter.isValid() && OwnerCharacter.GetMovementState() == EALSMovementState::InAir) {
+        if (OwnerCharacter.isValid() && OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::InAir) {
             // Perform a mantle check if falling while movement input is pressed.
-            if (OwnerCharacter.HasMovementInput()) {
+            if (OwnerCharacter.LocomotionSystemComp.HasMovementInput()) {
                 MantleCheck(FallingTraceSettings, EDrawDebugTrace::ForOneFrame);
             }
         }
@@ -124,15 +124,15 @@ class UMantleComponent : UActorComponent {
     UFUNCTION()
     private void OnOwnerJumpInput() {
         // Check if character is able to do one of the special mantling
-        if (OwnerCharacter.isValid() && OwnerCharacter.MovementAction == EALSMovementAction::None) {
+        if (OwnerCharacter.isValid() && OwnerCharacter.LocomotionSystemComp.MovementAction == EALSMovementAction::None) {
 
-            if (OwnerCharacter.MovementState == EALSMovementState::Grounded) {
+            if (OwnerCharacter.LocomotionSystemComp.MovementState == EALSMovementState::Grounded) {
 
-                if (OwnerCharacter.bHasMovementInput) {
+                if (OwnerCharacter.LocomotionSystemComp.HasMovementInput()) {
                     MantleCheck(GroundedTraceSettings, EDrawDebugTrace::ForDuration);
                 }
 
-            } else if (OwnerCharacter.MovementState == EALSMovementState::InAir) {
+            } else if (OwnerCharacter.LocomotionSystemComp.MovementState == EALSMovementState::InAir) {
                 MantleCheck(FallingTraceSettings, EDrawDebugTrace::ForDuration);
             }
         }
@@ -253,7 +253,7 @@ class UMantleComponent : UActorComponent {
 
         // Step 4: Determine the Mantle Type by checking the movement mode and Mantle Height.
         EALSMantleType MantleType;
-        if (OwnerCharacter.GetMovementState() == EALSMovementState::InAir) {
+        if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::InAir) {
             MantleType = EALSMantleType::FallingCatch;
         } else {
             MantleType = MantleHeight > 125.0f ? EALSMantleType::HighMantle : EALSMantleType::LowMantle;
@@ -313,7 +313,7 @@ class UMantleComponent : UActorComponent {
 
         // Step 5: Clear the Character Movement Mode and set the Movement State to Mantling
         OwnerCharacter.CharacterMovement.SetMovementMode(EMovementMode::MOVE_None);
-        OwnerCharacter.SetMovementState(EALSMovementState::Mantling);
+        OwnerCharacter.LocomotionSystemComp.SetMovementState(EALSMovementState::Mantling);
 
         // Step 6: Configure the Mantle Timeline so that it is the same length as the
         // Lerp/Correction curve minus the starting position, and plays at the same speed as the animation.
@@ -373,7 +373,7 @@ class UMantleComponent : UActorComponent {
         const FTransform LerpedTarget = KismetMath::TLerp(ALSMath::TransformAddAS(MantleTarget, MantleActualStartOffset), ResultLerp, blendIn);
 
         // Step 4: Set the actors location and rotation to the Lerped Target.
-        OwnerCharacter.SetActorLocationAndTargetRotation(LerpedTarget.GetLocation(), LerpedTarget.GetRotation().Rotator());
+        OwnerCharacter.LocomotionSystemComp.SetActorLocationAndTargetRotation(LerpedTarget.GetLocation(), LerpedTarget.GetRotation().Rotator());
     }
 
     UFUNCTION()

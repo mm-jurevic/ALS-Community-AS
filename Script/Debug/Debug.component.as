@@ -24,6 +24,9 @@ class UDebugComponent : UActorComponent {
     UPROPERTY() private FLinearColor DefaultColor = FLinearColor(0.259, 0.659, 1, 1);
     UPROPERTY() private FDataTableRowHandle ClothModel;
 
+    UPROPERTY() private bool bRandomRotationMode = false;
+    UPROPERTY() private bool bRandomOverlayMode = false;
+
     // -------------------- Variables --------------------
 
     private ATempBaseCharacter OwnerCharacter;
@@ -81,6 +84,13 @@ class UDebugComponent : UActorComponent {
         if (OwnerCharacter.isValid()) {
             SetDynamicMaterials();
             SetResetColors();
+
+            if (bRandomRotationMode) {
+                OwnerCharacter.LocomotionSystemComp.SetRotationMode(EALSRotationMode(Math::RandRange(0, int(EALSRotationMode::Aiming))));
+            }
+            if (bRandomOverlayMode) {
+                OwnerCharacter.LocomotionSystemComp.HeldObjectComponent.SetOverlayState(EALSOverlayState(Math::RandRange(0, int(EALSOverlayState::Barrel))));
+            }
         }
     }
 
@@ -175,13 +185,13 @@ class UDebugComponent : UActorComponent {
 
         auto Loc = OwnerCharacter.ActorLocation;
         auto CapHalfHeight = OwnerCharacter.CapsuleComponent.ScaledCapsuleHalfHeight;
-        auto VelRotXVec = OwnerCharacter.LastVelocityRotation.getRotationXVector();
+        auto VelRotXVec = OwnerCharacter.LocomotionSystemComp.LastVelocityRotation.getRotationXVector();
         auto LineStart = Loc - FVector(0, 0, CapHalfHeight);
 
         { // Velocity arrow
             auto Velocity = OwnerCharacter.Velocity;
-            auto IsNearZero = Velocity.isNearZeroVec();
-            auto SelectedVector = IsNearZero ? VelRotXVec : Velocity;
+            auto bIsNearZero = Velocity.isNearZeroVec();
+            auto SelectedVector = bIsNearZero ? VelRotXVec : Velocity;
             auto Normal = SelectedVector.NormalUnsafe();
 
             auto VelLength = Velocity.length();
@@ -189,14 +199,14 @@ class UDebugComponent : UActorComponent {
 
             auto ArrowLength = KismetMath::MapRangeClamped(VelLength, 0, MaxWalkSpeed, 50, 75);
             auto LineEnd = LineStart + Normal * ArrowLength;
-            auto Color = IsNearZero ? FLinearColor(0.25, 0, 0.25, 1) : FLinearColor(1, 0, 1, 1);
+            auto Color = bIsNearZero ? FLinearColor(0.25, 0, 0.25, 1) : FLinearColor(1, 0, 1, 1);
 
             System::DrawDebugArrow(LineStart, LineEnd, 60, Color, 0, 5);
         }
         { // Movement Input arrow
             auto Acceleration = OwnerCharacter.CharacterMovement.CurrentAcceleration;
-            auto IsNearZero = Acceleration.isNearZeroVec();
-            auto SelectedVector = IsNearZero ? VelRotXVec : Acceleration;
+            auto bIsNearZero = Acceleration.isNearZeroVec();
+            auto SelectedVector = bIsNearZero ? VelRotXVec : Acceleration;
             auto Normal = SelectedVector.NormalUnsafe();
 
             auto AccLength = Acceleration.length();
@@ -204,12 +214,12 @@ class UDebugComponent : UActorComponent {
 
             auto ArrowLength = KismetMath::MapRangeClamped(AccLength / MaxAcceleration, 0, 1, 50, 75);
             auto LineEnd = LineStart + Normal * ArrowLength;
-            auto Color = IsNearZero ? FLinearColor(0.25, 0.125, 0, 1) : FLinearColor(1, 0.5, 0, 1);
+            auto Color = bIsNearZero ? FLinearColor(0.25, 0.125, 0, 1) : FLinearColor(1, 0.5, 0, 1);
 
             System::DrawDebugArrow(LineStart, LineEnd, 50, Color, 0, 3);
         }
         { // Target Rotation arrow
-            auto LineEnd = LineStart + OwnerCharacter.TargetRotation.getRotationXVector().NormalUnsafe() * 50;
+            auto LineEnd = LineStart + OwnerCharacter.LocomotionSystemComp.TargetRotation.getRotationXVector().NormalUnsafe() * 50;
             System::DrawDebugArrow(LineStart, LineEnd, 50, FLinearColor(0, 0.333, 1, 1), 0, 3);
         }
         { // Aiming Rotation cone

@@ -49,7 +49,7 @@ class URagdollComponent : UActorComponent {
 
     void RagdollAction() {
         // Ragdoll Action: Press "Ragdoll Action" to toggle the ragdoll state on or off.
-        if (OwnerCharacter.GetMovementState() == EALSMovementState::Ragdoll) {
+        if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Ragdoll) {
             ReplicatedRagdollEnd();
         } else {
             ReplicatedRagdollStart();
@@ -80,7 +80,7 @@ class URagdollComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     void Tick(float DeltaSeconds) {
-        if (OwnerCharacter.MovementState == EALSMovementState::Ragdoll) {
+        if (OwnerCharacter.LocomotionSystemComp.MovementState == EALSMovementState::Ragdoll) {
             RagdollUpdate(DeltaSeconds);
         }
     }
@@ -117,7 +117,7 @@ class URagdollComponent : UActorComponent {
 
         // Step 1: Clear the Character Movement Mode and set the Movement State to Ragdoll
         OwnerCharacter.CharacterMovementComp.SetMovementMode(EMovementMode::MOVE_None);
-        OwnerCharacter.SetMovementState(EALSMovementState::Ragdoll);
+        OwnerCharacter.LocomotionSystemComp.SetMovementState(EALSMovementState::Ragdoll);
 
         // Step 2: Disable capsule collision and enable mesh physics simulation starting from the pelvis.
         OwnerCharacter.CapsuleComponent.SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -249,7 +249,7 @@ class URagdollComponent : UActorComponent {
             OwnerCharacter.Mesh.AddForce((TargetRagdollLocation - OwnerCharacter.Mesh.GetSocketLocation(RagdollSocketPullName)) * ServerRagdollPull, RagdollSocketPullName, true);
         }
 
-        OwnerCharacter.SetActorLocationAndTargetRotation(bRagdollOnGround ? NewRagdollLoc : TargetRagdollLocation, TargetRagdollRotation);
+        OwnerCharacter.LocomotionSystemComp.SetActorLocationAndTargetRotation(bRagdollOnGround ? NewRagdollLoc : TargetRagdollLocation, TargetRagdollRotation);
     }
 
     // TODO: remove overlay state dep from here

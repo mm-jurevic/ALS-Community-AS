@@ -22,16 +22,16 @@ class UNotifyStateEarlyBlendOut : UAnimNotifyState {
             return false;
 
         UAnimInstance AnimInstance = MeshComp.GetAnimInstance();
-        ATempBaseCharacter OwnerCharacter = Cast<ATempBaseCharacter>(MeshComp.GetOwner());
-        if (OwnerCharacter.isNotValid() || AnimInstance.isNotValid())
+        auto Comp = ULocomotionSystemComponent::Get(MeshComp.GetOwner());
+        if (Comp.isNotValid() || AnimInstance.isNotValid())
             return false;
 
         bool bStopMontage = false;
-        if (bCheckMovementState && OwnerCharacter.GetMovementState() == MovementStateEquals) {
+        if (bCheckMovementState && Comp.GetMovementState() == MovementStateEquals) {
             bStopMontage = true;
-        } else if (bCheckStance && OwnerCharacter.GetStance() == StanceEquals) {
+        } else if (bCheckStance && Comp.GetStance() == StanceEquals) {
             bStopMontage = true;
-        } else if (bCheckMovementInput && OwnerCharacter.HasMovementInput()) {
+        } else if (bCheckMovementInput && Comp.HasMovementInput()) {
             bStopMontage = true;
         }
 
