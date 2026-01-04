@@ -107,8 +107,6 @@ class UMantleComponent : UActorComponent {
         MantleTimeline.SetLooping(false);
         MantleTimeline.SetTimelineLengthMode(ETimelineLengthMode::TL_TimelineLength);
         MantleTimeline.AddInterpFloat(MantleTimelineCurve, TimelineUpdated);
-
-        OwnerCharacter.LocomotionSystemComp.JumpPressedDelegate.AddUFunction(this, n"OnOwnerJumpInput");
     }
 
     UFUNCTION(BlueprintOverride)
@@ -121,18 +119,17 @@ class UMantleComponent : UActorComponent {
         }
     }
 
-    UFUNCTION()
-    private void OnOwnerJumpInput() {
+    void OnOwnerJumpInput() {
         // Check if character is able to do one of the special mantling
-        if (OwnerCharacter.isValid() && OwnerCharacter.LocomotionSystemComp.MovementAction == EALSMovementAction::None) {
+        if (OwnerCharacter.isValid() && OwnerCharacter.LocomotionSystemComp.GetMovementAction() == EALSMovementAction::None) {
 
-            if (OwnerCharacter.LocomotionSystemComp.MovementState == EALSMovementState::Grounded) {
+            if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Grounded) {
 
                 if (OwnerCharacter.LocomotionSystemComp.HasMovementInput()) {
                     MantleCheck(GroundedTraceSettings, EDrawDebugTrace::ForDuration);
                 }
 
-            } else if (OwnerCharacter.LocomotionSystemComp.MovementState == EALSMovementState::InAir) {
+            } else if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::InAir) {
                 MantleCheck(FallingTraceSettings, EDrawDebugTrace::ForDuration);
             }
         }
@@ -188,7 +185,7 @@ class UMantleComponent : UActorComponent {
             }
         }
 
-        if (!HitResult.isValidBlockingHit() || OwnerCharacter.CharacterMovement.IsWalkable(HitResult)) {
+        if (!HitResult.isValidBlockingHit() || OwnerCharacter.LocomotionSystemComp.IsWalkable(HitResult)) {
             // Not a valid surface to mantle
             return false;
         }
@@ -312,7 +309,7 @@ class UMantleComponent : UActorComponent {
         MantleAnimatedStartOffset = ALSMath::TransformSubAS(startOffset, MantleTarget);
 
         // Step 5: Clear the Character Movement Mode and set the Movement State to Mantling
-        OwnerCharacter.CharacterMovement.SetMovementMode(EMovementMode::MOVE_None);
+        OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_None);
         OwnerCharacter.LocomotionSystemComp.SetMovementState(EALSMovementState::Mantling);
 
         // Step 6: Configure the Mantle Timeline so that it is the same length as the
@@ -382,7 +379,7 @@ class UMantleComponent : UActorComponent {
             return;
 
         // Set the Character Movement Mode to Walking
-        OwnerCharacter.CharacterMovement.SetMovementMode(EMovementMode::MOVE_Walking);
+        OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_Walking);
         MantleEndEvent.Broadcast();
 
         // Enable ticking back after mantle ends

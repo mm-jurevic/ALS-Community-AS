@@ -38,7 +38,7 @@ class UHeldObjectComponent : USceneComponent {
         ObjectStaticMesh = UStaticMeshComponent::Create(GetOwner());
         ObjectStaticMesh.AttachToComponent(this);
 
-        UpdateHeldObject();
+        SetOverlayState(OverlayState, true);
     }
 
     UFUNCTION(BlueprintOverride)

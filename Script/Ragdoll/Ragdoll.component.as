@@ -80,7 +80,7 @@ class URagdollComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     void Tick(float DeltaSeconds) {
-        if (OwnerCharacter.LocomotionSystemComp.MovementState == EALSMovementState::Ragdoll) {
+        if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Ragdoll) {
             RagdollUpdate(DeltaSeconds);
         }
     }
@@ -102,7 +102,7 @@ class URagdollComponent : UActorComponent {
 
         /** When Networked, disables replicate movement reset TargetRagdollLocation and ServerRagdollPull variable
         and if the host is a dedicated server, change character mesh optimisation option to avoid z-location bug*/
-        OwnerCharacter.CharacterMovementComp.bIgnoreClientMovementErrorChecksAndCorrection = true;
+        OwnerCharacter.CharacterMovement.bIgnoreClientMovementErrorChecksAndCorrection = true;
 
         if (System::IsDedicatedServer()) {
             DefVisBasedTickOp = OwnerCharacter.Mesh.VisibilityBasedAnimTickOption;
@@ -116,7 +116,7 @@ class URagdollComponent : UActorComponent {
         OwnerCharacter.Mesh.bEnableUpdateRateOptimizations = false;
 
         // Step 1: Clear the Character Movement Mode and set the Movement State to Ragdoll
-        OwnerCharacter.CharacterMovementComp.SetMovementMode(EMovementMode::MOVE_None);
+        OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_None);
         OwnerCharacter.LocomotionSystemComp.SetMovementState(EALSMovementState::Ragdoll);
 
         // Step 2: Disable capsule collision and enable mesh physics simulation starting from the pelvis.
@@ -147,7 +147,7 @@ class URagdollComponent : UActorComponent {
         OwnerCharacter.Mesh.bEnableUpdateRateOptimizations = bPreRagdollURO;
 
         // Revert back to default settings
-        OwnerCharacter.CharacterMovementComp.bIgnoreClientMovementErrorChecksAndCorrection = false;
+        OwnerCharacter.CharacterMovement.bIgnoreClientMovementErrorChecksAndCorrection = false;
         OwnerCharacter.Mesh.SetRagdollAutonomousPoseLock(false);
         OwnerCharacter.SetReplicateMovement(true);
 
@@ -159,13 +159,13 @@ class URagdollComponent : UActorComponent {
         // Step 2: If the ragdoll is on the ground, set the movement mode to walking and play a Get Up animation.
         // If not, set the movement mode to falling and update the character movement velocity to match the last ragdoll velocity.
         if (bRagdollOnGround) {
-            OwnerCharacter.CharacterMovementComp.SetMovementMode(EMovementMode::MOVE_Walking);
+            OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_Walking);
             if (OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
                 OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(GetGetUpAnimation(bRagdollFaceUp), 1.0f, EMontagePlayReturnType::MontageLength, 0.0f, true);
             }
         } else {
-            OwnerCharacter.CharacterMovementComp.SetMovementMode(EMovementMode::MOVE_Falling);
-            OwnerCharacter.CharacterMovementComp.Velocity = LastRagdollVelocity;
+            OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_Falling);
+            OwnerCharacter.CharacterMovement.Velocity = LastRagdollVelocity;
         }
 
         // Step 3: Re-Enable capsule collision, and disable physics simulation on the OwnerCharacter.Mesh.

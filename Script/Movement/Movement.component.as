@@ -1,0 +1,610 @@
+event void FEvent_MovementStateChanged(EALSMovementState NewState, EALSMovementState OldState);
+event void FEvent_MovementActionChanged(EALSMovementAction NewAction, EALSMovementAction OldAction);
+event void FEvent_StanceChanged(EALSStance NewStance, EALSStance OldStance);
+event void FEvent_GaitChanged(EALSGait NewGait, EALSGait OldGait);
+event void FEvent_RotationModeChanged(EALSRotationMode NewRotationMode, EALSRotationMode OldRotationMode);
+
+class UALSMovementComponent : UALSCharacterMovementComponent {
+
+    access PrivateSet = private, *(readonly);
+
+    const FName NAME_RotationAmount("RotationAmount");
+    const FName NAME_YawOffset("YawOffset");
+
+    // -------------------- Properties --------------------
+
+    /** Input */
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
+    EALSRotationMode DesiredRotationMode = EALSRotationMode::LookingDirection;
+
+    UPROPERTY(EditAnywhere, Replicated, BlueprintReadWrite, Category = "ALS|Input")
+    EALSGait DesiredGait = EALSGait::Running;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
+    EALSStance DesiredStance = EALSStance::Standing;
+
+    /** Movement System */
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Movement System")
+    protected FDataTableRowHandle MovementModel;
+
+    /** Essential Information */
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    FVector Acceleration = FVector::ZeroVector;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    bool bIsMoving = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    bool bHasMovementInput = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    FRotator LastVelocityRotation;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    protected FRotator LastMovementInputRotation;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    float Speed = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    float MovementInputAmount = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    float AimYawRate = 0.0f;
+
+    /** Replicated Essential Information*/
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
+    protected float EasedMaxAcceleration = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Essential Information")
+    FVector ReplicatedCurrentAcceleration = FVector::ZeroVector;
+
+    UPROPERTY(BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Essential Information")
+    protected FRotator ReplicatedControlRotation = FRotator::ZeroRotator;
+
+    /** State Values */
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
+    EALSGroundedEntryState GroundedEntryState = EALSGroundedEntryState::None;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
+    access: PrivateSet EALSMovementState MovementState = EALSMovementState::None;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
+    EALSMovementState PrevMovementState = EALSMovementState::None;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
+    EALSMovementAction MovementAction = EALSMovementAction::None;
+
+    UPROPERTY(BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_RotationMode, Category = "ALS|State Values")
+    EALSRotationMode RotationMode = EALSRotationMode::LookingDirection;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
+    EALSGait Gait = EALSGait::Walking;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|State Values")
+    EALSStance Stance = EALSStance::Standing;
+
+    /** Movement System */
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Movement System")
+    protected FALSMovementStateSettingsTableRow MovementData;
+
+    /** Rotation System */
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Rotation System")
+    FRotator TargetRotation = FRotator::ZeroRotator;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Rotation System")
+    FRotator InAirRotation = FRotator::ZeroRotator;
+
+    UPROPERTY(BlueprintReadOnly, Category = "ALS|Rotation System")
+    protected float YawOffset = 0.0f;
+
+    // -------------------- Variables --------------------
+
+    private ACharacter OwnerCharacter;
+    private ULocomotionSystemComponent LocomotionComp;
+
+    FEvent_MovementStateChanged MovementStateChanged;
+    FEvent_MovementActionChanged MovementActionChanged;
+    FEvent_StanceChanged StanceChanged;
+    FEvent_GaitChanged GaitChanged;
+    FEvent_RotationModeChanged RotationModeChanged;
+
+    /** Cached Variables */
+
+    protected FVector PreviousVelocity = FVector::ZeroVector;
+
+    protected float PreviousAimYaw = 0.0;
+
+    /* Timer to manage reset of braking friction factor after on landed event */
+    protected FTimerHandle OnLandedFrictionResetTimer;
+
+    /* Smooth out aiming by interping control rotation*/
+    FRotator AimingRotation = FRotator::ZeroRotator;
+
+    /** We won't use curve based movement and a few other features on networked games */
+    protected bool bEnableNetworkOptimizations = false;
+
+    default bReplicates = true;
+
+    // -------------------- Functions --------------------
+
+    UFUNCTION(BlueprintOverride)
+    void BeginPlay() {
+        OwnerCharacter = Cast<ACharacter>(GetOwner());
+        LocomotionComp = ULocomotionSystemComponent::Get(GetOwner());
+
+        // If we're in networked game, disable curved movement
+        bEnableNetworkOptimizations = !System::IsStandalone();
+
+        // Make sure the mesh and animbp update after the Locomotion component to ensure it gets the most recent values.
+        OwnerCharacter.Mesh.AddTickPrerequisiteComponent(this);
+
+        // Set the Movement Model
+        SetMovementModel();
+
+        SetGait(DesiredGait, true);
+        SetStance(DesiredStance, true);
+        SetRotationMode(DesiredRotationMode, true);
+        SetMovementState(MovementState, true);
+        SetMovementAction(MovementAction, true);
+
+        if (Stance == EALSStance::Standing) {
+            OwnerCharacter.UnCrouch();
+        } else if (Stance == EALSStance::Crouching) {
+            OwnerCharacter.Crouch();
+        }
+
+        // Set default rotation values.
+        TargetRotation = OwnerCharacter.GetActorRotation();
+        LastVelocityRotation = TargetRotation;
+        LastMovementInputRotation = TargetRotation;
+
+        if (OwnerCharacter.Mesh.GetAnimInstance().isValid() && OwnerCharacter.GetLocalRole() == ENetRole::ROLE_SimulatedProxy) {
+            OwnerCharacter.Mesh.GetAnimInstance().SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
+        }
+
+        SetMovementSettings(GetTargetMovementSettings());
+    }
+
+    UFUNCTION(BlueprintOverride)
+    void Tick(float DeltaSeconds) {
+        // Set required values
+        SetEssentialValues(DeltaSeconds);
+
+        if (MovementState == EALSMovementState::Grounded) {
+            UpdateCharacterMovement();
+            UpdateGroundedRotation(DeltaSeconds);
+        } else if (MovementState == EALSMovementState::InAir) {
+            UpdateInAirRotation(DeltaSeconds);
+        }
+
+        // Cache values
+        PreviousVelocity = OwnerCharacter.GetVelocity();
+        PreviousAimYaw = AimingRotation.Yaw;
+    }
+
+    /** Character States */
+
+    void SetMovementState(EALSMovementState NewState, bool bForce = false) {
+        if (bForce || MovementState != NewState) {
+            PrevMovementState = MovementState;
+            MovementState = NewState;
+            MovementStateChanged.Broadcast(MovementState, PrevMovementState);
+        }
+    }
+
+    void SetMovementAction(EALSMovementAction NewAction, bool bForce = false) {
+        if (bForce || MovementAction != NewAction) {
+            const EALSMovementAction Prev = MovementAction;
+            MovementAction = NewAction;
+            MovementActionChanged.Broadcast(NewAction, Prev);
+        }
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
+    void SetStance(EALSStance NewStance, bool bForce = false) {
+        if (bForce || Stance != NewStance) {
+            const EALSStance Prev = Stance;
+            Stance = NewStance;
+            StanceChanged.Broadcast(NewStance, Prev);
+            SetMovementSettings(GetTargetMovementSettings());
+        }
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
+    void SetGait(EALSGait NewGait, bool bForce = false) {
+        if (bForce || Gait != NewGait) {
+            const EALSGait Prev = Gait;
+            Gait = NewGait;
+            GaitChanged.Broadcast(NewGait, Prev);
+        }
+    }
+
+    void SetRotationMode(EALSRotationMode NewRotationMode, bool bForce = false) {
+        if (bForce || RotationMode != NewRotationMode) {
+            const EALSRotationMode Prev = RotationMode;
+            RotationMode = NewRotationMode;
+            RotationModeChangedInternal(Prev);
+
+            if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
+                Server_SetRotationMode(NewRotationMode, bForce);
+            }
+        }
+    }
+
+    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
+    void Server_SetRotationMode(EALSRotationMode NewRotationMode, bool bForce) { SetRotationMode(NewRotationMode, bForce); }
+
+    private void RotationModeChangedInternal(EALSRotationMode PrevRotMode) {
+        RotationModeChanged.Broadcast(RotationMode, PrevRotMode);
+        SetMovementSettings(GetTargetMovementSettings());
+    }
+
+    UFUNCTION()
+    private void OnRep_RotationMode(EALSRotationMode PrevRotMode) { //
+        // TODO test
+        RotationModeChangedInternal(PrevRotMode);
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
+    void SetGroundedEntryState(EALSGroundedEntryState NewState) { GroundedEntryState = NewState; }
+
+    void OnLanded() {
+        BrakingFrictionFactor = bHasMovementInput ? 0.5f : 3.0f;
+
+        // After 0.5 secs, reset braking friction factor to zero
+        OnLandedFrictionResetTimer = System::SetTimer(this, n"OnLandFrictionReset", 0.5, false);
+    }
+
+    void OnJumped() {
+        // Set the new In Air Rotation to the velocity rotation if speed is greater than 100.
+        InAirRotation = Speed > 100.0f ? LastVelocityRotation : OwnerCharacter.GetActorRotation();
+    }
+
+    /** Input */
+
+    UFUNCTION(Category = "ALS|Input")
+    EALSStance GetDesiredStance() const { return DesiredStance; }
+
+    UFUNCTION(Category = "ALS|Input")
+    void SetDesiredStance(EALSStance NewStance) {
+        DesiredStance = NewStance;
+        if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
+            Server_SetDesiredStance(NewStance);
+        }
+    }
+
+    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Input")
+    void Server_SetDesiredStance(EALSStance NewStance) { SetDesiredStance(NewStance); }
+
+    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
+    void SetDesiredGait(EALSGait NewGait) {
+        DesiredGait = NewGait;
+        if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
+            Server_SetDesiredGait(NewGait);
+        }
+    }
+
+    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
+    void Server_SetDesiredGait(EALSGait NewGait) { SetDesiredGait(NewGait); }
+
+    UFUNCTION(Category = "ALS|Input")
+    EALSRotationMode GetDesiredRotationMode() const { return DesiredRotationMode; }
+
+    UFUNCTION(Category = "ALS|Input")
+    void SetDesiredRotationMode(EALSRotationMode NewRotMode) {
+        DesiredRotationMode = NewRotMode;
+        if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
+            Server_SetDesiredRotationMode(NewRotMode);
+        }
+    }
+
+    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
+    void Server_SetDesiredRotationMode(EALSRotationMode NewRotMode) { SetDesiredRotationMode(NewRotMode); }
+
+    /** Movement System */
+
+    UFUNCTION(BlueprintCallable, Category = "ALS|Movement System")
+    FALSMovementSettings GetTargetMovementSettings() const {
+        if (RotationMode == EALSRotationMode::VelocityDirection) {
+
+            if (Stance == EALSStance::Standing) {
+                return MovementData.VelocityDirection.Standing;
+            }
+            if (Stance == EALSStance::Crouching) {
+                return MovementData.VelocityDirection.Crouching;
+            }
+
+        } else if (RotationMode == EALSRotationMode::LookingDirection) {
+
+            if (Stance == EALSStance::Standing) {
+                return MovementData.LookingDirection.Standing;
+            }
+            if (Stance == EALSStance::Crouching) {
+                return MovementData.LookingDirection.Crouching;
+            }
+
+        } else if (RotationMode == EALSRotationMode::Aiming) {
+
+            if (Stance == EALSStance::Standing) {
+                return MovementData.Aiming.Standing;
+            }
+            if (Stance == EALSStance::Crouching) {
+                return MovementData.Aiming.Crouching;
+            }
+        }
+
+        // Default to velocity dir standing
+        return MovementData.VelocityDirection.Standing;
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "ALS|Movement System")
+    EALSGait GetAllowedGait() const {
+        // Calculate the Allowed Gait. This represents the maximum Gait the character is currently allowed to be in,
+        // and can be determined by the desired gait, the rotation mode, the stance, etc. For example,
+        // if you wanted to force the character into a walking state while indoors, this could be done here.
+
+        if (Stance == EALSStance::Standing && RotationMode != EALSRotationMode::Aiming) {
+            if (DesiredGait == EALSGait::Sprinting) {
+                return CanSprint() ? EALSGait::Sprinting : EALSGait::Running;
+            }
+            return DesiredGait;
+        }
+
+        // Crouching stance & Aiming rot mode has same behaviour
+
+        if (DesiredGait == EALSGait::Sprinting) {
+            return EALSGait::Running;
+        }
+
+        return DesiredGait;
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "ALS|Movement System")
+    EALSGait GetActualGait(EALSGait AllowedGait) const {
+        // Get the Actual Gait. This is calculated by the actual movement of the character, and so it can be different
+        // from the desired gait or allowed gait. For instance, if the Allowed Gait becomes walking,
+        // the Actual gait will still be running until the character decelerates to the walking speed.
+
+        const float LocWalkSpeed = CurrentMovementSettings.WalkSpeed;
+        const float LocRunSpeed = CurrentMovementSettings.RunSpeed;
+
+        if (Speed > LocRunSpeed + 10.0f) {
+            if (AllowedGait == EALSGait::Sprinting) {
+                return EALSGait::Sprinting;
+            }
+            return EALSGait::Running;
+        }
+
+        if (Speed >= LocWalkSpeed + 10.0f) {
+            return EALSGait::Running;
+        }
+
+        return EALSGait::Walking;
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "ALS|Movement System")
+    bool CanSprint() const {
+        // Determine if the character is currently able to sprint based on the Rotation mode and current acceleration
+        // (input) rotation. If the character is in the Looking Rotation mode, only allow sprinting if there is full
+        // movement input and it is faced forward relative to the camera + or - 50 degrees.
+
+        if (!bHasMovementInput || RotationMode == EALSRotationMode::Aiming) {
+            return false;
+        }
+
+        const bool bValidInputAmount = MovementInputAmount > 0.9f;
+
+        if (RotationMode == EALSRotationMode::VelocityDirection) {
+            return bValidInputAmount;
+        }
+
+        if (RotationMode == EALSRotationMode::LookingDirection) {
+            const FRotator AccRot = ReplicatedCurrentAcceleration.ToOrientationRotator();
+            FRotator Delta = AccRot - AimingRotation;
+            Delta.Normalize();
+
+            return bValidInputAmount && Math::Abs(Delta.Yaw) < 50.0f;
+        }
+
+        return false;
+    }
+
+    /** Essential Information Getters/Setters */
+
+    UFUNCTION()
+    protected void OnLandFrictionReset() {
+        // Reset the braking friction
+        BrakingFrictionFactor = 0.0f;
+    }
+
+    protected void SetEssentialValues(float DeltaTime) {
+        if (OwnerCharacter.GetLocalRole() != ENetRole::ROLE_SimulatedProxy) {
+            ReplicatedCurrentAcceleration = GetCurrentAcceleration();
+            ReplicatedControlRotation = OwnerCharacter.GetControlRotation();
+            EasedMaxAcceleration = GetMaxAcceleration();
+        } else {
+            EasedMaxAcceleration = GetMaxAcceleration() != 0 ? GetMaxAcceleration() : EasedMaxAcceleration / 2;
+        }
+
+        // Interp AimingRotation to current control rotation for smooth character rotation movement. Decrease InterpSpeed
+        // for slower but smoother movement.
+        AimingRotation = Math::RInterpTo(AimingRotation, ReplicatedControlRotation, DeltaTime, 30);
+
+        // These values represent how the capsule is moving as well as how it wants to move, and therefore are essential
+        // for any data driven animation system. They are also used throughout the system for various functions,
+        // so I found it is easiest to manage them all in one place.
+
+        const FVector CurrentVel = OwnerCharacter.GetVelocity();
+
+        // Set the amount of Acceleration.
+        const FVector NewAcceleration = (CurrentVel - PreviousVelocity) / DeltaTime;
+        Acceleration = NewAcceleration.IsNearlyZero(KINDA_SMALL_NUMBER) || OwnerCharacter.IsLocallyControlled() ? NewAcceleration : Acceleration / 2;
+
+        // Determine if the character is moving by getting it's speed. The Speed equals the length of the horizontal (x y)
+        // velocity, so it does not take vertical movement into account. If the character is moving, update the last
+        // velocity rotation. This value is saved because it might be useful to know the last orientation of movement
+        // even after the character has stopped.
+        Speed = CurrentVel.Size2D();
+        bIsMoving = Speed > 1.0f;
+        if (bIsMoving) {
+            LastVelocityRotation = CurrentVel.ToOrientationRotator();
+        }
+
+        // Determine if the character has movement input by getting its movement input amount.
+        // The Movement Input Amount is equal to the current acceleration divided by the max acceleration so that
+        // it has a range of 0-1, 1 being the maximum possible amount of input, and 0 being none.
+        // If the character has movement input, update the Last Movement Input Rotation.
+        MovementInputAmount = ReplicatedCurrentAcceleration.Size() / EasedMaxAcceleration;
+        bHasMovementInput = MovementInputAmount > 0.0f;
+        if (bHasMovementInput) {
+            LastMovementInputRotation = ReplicatedCurrentAcceleration.ToOrientationRotator();
+        }
+
+        // Set the Aim Yaw rate by comparing the current and previous Aim Yaw value, divided by Delta Seconds.
+        // This represents the speed the camera is rotating left to right.
+        AimYawRate = Math::Abs((AimingRotation.Yaw - PreviousAimYaw) / DeltaTime);
+    }
+
+    protected void UpdateCharacterMovement() {
+        // Set the Allowed Gait
+        const EALSGait AllowedGaitLocal = GetAllowedGait();
+
+        // Determine the Actual Gait. If it is different from the current Gait, Set the new Gait Event.
+        const EALSGait ActualGait = GetActualGait(AllowedGaitLocal);
+
+        if (ActualGait != Gait) {
+            SetGait(ActualGait);
+        }
+
+        // Update the Character Max Walk Speed to the configured speeds based on the currently Allowed Gait.
+        SetAllowedGait(AllowedGaitLocal);
+    }
+
+    protected void UpdateGroundedRotation(float DeltaTime) {
+        if (MovementAction == EALSMovementAction::None) {
+
+            const bool bCanUpdateMovingRot = ((bIsMoving && bHasMovementInput) || Speed > 150.0f) && !OwnerCharacter.HasAnyRootMotion();
+            if (bCanUpdateMovingRot) {
+
+                const float GroundedRotationRate = CalculateGroundedRotationRate();
+                if (RotationMode == EALSRotationMode::VelocityDirection) {
+                    // Velocity Direction Rotation
+                    SmoothCharacterRotation(FRotator(0.0f, LastVelocityRotation.Yaw, 0.0), 800.0f, GroundedRotationRate, DeltaTime);
+
+                } else if (RotationMode == EALSRotationMode::LookingDirection) {
+
+                    // Looking Direction Rotation
+                    float YawValue;
+                    if (Gait == EALSGait::Sprinting) {
+                        YawValue = LastVelocityRotation.Yaw;
+                    } else {
+
+                        // Walking or Running..
+                        const float YawOffsetCurveVal = OwnerCharacter.GetAnimCurveValue(NAME_YawOffset);
+                        YawValue = AimingRotation.Yaw + YawOffsetCurveVal;
+                    }
+
+                    SmoothCharacterRotation(FRotator(0.0f, YawValue, 0.0), 500.0f, GroundedRotationRate, DeltaTime);
+
+                } else if (RotationMode == EALSRotationMode::Aiming) {
+
+                    const float ControlYaw = AimingRotation.Yaw;
+                    SmoothCharacterRotation(FRotator(0.0f, ControlYaw, 0.0), 1000.0f, 20.0f, DeltaTime);
+                }
+            } else {
+                // Not Moving
+                auto ViewMode = LocomotionComp.GetViewMode();
+                if ((ViewMode == EALSViewMode::ThirdPerson && RotationMode == EALSRotationMode::Aiming) || ViewMode == EALSViewMode::FirstPerson) {
+                    LimitRotation(-100.0f, 100.0f, 20.0f, DeltaTime);
+                }
+
+                // Apply the RotationAmount curve from Turn In Place Animations.
+                // The Rotation Amount curve defines how much rotation should be applied each frame,
+                // and is calculated for animations that are animated at 30fps.
+
+                const float RotAmountCurve = OwnerCharacter.GetAnimCurveValue(NAME_RotationAmount);
+
+                if (Math::Abs(RotAmountCurve) > 0.001f) {
+
+                    if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
+                        TargetRotation.Yaw = KismetMath::NormalizeAxis(TargetRotation.Yaw + (RotAmountCurve * (DeltaTime / (1.0f / 30.0f))));
+                        OwnerCharacter.SetActorRotation(TargetRotation);
+
+                    } else {
+                        OwnerCharacter.AddActorWorldRotation(FRotator(0, RotAmountCurve * (DeltaTime / (1.0f / 30.0f)), 0));
+                    }
+                    TargetRotation = OwnerCharacter.GetActorRotation();
+                }
+            }
+        } else if (MovementAction == EALSMovementAction::Rolling) {
+
+            // Rolling Rotation (Not allowed on networked games)
+            if (!bEnableNetworkOptimizations && bHasMovementInput) {
+                SmoothCharacterRotation(FRotator(0.0f, LastMovementInputRotation.Yaw, 0.0), 0.0f, 2.0f, DeltaTime);
+            }
+        }
+
+        // Other actions are ignored...
+    }
+
+    protected void UpdateInAirRotation(float DeltaTime) {
+        if (RotationMode == EALSRotationMode::VelocityDirection || RotationMode == EALSRotationMode::LookingDirection) {
+            // Velocity / Looking Direction Rotation
+            SmoothCharacterRotation(FRotator(0.0f, InAirRotation.Yaw, 0.0), 0.0f, 5.0f, DeltaTime);
+
+        } else if (RotationMode == EALSRotationMode::Aiming) {
+            // Aiming Rotation
+            SmoothCharacterRotation(FRotator(0.0f, AimingRotation.Yaw, 0.0), 0.0f, 15.0f, DeltaTime);
+            InAirRotation = OwnerCharacter.GetActorRotation();
+        }
+    }
+
+    /** Utils */
+
+    protected void SmoothCharacterRotation(FRotator Target, float TargetInterpSpeed, float ActorInterpSpeed, float DeltaTime) {
+        // Interpolate the Target Rotation for extra smooth rotation behavior
+        TargetRotation = Math::RInterpConstantTo(TargetRotation, Target, DeltaTime, TargetInterpSpeed);
+        OwnerCharacter.SetActorRotation(Math::RInterpTo(OwnerCharacter.GetActorRotation(), TargetRotation, DeltaTime, ActorInterpSpeed));
+    }
+
+    protected float CalculateGroundedRotationRate() const {
+        // Calculate the rotation rate by using the current Rotation Rate Curve in the Movement Settings.
+        // Using the curve in conjunction with the mapped speed gives you a high level of control over the rotation
+        // rates for each speed. Increase the speed if the camera is rotating quickly for more responsive rotation.
+
+        const float MappedSpeedVal = GetMappedSpeed();
+        const float CurveVal = CurrentMovementSettings.RotationRateCurve.GetFloatValue(MappedSpeedVal);
+        const float ClampedAimYawRate = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 300.0), FVector2D(1.0f, 3.0), AimYawRate);
+
+        return CurveVal * ClampedAimYawRate;
+    }
+
+    protected void LimitRotation(float AimYawMin, float AimYawMax, float InterpSpeed, float DeltaTime) {
+        // Prevent the character from rotating past a certain angle.
+        FRotator Delta = AimingRotation - OwnerCharacter.GetActorRotation();
+        Delta.Normalize();
+        const float RangeVal = Delta.Yaw;
+
+        if (RangeVal < AimYawMin || RangeVal > AimYawMax) {
+            const float ControlRotYaw = AimingRotation.Yaw;
+            const float TargetYaw = ControlRotYaw + (RangeVal > 0.0f ? AimYawMin : AimYawMax);
+            SmoothCharacterRotation(FRotator(0.0f, TargetYaw, 0.0), 0.0f, InterpSpeed, DeltaTime);
+        }
+    }
+
+    protected void SetMovementModel() {
+        FALSMovementStateSettingsTableRow OutRow;
+        bool bFound = MovementModel.DataTable.FindRow(MovementModel.RowName, OutRow);
+        check(bFound);
+
+        MovementData = OutRow;
+    }
+}

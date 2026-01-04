@@ -185,7 +185,7 @@ class UDebugComponent : UActorComponent {
 
         auto Loc = OwnerCharacter.ActorLocation;
         auto CapHalfHeight = OwnerCharacter.CapsuleComponent.ScaledCapsuleHalfHeight;
-        auto VelRotXVec = OwnerCharacter.LocomotionSystemComp.LastVelocityRotation.getRotationXVector();
+        auto VelRotXVec = OwnerCharacter.LocomotionSystemComp.GetLastVelocityRotation().getRotationXVector();
         auto LineStart = Loc - FVector(0, 0, CapHalfHeight);
 
         { // Velocity arrow
@@ -219,7 +219,7 @@ class UDebugComponent : UActorComponent {
             System::DrawDebugArrow(LineStart, LineEnd, 50, Color, 0, 3);
         }
         { // Target Rotation arrow
-            auto LineEnd = LineStart + OwnerCharacter.LocomotionSystemComp.TargetRotation.getRotationXVector().NormalUnsafe() * 50;
+            auto LineEnd = LineStart + OwnerCharacter.LocomotionSystemComp.GetTargetRotation().getRotationXVector().NormalUnsafe() * 50;
             System::DrawDebugArrow(LineStart, LineEnd, 50, FLinearColor(0, 0.333, 1, 1), 0, 3);
         }
         { // Aiming Rotation cone
