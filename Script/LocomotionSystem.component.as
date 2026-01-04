@@ -34,7 +34,6 @@ class ULocomotionSystemComponent : UActorComponent {
         CharacterMovementComp = UALSMovementComponent::Get(GetOwner());
         OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
 
-        OwnerCharacter.MovementModeChangedDelegate.AddUFunction(this, n"OnMovementModeChanged");
         OwnerCharacter.LandedDelegate.AddUFunction(this, n"OnLanded");
 
         APlayerController Controller = Cast<APlayerController>(OwnerCharacter.Controller);
@@ -84,30 +83,30 @@ class ULocomotionSystemComponent : UActorComponent {
     EMovementMode GetMovementMode() const { return CharacterMovementComp.MovementMode; }
     void SetMovementMode(EMovementMode Mode) const { CharacterMovementComp.SetMovementMode(Mode); }
 
-    EALSMovementState GetMovementState() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.MovementState : EALSMovementState::None; }
+    EALSMovementState GetMovementState() const { return CharacterMovementComp.MovementState; }
     void SetMovementState(EALSMovementState State) { CharacterMovementComp.SetMovementState(State); }
-    EALSMovementState GetPrevMovementState() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.PrevMovementState : EALSMovementState::None; }
-    EALSMovementAction GetMovementAction() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.MovementAction : EALSMovementAction::None; }
-    EALSStance GetStance() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.Stance : EALSStance::Standing; }
-    EALSGait GetGait() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.Gait : EALSGait::Walking; }
+    EALSMovementState GetPrevMovementState() const { return CharacterMovementComp.PrevMovementState; }
+    EALSMovementAction GetMovementAction() const { return CharacterMovementComp.MovementAction; }
+    EALSStance GetStance() const { return CharacterMovementComp.Stance; }
+    EALSGait GetGait() const { return CharacterMovementComp.Gait; }
     EALSGait GetDesiredGait() const { return CharacterMovementComp.DesiredGait; }
 
-    FVector GetMovementInput() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.ReplicatedCurrentAcceleration : FVector::ZeroVector; }
-    float GetMovementInputAmount() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.MovementInputAmount : 0; }
-    bool HasMovementInput() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.bHasMovementInput : false; }
-    bool IsMoving() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.bIsMoving : false; }
-    FVector GetAcceleration() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.Acceleration : FVector::ZeroVector; }
-    float GetSpeed() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.Speed : 0; }
+    FVector GetMovementInput() const { return CharacterMovementComp.ReplicatedCurrentAcceleration; }
+    float GetMovementInputAmount() const { return CharacterMovementComp.MovementInputAmount; }
+    bool HasMovementInput() const { return CharacterMovementComp.bHasMovementInput; }
+    bool IsMoving() const { return CharacterMovementComp.bIsMoving; }
+    FVector GetAcceleration() const { return CharacterMovementComp.Acceleration; }
+    float GetSpeed() const { return CharacterMovementComp.Speed; }
 
-    EALSRotationMode GetRotationMode() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.RotationMode : EALSRotationMode::LookingDirection; }
+    EALSRotationMode GetRotationMode() const { return CharacterMovementComp.RotationMode; }
     void SetRotationMode(EALSRotationMode NewRotationMode) { CharacterMovementComp.SetRotationMode(NewRotationMode, bForce = false); }
     FRotator GetLastVelocityRotation() const { return CharacterMovementComp.LastVelocityRotation; }
 
-    float GetAimYawRate() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.AimYawRate : 0; }
-    FRotator GetAimingRotation() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.AimingRotation : FRotator::ZeroRotator; }
+    float GetAimYawRate() const { return CharacterMovementComp.AimYawRate; }
+    FRotator GetAimingRotation() const { return CharacterMovementComp.AimingRotation; }
     FRotator GetTargetRotation() const { return CharacterMovementComp.TargetRotation; }
 
-    EALSGroundedEntryState GetGroundedEntryState() const { return CharacterMovementComp.isValid() ? CharacterMovementComp.GroundedEntryState : EALSGroundedEntryState::None; }
+    EALSGroundedEntryState GetGroundedEntryState() const { return CharacterMovementComp.GroundedEntryState; }
 
     EALSOverlayState GetOverlayState() const { return HeldObjectComponent.isValid() ? HeldObjectComponent.OverlayState : EALSOverlayState::Default; }
     int32 GetOverlayOverrideState() const { return HeldObjectComponent.isValid() ? HeldObjectComponent.OverlayOverrideState : 0; }
@@ -361,22 +360,7 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    UFUNCTION()
-    void OnMovementModeChanged(ACharacter Character, EMovementMode PrevMovementMode, uint8 PrevCustomMode) {
-        if (CharacterMovementComp.isNotValid())
-            return;
-
-        // Use the Character Movement Mode changes to set the Movement States to the right values. This allows you to have
-        // a custom set of movement states but still use the functionality of the default character movement component.
-
-        if (CharacterMovementComp.MovementMode == EMovementMode::MOVE_Walking || CharacterMovementComp.MovementMode == EMovementMode::MOVE_NavWalking) {
-            SetMovementState(EALSMovementState::Grounded);
-        } else if (CharacterMovementComp.MovementMode == EMovementMode::MOVE_Falling) {
-            SetMovementState(EALSMovementState::InAir);
-        }
-    }
-
-    void OnMovementModeChangedOld(EMovementMode NewMovementMode, EMovementMode PrevMovementMode, uint8 NewCustomMode, uint8 PrevCustomMode) {
+    void OnMovementModeChanged(EMovementMode NewMovementMode, EMovementMode PrevMovementMode, uint8 NewCustomMode, uint8 PrevCustomMode) {
         // Use the Character Movement Mode changes to set the Movement States to the right values. This allows you to have
         // a custom set of movement states but still use the functionality of the default character movement component.
 
@@ -457,14 +441,5 @@ class ULocomotionSystemComponent : UActorComponent {
 
             CameraManager.OnRotationModeChanged(NewRotationMode);
         }
-    }
-
-    private UALSMovementComponent GetMovementComponent() {
-        if (CharacterMovementComp.isNotValid()) {
-            CharacterMovementComp = UALSMovementComponent::Get(GetOwner());
-            check(CharacterMovementComp.isValid(), "ALS Movement Component invalid");
-        }
-
-        return CharacterMovementComp;
     }
 }
