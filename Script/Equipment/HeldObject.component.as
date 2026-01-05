@@ -6,6 +6,7 @@ class UHeldObjectComponent : USceneComponent {
 
     UPROPERTY() TSubclassOf<UDefaultOverlayAnim> DefaultAnimClass;
     UPROPERTY() TSubclassOf<UPistol2HOverlayAnim> Pistol2HAnimClass;
+    UPROPERTY() TSubclassOf<UPistol1HOverlayAnim> Pistol1HAnimClass;
 
     UPROPERTY() USkeletalMesh RifleMesh;
     UPROPERTY() USkeletalMesh PistolMesh;
@@ -56,6 +57,9 @@ class UHeldObjectComponent : USceneComponent {
     void UpdateOverlayLinkedAnimation() {
         TSubclassOf<UOverlayBaseAnim> OverlayAnimClass;
         switch (OverlayState) {
+        case EALSOverlayState::PistolOneHanded:
+            OverlayAnimClass = Pistol1HAnimClass;
+            break;
         case EALSOverlayState::PistolTwoHanded:
             OverlayAnimClass = Pistol2HAnimClass;
             break;

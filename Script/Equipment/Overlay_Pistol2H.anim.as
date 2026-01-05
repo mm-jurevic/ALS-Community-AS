@@ -1,11 +1,15 @@
 UCLASS(Abstract)
 class UPistol2HOverlayAnim : UOverlayBaseAnim {
 
+    // -------------------- Properties --------------------
+
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Transition animation")
     UAnimSequenceBase Pistol_2H_Relaxed_To_Ready;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Transition animation")
     UAnimSequenceBase Pistol_2H_Ready_To_Relaxed;
+
+    // -------------------- Functions --------------------
 
     /* Pistol 2H Transition Relaxed->Ready */
     UFUNCTION() protected void AnimNotify_Pistol_2H_Relaxed_To_Ready() {
