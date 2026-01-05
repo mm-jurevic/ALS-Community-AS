@@ -1,23 +1,10 @@
 UCLASS(Abstract)
-class UALSRagdollAnim : UAnimInstance {
+class UALSRagdollAnim : UALSCharacterLinkedAnim {
 
     UPROPERTY(NotEditable, BlueprintReadOnly)
     protected float FlailRate;
 
     private URagdollComponent RagdollComponent;
-    private UALSCharacterAnim Parent;
-
-    UFUNCTION(BlueprintOverride)
-    void BlueprintInitializeAnimation() {
-        Parent = Cast<UALSCharacterAnim>(GetOwningComponent().GetAnimInstance());
-
-#if EDITOR
-        if (World.isValid() && !World.IsGameWorld()) {
-            // Use default object for editor preview.
-            Parent = UALSCharacterAnim.GetDefaultObject();
-        }
-#endif
-    }
 
     UFUNCTION(BlueprintOverride)
     void BlueprintBeginPlay() { //

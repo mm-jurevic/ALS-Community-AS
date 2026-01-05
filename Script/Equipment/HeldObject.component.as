@@ -4,6 +4,9 @@ class UHeldObjectComponent : USceneComponent {
 
     // -------------------- Properties --------------------
 
+    UPROPERTY() TSubclassOf<UDefaultOverlayAnim> DefaultAnimClass;
+    UPROPERTY() TSubclassOf<UPistol2HOverlayAnim> Pistol2HAnimClass;
+
     UPROPERTY() USkeletalMesh RifleMesh;
     UPROPERTY() USkeletalMesh PistolMesh;
     UPROPERTY() USkeletalMesh BowMesh;
@@ -48,6 +51,19 @@ class UHeldObjectComponent : USceneComponent {
         ObjectStaticMesh.SetStaticMesh(nullptr);
         ObjectSkeletalMesh.SetSkeletalMeshAsset(nullptr);
         ObjectSkeletalMesh.SetAnimInstanceClass(nullptr);
+    }
+
+    void UpdateOverlayLinkedAnimation() {
+        TSubclassOf<UOverlayBaseAnim> OverlayAnimClass;
+        switch (OverlayState) {
+        case EALSOverlayState::PistolTwoHanded:
+            OverlayAnimClass = Pistol2HAnimClass;
+            break;
+        default:
+            OverlayAnimClass = DefaultAnimClass;
+        }
+
+        OwnerCharacter.Mesh.LinkAnimClassLayers(OverlayAnimClass);
     }
 
     void UpdateHeldObject() {
@@ -138,7 +154,10 @@ class UHeldObjectComponent : USceneComponent {
     UFUNCTION(Server)
     void Server_SetOverlayState(EALSOverlayState NewState, bool bForce) { SetOverlayState(NewState, bForce); }
 
-    protected void OnOverlayStateChanged(EALSOverlayState PreviousState) { UpdateHeldObject(); }
+    protected void OnOverlayStateChanged(EALSOverlayState PreviousState) {
+        UpdateOverlayLinkedAnimation();
+        UpdateHeldObject();
+    }
 
     UFUNCTION()
     protected void OnRep_OverlayState(EALSOverlayState PrevOverlayState) { OnOverlayStateChanged(PrevOverlayState); }
