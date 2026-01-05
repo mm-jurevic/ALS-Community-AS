@@ -1,6 +1,5 @@
 class URagdollComponent : UActorComponent {
 
-    const FName NAME_RagdollPose("RagdollPose");
     const FName NAME_root("root");
     const FName NAME_Pelvis("Pelvis");
     const FName NAME_pelvis("pelvis");
@@ -43,18 +42,11 @@ class URagdollComponent : UActorComponent {
     protected bool bRagdollFaceUp = false;
     protected FVector LastRagdollVelocity = FVector::ZeroVector;
 
+    private FPoseSnapshot SavedPoseSnapshot;
+
     default bReplicates = true;
 
     // -------------------- Functions --------------------
-
-    void RagdollAction() {
-        // Ragdoll Action: Press "Ragdoll Action" to toggle the ragdoll state on or off.
-        if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Ragdoll) {
-            ReplicatedRagdollEnd();
-        } else {
-            ReplicatedRagdollStart();
-        }
-    }
 
     void ReplicatedRagdollStart() {
         if (OwnerCharacter.HasAuthority()) {
@@ -72,6 +64,9 @@ class URagdollComponent : UActorComponent {
         }
     }
 
+    bool IsRagdolling() const { return OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Ragdoll; }
+    FPoseSnapshot GetSavedPoseSnapshot() const { return SavedPoseSnapshot; }
+
     UFUNCTION(BlueprintOverride)
     protected void BeginPlay() {
         OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
@@ -80,7 +75,7 @@ class URagdollComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     void Tick(float DeltaSeconds) {
-        if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Ragdoll) {
+        if (IsRagdolling()) {
             RagdollUpdate(DeltaSeconds);
         }
     }
@@ -152,9 +147,7 @@ class URagdollComponent : UActorComponent {
         OwnerCharacter.SetReplicateMovement(true);
 
         // Step 1: Save a snapshot of the current Ragdoll Pose for use in AnimGraph to blend out of the ragdoll
-        if (OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
-            OwnerCharacter.Mesh.GetAnimInstance().SavePoseSnapshot(NAME_RagdollPose);
-        }
+        OwnerCharacter.Mesh.SnapshotPose(SavedPoseSnapshot);
 
         // Step 2: If the ragdoll is on the ground, set the movement mode to walking and play a Get Up animation.
         // If not, set the movement mode to falling and update the character movement velocity to match the last ragdoll velocity.

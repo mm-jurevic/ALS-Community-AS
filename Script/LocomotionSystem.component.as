@@ -228,7 +228,12 @@ class ULocomotionSystemComponent : UActorComponent {
 
     void RagdollAction() {
         if (RagdollComponent.isValid()) {
-            RagdollComponent.RagdollAction();
+            // Ragdoll Action: Press "Ragdoll Action" to toggle the ragdoll state on or off.
+            if (GetMovementState() == EALSMovementState::Ragdoll) {
+                RagdollComponent.ReplicatedRagdollEnd();
+            } else {
+                RagdollComponent.ReplicatedRagdollStart();
+            }
         }
     }
 

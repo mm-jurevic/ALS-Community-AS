@@ -92,10 +92,6 @@ class UALSCharacterAnim : UAnimInstance {
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Aiming Values")
     FVector2D SmoothedAimingAngle = FVector2D::ZeroVector;
 
-    /** Anim Graph - Ragdoll */
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Ragdoll")
-    float FlailRate = 0.0;
-
     /** Anim Graph - Layer Blending */
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Layer Blending", Meta = (ShowOnlyInnerProperties))
     FALSAnimGraphLayerBlending LayerBlendingValues;
@@ -300,10 +296,6 @@ class UALSCharacterAnim : UAnimInstance {
         } else if (MovementState == EALSMovementState::InAir) {
             // Do While InAir
             UpdateInAirValues(DeltaTimeSeconds);
-
-        } else if (MovementState == EALSMovementState::Ragdoll) {
-            // Do While Ragdolling
-            UpdateRagdollValues();
         }
     }
 
@@ -573,12 +565,6 @@ class UALSCharacterAnim : UAnimInstance {
         const FALSLeanAmount InAirLeanAmount = CalculateAirLeanAmount();
         LeanAmount.LR = Math::FInterpTo(LeanAmount.LR, InAirLeanAmount.LR, DeltaTimeSeconds, Config.GroundedLeanInterpSpeed);
         LeanAmount.FB = Math::FInterpTo(LeanAmount.FB, InAirLeanAmount.FB, DeltaTimeSeconds, Config.GroundedLeanInterpSpeed);
-    }
-
-    private void UpdateRagdollValues() {
-        // Scale the Flail Rate by the velocity length. The faster the ragdoll moves, the faster the character will flail.
-        const float VelocityLength = GetOwningComponent().GetPhysicsLinearVelocity(NAME__ALSCharacterAnimInstance__root).Size();
-        FlailRate = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 1000.0), FVector2D(0.0f, 1.0), VelocityLength);
     }
 
     /** Foot IK */
@@ -983,9 +969,6 @@ class UALSCharacterAnim : UAnimInstance {
 
     UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
     protected bool IsInAir() const { return MovementState == EALSMovementState::InAir; }
-
-    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
-    protected bool IsRagdoll() const { return MovementState == EALSMovementState::Ragdoll; }
 
     UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
     protected bool IsGrounded() const { return MovementState == EALSMovementState::Grounded; }
