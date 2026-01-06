@@ -967,12 +967,6 @@ class UALSCharacterAnim : UAnimInstance {
     UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
     protected bool IsMovementActionNone() const { return MovementAction == EALSMovementAction::None; }
 
-    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
-    protected bool IsOverlayState(EALSOverlayState InState) { return OverlayState == InState; }
-
-    UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
-    protected bool IsNotOverlayState(EALSOverlayState InState) { return OverlayState != InState; }
-
     //// Anim notify
 
     /// Additive Transitions
