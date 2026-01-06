@@ -6,7 +6,7 @@ class ULocomotionSystemComponent : UActorComponent {
 
     // TODO: private set all
     private UMantleComponent MantleComponent;
-    UHeldObjectComponent HeldObjectComponent;
+    UOverlayComponent HeldObjectComponent;
     URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
     UALSMovementComponent CharacterMovementComp;
@@ -25,7 +25,7 @@ class ULocomotionSystemComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        HeldObjectComponent = UHeldObjectComponent::Get(GetOwner());
+        HeldObjectComponent = UOverlayComponent::Get(GetOwner());
         if (HeldObjectComponent.isValid()) {
             HeldObjectComponent.InitComponent();
         }

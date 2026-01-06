@@ -1,9 +1,9 @@
 UCLASS(Abstract)
 class UOverlayBaseAnim : UALSCharacterLinkedAnim {
-    private UHeldObjectComponent HeldObjectComponent;
+    private UOverlayComponent HeldObjectComponent;
 
     UFUNCTION(BlueprintOverride)
     protected void BlueprintBeginPlay() { //
-        HeldObjectComponent = UHeldObjectComponent::Get(GetOwningActor());
+        HeldObjectComponent = UOverlayComponent::Get(GetOwningActor());
     }
 }

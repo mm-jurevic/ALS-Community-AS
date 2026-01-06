@@ -13,7 +13,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     // -------------------- Variables --------------------
 
-    private TWeakObjectPtr<UHeldObjectComponent> HeldObjectComponent;
+    private TWeakObjectPtr<UOverlayComponent> HeldObjectComponent;
     private TWeakObjectPtr<AALSCameraManagerAS> CameraManager;
     private TArray<FOverlayStateButtonParams> OverlayStateButtons;
     private EALSOverlayState CurrentOverlayState;
@@ -29,7 +29,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
         if (Controller.isNotValid())
             return;
 
-        HeldObjectComponent = UHeldObjectComponent::Get(Controller.ControlledPawn);
+        HeldObjectComponent = UOverlayComponent::Get(Controller.ControlledPawn);
         CameraManager = Controller.CameraManager;
         CurrentOverlayState = HeldObjectComponent.IsValid() ? HeldObjectComponent.Get().OverlayState : EALSOverlayState::Default;
 

@@ -1,4 +1,4 @@
-class UHeldObjectComponent : UActorComponent {
+class UOverlayComponent : UActorComponent {
 
     access PrivateSet = private, *(readonly);
 
