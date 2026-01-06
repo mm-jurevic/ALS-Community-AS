@@ -7,6 +7,7 @@ class UHeldObjectComponent : USceneComponent {
     UPROPERTY() TSubclassOf<UDefaultOverlayAnim> DefaultAnimClass;
     UPROPERTY() TSubclassOf<UPistol2HOverlayAnim> Pistol2HAnimClass;
     UPROPERTY() TSubclassOf<UPistol1HOverlayAnim> Pistol1HAnimClass;
+    UPROPERTY() TSubclassOf<URifleOverlayAnim> RifleAnimClass;
 
     UPROPERTY() USkeletalMesh RifleMesh;
     UPROPERTY() USkeletalMesh PistolMesh;
@@ -62,6 +63,9 @@ class UHeldObjectComponent : USceneComponent {
             break;
         case EALSOverlayState::PistolTwoHanded:
             OverlayAnimClass = Pistol2HAnimClass;
+            break;
+        case EALSOverlayState::Rifle:
+            OverlayAnimClass = RifleAnimClass;
             break;
         default:
             OverlayAnimClass = DefaultAnimClass;

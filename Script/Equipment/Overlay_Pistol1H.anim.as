@@ -12,11 +12,13 @@ class UPistol1HOverlayAnim : UOverlayBaseAnim {
     // -------------------- Functions --------------------
 
     /* Pistol 1H Transition Relaxed->Ready */
-    UFUNCTION() protected void AnimNotify_Pistol_1H_Relaxed_To_Ready() {
+    UFUNCTION()
+    protected void AnimNotify_Pistol_1H_Relaxed_To_Ready() {
         Parent.PlayTransitionChecked(Animation = Pistol_1H_Relaxed_To_Ready, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.75, StartTime = 0.3);
     }
     /* Pistol 1H Transition Ready->Relaxed */
-    UFUNCTION() protected void AnimNotify_Pistol_1H_Ready_To_Relaxed() {
+    UFUNCTION()
+    protected void AnimNotify_Pistol_1H_Ready_To_Relaxed() {
         Parent.PlayTransitionChecked(Animation = Pistol_1H_Ready_To_Relaxed, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.3);
     }
 }
