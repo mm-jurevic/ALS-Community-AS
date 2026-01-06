@@ -88,7 +88,7 @@ class UDebugComponent : UActorComponent {
             if (bRandomRotationMode) {
                 OwnerCharacter.LocomotionSystemComp.SetRotationMode(EALSRotationMode(Math::RandRange(0, int(EALSRotationMode::Aiming))));
             }
-            if (bRandomOverlayMode) {
+            if (bRandomOverlayMode && OwnerCharacter.LocomotionSystemComp.HeldObjectComponent.isValid()) {
                 OwnerCharacter.LocomotionSystemComp.HeldObjectComponent.SetOverlayState(EALSOverlayState(Math::RandRange(0, int(EALSOverlayState::Barrel))));
             }
         }
@@ -420,6 +420,11 @@ class UDebugComponent : UActorComponent {
         auto Controller = Cast<AALSPlayerController>(OwnerCharacter.Controller);
         if (Controller.isNotValid())
             return;
+
+        if (OwnerCharacter.LocomotionSystemComp.HeldObjectComponent.isNotValid()) {
+            if (bValue) Print("[DebugComponent::OpenOverlayMenu] `HeldObjectComponent` not found", 3, FLinearColor::DPink);
+            return;
+        }
 
         bOverlayMenuOpen = bValue;
         Gameplay::PlaySound2D(ClickSound, 1.25, 1, 0.2);

@@ -26,7 +26,9 @@ class ULocomotionSystemComponent : UActorComponent {
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
         HeldObjectComponent = UHeldObjectComponent::Get(GetOwner());
-        HeldObjectComponent.InitComponent();
+        if (HeldObjectComponent.isValid()) {
+            HeldObjectComponent.InitComponent();
+        }
 
         MantleComponent = UMantleComponent::Get(GetOwner());
         RagdollComponent = URagdollComponent::Get(GetOwner());

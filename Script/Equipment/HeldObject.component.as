@@ -1,4 +1,4 @@
-class UHeldObjectComponent : USceneComponent {
+class UHeldObjectComponent : UActorComponent {
 
     access PrivateSet = private, *(readonly);
 
@@ -36,6 +36,7 @@ class UHeldObjectComponent : USceneComponent {
 
     int32 OverlayOverrideState = 0;
 
+    private USceneComponent HeldObjectRootComponent;
     private USkeletalMeshComponent ObjectSkeletalMesh;
     private UStaticMeshComponent ObjectStaticMesh;
 
@@ -47,10 +48,13 @@ class UHeldObjectComponent : USceneComponent {
 
     void InitComponent() {
         OwnerCharacter = Cast<ACharacter>(GetOwner());
+        HeldObjectRootComponent = USceneComponent::Create(GetOwner());
         ObjectSkeletalMesh = USkeletalMeshComponent::Create(GetOwner());
-        ObjectSkeletalMesh.AttachToComponent(this);
         ObjectStaticMesh = UStaticMeshComponent::Create(GetOwner());
-        ObjectStaticMesh.AttachToComponent(this);
+
+        HeldObjectRootComponent.AttachToComponent(OwnerCharacter.Mesh);
+        ObjectSkeletalMesh.AttachToComponent(HeldObjectRootComponent);
+        ObjectStaticMesh.AttachToComponent(HeldObjectRootComponent);
 
         SetOverlayState(OverlayState, true);
     }
@@ -179,8 +183,8 @@ class UHeldObjectComponent : USceneComponent {
             AttachBone = n"VB RHS_ik_hand_gun";
         }
 
-        this.AttachToComponent(OwnerCharacter.Mesh, AttachBone, EAttachmentRule::SnapToTarget);
-        this.SetRelativeLocation(Offset);
+        HeldObjectRootComponent.AttachToComponent(OwnerCharacter.Mesh, AttachBone, EAttachmentRule::SnapToTarget);
+        HeldObjectRootComponent.SetRelativeLocation(Offset);
     }
 
     void SetOverlayState(EALSOverlayState NewState, bool bForce = false) {
