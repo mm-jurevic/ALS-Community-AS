@@ -170,6 +170,13 @@ class AALSPlayerController : APlayerController {
     }
 
     UFUNCTION()
+    void RollAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
+        if (Locomotion.isValid()) {
+            Locomotion.RollAction();
+        }
+    }
+
+    UFUNCTION()
     void WalkAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
         if (Value.Get()) {
             Locomotion.WalkAction();

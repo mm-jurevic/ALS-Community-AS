@@ -16,9 +16,6 @@ class ULocomotionSystemComponent : UActorComponent {
 
     FEvent_OnJumped OnJumpedDelegate;
 
-    /** Last time the 'first' crouch/roll button is pressed */
-    private float LastStanceInputTime = 0.0;
-
     default bReplicates = true;
 
     // -------------------- Functions --------------------
@@ -78,9 +75,7 @@ class ULocomotionSystemComponent : UActorComponent {
         CharacterMovementComp.SetMovementAction(CharacterMovementComp.MovementAction, true);
     }
 
-    EALSViewMode GetViewMode() const { //
-        return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson;
-    }
+    EALSViewMode GetViewMode() const { return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson; }
 
     EMovementMode GetMovementMode() const { return CharacterMovementComp.MovementMode; }
     void SetMovementMode(EMovementMode Mode) const { CharacterMovementComp.SetMovementMode(Mode); }
@@ -250,27 +245,8 @@ class ULocomotionSystemComponent : UActorComponent {
     }
 
     void StanceAction() {
-        // Stance Action: Press "Stance Action" to toggle Standing / Crouching, double tap to Roll.
-
         if (CharacterMovementComp.MovementAction != EALSMovementAction::None)
             return;
-
-        if (RollComponent.isValid()) {
-            const float PrevStanceInputTime = LastStanceInputTime;
-            LastStanceInputTime = World.GetTimeSeconds();
-
-            if (LastStanceInputTime - PrevStanceInputTime <= RollComponent.RollDoubleTapTimeout) {
-                RollComponent.Roll(1.15);
-
-                if (CharacterMovementComp.Stance == EALSStance::Standing) {
-                    CharacterMovementComp.SetDesiredStance(EALSStance::Crouching);
-                } else if (CharacterMovementComp.Stance == EALSStance::Crouching) {
-                    CharacterMovementComp.SetDesiredStance(EALSStance::Standing);
-                }
-
-                return;
-            }
-        }
 
         if (CharacterMovementComp.MovementState == EALSMovementState::Grounded) {
             if (CharacterMovementComp.Stance == EALSStance::Standing) {
@@ -281,6 +257,12 @@ class ULocomotionSystemComponent : UActorComponent {
                 CharacterMovementComp.SetDesiredStance(EALSStance::Standing);
                 OwnerCharacter.UnCrouch();
             }
+        }
+    }
+
+    void RollAction() {
+        if (RollComponent.isValid()) {
+            RollComponent.Roll(1.15);
         }
     }
 
