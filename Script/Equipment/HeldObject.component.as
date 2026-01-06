@@ -4,11 +4,12 @@ class UHeldObjectComponent : USceneComponent {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY() TSubclassOf<UDefaultOverlayAnim> DefaultAnimClass;
-    UPROPERTY() TSubclassOf<UPistol2HOverlayAnim> Pistol2HAnimClass;
-    UPROPERTY() TSubclassOf<UPistol1HOverlayAnim> Pistol1HAnimClass;
-    UPROPERTY() TSubclassOf<URifleOverlayAnim> RifleAnimClass;
+    UPROPERTY() TSubclassOf<UDefaultOverlayAnim> DefaultOverlayAnimClass;
+    UPROPERTY() TSubclassOf<UPistol2HOverlayAnim> Pistol2HOverlayAnimClass;
+    UPROPERTY() TSubclassOf<UPistol1HOverlayAnim> Pistol1HOverlayAnimClass;
+    UPROPERTY() TSubclassOf<URifleOverlayAnim> RifleOverlayAnimClass;
     UPROPERTY() TSubclassOf<UBowOverlayAnim> BowOverlayAnimClass;
+    UPROPERTY() TSubclassOf<UTorchOverlayAnim> TorchOverlayAnimClass;
 
     UPROPERTY() USkeletalMesh RifleMesh;
     UPROPERTY() USkeletalMesh PistolMesh;
@@ -60,19 +61,22 @@ class UHeldObjectComponent : USceneComponent {
         TSubclassOf<UOverlayBaseAnim> OverlayAnimClass;
         switch (OverlayState) {
         case EALSOverlayState::PistolOneHanded:
-            OverlayAnimClass = Pistol1HAnimClass;
+            OverlayAnimClass = Pistol1HOverlayAnimClass;
             break;
         case EALSOverlayState::PistolTwoHanded:
-            OverlayAnimClass = Pistol2HAnimClass;
+            OverlayAnimClass = Pistol2HOverlayAnimClass;
             break;
         case EALSOverlayState::Rifle:
-            OverlayAnimClass = RifleAnimClass;
+            OverlayAnimClass = RifleOverlayAnimClass;
             break;
         case EALSOverlayState::Bow:
             OverlayAnimClass = BowOverlayAnimClass;
             break;
+        case EALSOverlayState::Torch:
+            OverlayAnimClass = TorchOverlayAnimClass;
+            break;
         default:
-            OverlayAnimClass = DefaultAnimClass;
+            OverlayAnimClass = DefaultOverlayAnimClass;
         }
 
         OwnerCharacter.Mesh.LinkAnimClassLayers(OverlayAnimClass);
