@@ -14,6 +14,7 @@ class UHeldObjectComponent : USceneComponent {
     UPROPERTY() TSubclassOf<UBoxOverlayAnim> BoxOverlayAnimClass;
     UPROPERTY() TSubclassOf<UBarrelOverlayAnim> BarrelOverlayAnimClass;
     UPROPERTY() TSubclassOf<UMasculineOverlayAnim> MasculineOverlayAnimClass;
+    UPROPERTY() TSubclassOf<UFeminineOverlayAnim> FeminineOverlayAnimClass;
 
     UPROPERTY() USkeletalMesh RifleMesh;
     UPROPERTY() USkeletalMesh PistolMesh;
@@ -90,6 +91,9 @@ class UHeldObjectComponent : USceneComponent {
             break;
         case EALSOverlayState::Masculine:
             OverlayAnimClass = MasculineOverlayAnimClass;
+            break;
+        case EALSOverlayState::Feminine:
+            OverlayAnimClass = FeminineOverlayAnimClass;
             break;
         default:
             OverlayAnimClass = DefaultOverlayAnimClass;
