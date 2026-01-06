@@ -7,8 +7,8 @@ class ATempBaseCharacter : ACharacter {
     UPROPERTY(OverrideComponent = CharMoveComp)
     private UALSMovementComponent CharacterMovementComp;
 
-     UPROPERTY(DefaultComponent) ULocomotionSystemComponent LocomotionSystemComp;
-     default LocomotionSystemComp.CharacterMovementComp = CharacterMovementComp;
+    UPROPERTY(DefaultComponent) ULocomotionSystemComponent LocomotionSystemComp;
+    default LocomotionSystemComp.CharacterMovementComp = CharacterMovementComp;
 
     default bUseControllerRotationYaw = false;
     default bReplicates = true;

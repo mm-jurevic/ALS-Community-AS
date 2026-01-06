@@ -6,7 +6,7 @@ class ULocomotionSystemComponent : UActorComponent {
 
     // TODO: private set all
     private UMantleComponent MantleComponent;
-    UOverlayComponent HeldObjectComponent;
+    UOverlayComponent OverlayComponent;
     URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
     UALSMovementComponent CharacterMovementComp;
@@ -25,9 +25,9 @@ class ULocomotionSystemComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        HeldObjectComponent = UOverlayComponent::Get(GetOwner());
-        if (HeldObjectComponent.isValid()) {
-            HeldObjectComponent.InitComponent();
+        OverlayComponent = UOverlayComponent::Get(GetOwner());
+        if (OverlayComponent.isValid()) {
+            OverlayComponent.InitComponent();
         }
 
         MantleComponent = UMantleComponent::Get(GetOwner());
@@ -70,8 +70,8 @@ class ULocomotionSystemComponent : UActorComponent {
         CharacterMovementComp.SetStance(CharacterMovementComp.DesiredStance, true);
         CharacterMovementComp.SetRotationMode(CharacterMovementComp.DesiredRotationMode, true);
 
-        if (HeldObjectComponent.isValid()) {
-            HeldObjectComponent.SetOverlayState(HeldObjectComponent.OverlayState, true);
+        if (OverlayComponent.isValid()) {
+            OverlayComponent.SetOverlayState(OverlayComponent.OverlayState, true);
         }
 
         CharacterMovementComp.SetMovementState(CharacterMovementComp.MovementState, true);
@@ -110,17 +110,17 @@ class ULocomotionSystemComponent : UActorComponent {
 
     EALSGroundedEntryState GetGroundedEntryState() const { return CharacterMovementComp.GroundedEntryState; }
 
-    EALSOverlayState GetOverlayState() const { return HeldObjectComponent.isValid() ? HeldObjectComponent.OverlayState : EALSOverlayState::Default; }
+    EALSOverlayState GetOverlayState() const { return OverlayComponent.isValid() ? OverlayComponent.OverlayState : EALSOverlayState::Default; }
     void SetOverlayState(EALSOverlayState NewState) {
-        if (HeldObjectComponent.isValid()) {
-            HeldObjectComponent.SetOverlayState(NewState);
+        if (OverlayComponent.isValid()) {
+            OverlayComponent.SetOverlayState(NewState);
         }
     }
 
-    int32 GetOverlayOverrideState() const { return HeldObjectComponent.isValid() ? HeldObjectComponent.OverlayOverrideState : 0; }
+    int32 GetOverlayOverrideState() const { return OverlayComponent.isValid() ? OverlayComponent.OverlayOverrideState : 0; }
     void SetOverlayOverrideState(int32 NewValue) {
-        if (HeldObjectComponent.isValid())
-            HeldObjectComponent.OverlayOverrideState = NewValue;
+        if (OverlayComponent.isValid())
+            OverlayComponent.OverlayOverrideState = NewValue;
     }
 
     void SetActorLocationAndTargetRotation(FVector NewLocation, FRotator NewRotation) {
@@ -345,8 +345,8 @@ class ULocomotionSystemComponent : UActorComponent {
 
     UFUNCTION()
     private void OnRagdollStart() {
-        if (HeldObjectComponent.isValid()) {
-            HeldObjectComponent.ClearHeldObject();
+        if (OverlayComponent.isValid()) {
+            OverlayComponent.ClearHeldObject();
         }
 
         if (MantleComponent.isValid()) {
@@ -356,13 +356,13 @@ class ULocomotionSystemComponent : UActorComponent {
 
     UFUNCTION()
     private void OnRagdollEnd() {
-        if (HeldObjectComponent.isValid()) {
-            HeldObjectComponent.UpdateHeldObject();
+        if (OverlayComponent.isValid()) {
+            OverlayComponent.UpdateHeldObject();
         }
     }
 
-    UFUNCTION() private void OnMantleStart() { HeldObjectComponent.ClearHeldObject(); }
-    UFUNCTION() private void OnMantleEnd() { HeldObjectComponent.UpdateHeldObject(); }
+    UFUNCTION() private void OnMantleStart() { OverlayComponent.ClearHeldObject(); }
+    UFUNCTION() private void OnMantleEnd() { OverlayComponent.UpdateHeldObject(); }
 
     UFUNCTION()
     private void OnViewModeChanged(EALSViewMode NewViewMode, EALSViewMode OldViewMode) {
