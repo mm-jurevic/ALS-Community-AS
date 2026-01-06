@@ -49,7 +49,7 @@ class UOverlayComponent : UActorComponent {
     }
 
     private void UpdateOverlayLinkedAnimation() {
-        TSubclassOf<UOverlayBaseAnim> OverlayAnimClass;
+        TSubclassOf<UALSCharacterLinkedAnim> OverlayAnimClass;
 
         FOverlayDataTableRow Row;
         if (OverlayData.FindRow(OverlayState::Name(OverlayState), Row)) {

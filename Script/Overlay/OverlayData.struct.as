@@ -1,5 +1,5 @@
 struct FOverlayDataTableRow {
-    UPROPERTY() TSubclassOf<UOverlayBaseAnim> AnimClass;
+    UPROPERTY() TSubclassOf<UALSCharacterLinkedAnim> AnimClass;
     UPROPERTY() USkeletalMesh ObjectSkeletalMesh;
     UPROPERTY() UStaticMesh ObjectStaticMesh;
     UPROPERTY() UClass ObjectAnimation;
