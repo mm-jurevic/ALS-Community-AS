@@ -1,40 +1,18 @@
 class UOverlayComponent : UActorComponent {
 
-    access PrivateSet = private, *(readonly);
+    access PrivateLocomotion = private, ULocomotionSystemComponent;
 
     // -------------------- Properties --------------------
 
-    UPROPERTY() TSubclassOf<UDefaultOverlayAnim> DefaultOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UPistol2HOverlayAnim> Pistol2HOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UPistol1HOverlayAnim> Pistol1HOverlayAnimClass;
-    UPROPERTY() TSubclassOf<URifleOverlayAnim> RifleOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UBowOverlayAnim> BowOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UTorchOverlayAnim> TorchOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UBinocularsOverlayAnim> BinocularsOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UBoxOverlayAnim> BoxOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UBarrelOverlayAnim> BarrelOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UMasculineOverlayAnim> MasculineOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UFeminineOverlayAnim> FeminineOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UHandsTiedOverlayAnim> HandsTiedOverlayAnimClass;
-    UPROPERTY() TSubclassOf<UInjuredOverlayAnim> InjuredOverlayAnimClass;
-
-    UPROPERTY() USkeletalMesh RifleMesh;
-    UPROPERTY() USkeletalMesh PistolMesh;
-    UPROPERTY() USkeletalMesh BowMesh;
-
-    UPROPERTY() UStaticMesh TorchMesh;
-    UPROPERTY() UStaticMesh BinocularsMesh;
-    UPROPERTY() UStaticMesh BoxMesh;
-    UPROPERTY() UStaticMesh BarrelMesh;
-
-    UPROPERTY() TSubclassOf<UBowAnim> BowAnimClass;
+    UPROPERTY(meta = (RequiredAssetDataTags = "RowStructure=/Script/Angelscript.OverlayDataTableRow"))
+    private UDataTable OverlayData;
 
     // -------------------- Variables --------------------
 
-    UPROPERTY(Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_OverlayState, Category = "ALS|State Values")
-    access: PrivateSet EALSOverlayState OverlayState = EALSOverlayState::Default;
+    UPROPERTY(Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_OverlayState)
+    access:PrivateLocomotion EALSOverlayState OverlayState = EALSOverlayState::Default;
 
-    int32 OverlayOverrideState = 0;
+    access:PrivateLocomotion int32 OverlayOverrideState = 0;
 
     private USceneComponent HeldObjectRootComponent;
     private USkeletalMeshComponent ObjectSkeletalMesh;
@@ -46,7 +24,7 @@ class UOverlayComponent : UActorComponent {
 
     // -------------------- Functions --------------------
 
-    void InitComponent() {
+    access:PrivateLocomotion void InitComponent() {
         OwnerCharacter = Cast<ACharacter>(GetOwner());
         HeldObjectRootComponent = USceneComponent::Create(GetOwner());
         ObjectSkeletalMesh = USkeletalMeshComponent::Create(GetOwner());
@@ -60,102 +38,46 @@ class UOverlayComponent : UActorComponent {
     }
 
     UFUNCTION(BlueprintOverride)
-    void Tick(float DeltaSeconds) { UpdateHeldObjectAnimations(); }
+    protected void Tick(float DeltaSeconds) { //
+        UpdateHeldObjectAnimations();
+    }
 
-    void ClearHeldObject() {
+    access:PrivateLocomotion void ClearHeldObject() {
         ObjectStaticMesh.SetStaticMesh(nullptr);
         ObjectSkeletalMesh.SetSkeletalMeshAsset(nullptr);
         ObjectSkeletalMesh.SetAnimInstanceClass(nullptr);
     }
 
-    void UpdateOverlayLinkedAnimation() {
+    private void UpdateOverlayLinkedAnimation() {
         TSubclassOf<UOverlayBaseAnim> OverlayAnimClass;
-        switch (OverlayState) {
-        case EALSOverlayState::PistolOneHanded:
-            OverlayAnimClass = Pistol1HOverlayAnimClass;
-            break;
-        case EALSOverlayState::PistolTwoHanded:
-            OverlayAnimClass = Pistol2HOverlayAnimClass;
-            break;
-        case EALSOverlayState::Rifle:
-            OverlayAnimClass = RifleOverlayAnimClass;
-            break;
-        case EALSOverlayState::Bow:
-            OverlayAnimClass = BowOverlayAnimClass;
-            break;
-        case EALSOverlayState::Torch:
-            OverlayAnimClass = TorchOverlayAnimClass;
-            break;
-        case EALSOverlayState::Binoculars:
-            OverlayAnimClass = BinocularsOverlayAnimClass;
-            break;
-        case EALSOverlayState::Box:
-            OverlayAnimClass = BoxOverlayAnimClass;
-            break;
-        case EALSOverlayState::Barrel:
-            OverlayAnimClass = BarrelOverlayAnimClass;
-            break;
-        case EALSOverlayState::Masculine:
-            OverlayAnimClass = MasculineOverlayAnimClass;
-            break;
-        case EALSOverlayState::Feminine:
-            OverlayAnimClass = FeminineOverlayAnimClass;
-            break;
-        case EALSOverlayState::HandsTied:
-            OverlayAnimClass = HandsTiedOverlayAnimClass;
-            break;
-        case EALSOverlayState::Injured:
-            OverlayAnimClass = InjuredOverlayAnimClass;
-            break;
-        default:
-            OverlayAnimClass = DefaultOverlayAnimClass;
+
+        FOverlayDataTableRow Row;
+        if (OverlayData.FindRow(OverlayState::Name(OverlayState), Row)) {
+            OverlayAnimClass = Row.AnimClass;
         }
 
         OwnerCharacter.Mesh.LinkAnimClassLayers(OverlayAnimClass);
     }
 
-    void UpdateHeldObject() {
-        switch (OverlayState) {
-        case EALSOverlayState::Default:
-        case EALSOverlayState::Masculine:
-        case EALSOverlayState::Feminine:
-        case EALSOverlayState::Injured:
-        case EALSOverlayState::HandsTied:
-            ClearHeldObject();
-            break;
+    access:PrivateLocomotion void UpdateHeldObject() {
+        USkeletalMesh SkeletalMesh;
+        UStaticMesh StaticMesh;
+        UClass ObjectAnimationClass;
+        bool bLeftHand = false;
 
-        case EALSOverlayState::Rifle:
-            AttachToHand(NewSkeletalMesh = RifleMesh);
-            break;
-
-        case EALSOverlayState::PistolOneHanded:
-        case EALSOverlayState::PistolTwoHanded:
-            AttachToHand(NewSkeletalMesh = PistolMesh);
-            break;
-
-        case EALSOverlayState::Bow:
-            AttachToHand(NewSkeletalMesh = BowMesh, NewAnimClass = BowAnimClass, bLeftHand = true);
-            break;
-
-        case EALSOverlayState::Torch:
-            AttachToHand(NewStaticMesh = TorchMesh, bLeftHand = true);
-            break;
-
-        case EALSOverlayState::Binoculars:
-            AttachToHand(NewStaticMesh = BinocularsMesh);
-            break;
-
-        case EALSOverlayState::Box:
-            AttachToHand(NewStaticMesh = BoxMesh);
-            break;
-
-        case EALSOverlayState::Barrel:
-            AttachToHand(NewStaticMesh = BarrelMesh, bLeftHand = true);
-            break;
+        FOverlayDataTableRow Row;
+        if (OverlayData.FindRow(OverlayState::Name(OverlayState), Row)) {
+            SkeletalMesh = Row.ObjectSkeletalMesh;
+            StaticMesh = Row.ObjectStaticMesh;
+            bLeftHand = Row.bLeftHand;
+            ObjectAnimationClass = Row.AnimClass;
         }
+
+        ClearHeldObject();
+        AttachToHand(StaticMesh, SkeletalMesh, ObjectAnimationClass, bLeftHand);
     }
 
-    void UpdateHeldObjectAnimations() {
+    private void UpdateHeldObjectAnimations() {
         if (OverlayState == EALSOverlayState::Bow) {
             auto BowAnim = Cast<UBowAnim>(ObjectSkeletalMesh.GetAnimInstance());
             if (BowAnim.isValid()) {
@@ -164,9 +86,7 @@ class UOverlayComponent : UActorComponent {
         }
     }
 
-    void AttachToHand(UStaticMesh NewStaticMesh = nullptr, USkeletalMesh NewSkeletalMesh = nullptr, UClass NewAnimClass = nullptr, bool bLeftHand = false, FVector Offset = FVector::ZeroVector) {
-        ClearHeldObject();
-
+    private void AttachToHand(UStaticMesh NewStaticMesh = nullptr, USkeletalMesh NewSkeletalMesh = nullptr, UClass NewAnimClass = nullptr, bool bLeftHand = false, FVector Offset = FVector::ZeroVector) {
         if (NewStaticMesh.isValid()) {
             ObjectStaticMesh.SetStaticMesh(NewStaticMesh);
         } else if (NewSkeletalMesh.isValid()) {
@@ -187,7 +107,7 @@ class UOverlayComponent : UActorComponent {
         HeldObjectRootComponent.SetRelativeLocation(Offset);
     }
 
-    void SetOverlayState(EALSOverlayState NewState, bool bForce = false) {
+    access:PrivateLocomotion void SetOverlayState(EALSOverlayState NewState, bool bForce = false) {
         if (bForce || OverlayState != NewState) {
             const EALSOverlayState Prev = OverlayState;
             OverlayState = NewState;
@@ -199,14 +119,14 @@ class UOverlayComponent : UActorComponent {
         }
     }
 
-    UFUNCTION(Server)
-    void Server_SetOverlayState(EALSOverlayState NewState, bool bForce) { SetOverlayState(NewState, bForce); }
-
-    protected void OnOverlayStateChanged(EALSOverlayState PreviousState) {
+    private void OnOverlayStateChanged(EALSOverlayState PreviousState) {
         UpdateOverlayLinkedAnimation();
         UpdateHeldObject();
     }
 
+    UFUNCTION(Server)
+    private void Server_SetOverlayState(EALSOverlayState NewState, bool bForce) { SetOverlayState(NewState, bForce); }
+
     UFUNCTION()
-    protected void OnRep_OverlayState(EALSOverlayState PrevOverlayState) { OnOverlayStateChanged(PrevOverlayState); }
+    private void OnRep_OverlayState(EALSOverlayState PrevOverlayState) { OnOverlayStateChanged(PrevOverlayState); }
 }

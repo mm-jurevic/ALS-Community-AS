@@ -88,8 +88,8 @@ class UDebugComponent : UActorComponent {
             if (bRandomRotationMode) {
                 OwnerCharacter.LocomotionSystemComp.SetRotationMode(EALSRotationMode(Math::RandRange(0, int(EALSRotationMode::Aiming))));
             }
-            if (bRandomOverlayMode && OwnerCharacter.LocomotionSystemComp.HeldObjectComponent.isValid()) {
-                OwnerCharacter.LocomotionSystemComp.HeldObjectComponent.SetOverlayState(EALSOverlayState(Math::RandRange(0, int(EALSOverlayState::Barrel))));
+            if (bRandomOverlayMode) {
+                OwnerCharacter.LocomotionSystemComp.SetOverlayState(EALSOverlayState(Math::RandRange(0, int(EALSOverlayState::Barrel))));
             }
         }
     }

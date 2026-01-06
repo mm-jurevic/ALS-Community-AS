@@ -22,6 +22,7 @@ namespace OverlayState {
     TArray<EALSOverlayState> Entries() { return Helper.Entries(); }
     const FText LocalizedName(EALSOverlayState EnumEntry) { return Helper.LocalizedName(EnumEntry); }
     const FString NameStr(const EALSOverlayState EnumEntry) { return Helper.NameStr(EnumEntry); }
+    const FName Name(const EALSOverlayState EnumEntry) { return Helper.Name(EnumEntry); }
     const FText GetDisplayNameTextByValue(int Value) { return Helper.GetDisplayNameTextByValue(Value); }
     const FText GetDisplayNameTextByIndex(int Value) { return Helper.GetDisplayNameTextByIndex(Value); }
 
@@ -38,6 +39,7 @@ namespace OverlayState {
         TArray<EALSOverlayState> Entries() const { return EntriesList; }
         const FText LocalizedName(const EALSOverlayState EnumEntry) const { return GetDisplayNameTextByIndex(EnumClass.GetIndexByNameString(NameStr(EnumEntry))); }
         const FString NameStr(const EALSOverlayState EnumEntry) const { return f"{EnumEntry :n}"; }
+        const FName Name(const EALSOverlayState EnumEntry) const { return FName(NameStr(EnumEntry)); }
         const FText GetDisplayNameTextByValue(int Value) const { return EnumClass.GetDisplayNameTextByValue(Value); }
         const FText GetDisplayNameTextByIndex(int Index) const { return EnumClass.GetDisplayNameTextByIndex(Index); }
 

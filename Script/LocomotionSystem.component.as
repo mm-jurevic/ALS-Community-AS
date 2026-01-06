@@ -111,7 +111,17 @@ class ULocomotionSystemComponent : UActorComponent {
     EALSGroundedEntryState GetGroundedEntryState() const { return CharacterMovementComp.GroundedEntryState; }
 
     EALSOverlayState GetOverlayState() const { return HeldObjectComponent.isValid() ? HeldObjectComponent.OverlayState : EALSOverlayState::Default; }
+    void SetOverlayState(EALSOverlayState NewState) {
+        if (HeldObjectComponent.isValid()) {
+            HeldObjectComponent.SetOverlayState(NewState);
+        }
+    }
+
     int32 GetOverlayOverrideState() const { return HeldObjectComponent.isValid() ? HeldObjectComponent.OverlayOverrideState : 0; }
+    void SetOverlayOverrideState(int32 NewValue) {
+        if (HeldObjectComponent.isValid())
+            HeldObjectComponent.OverlayOverrideState = NewValue;
+    }
 
     void SetActorLocationAndTargetRotation(FVector NewLocation, FRotator NewRotation) {
         OwnerCharacter.SetActorLocationAndRotation(NewLocation, NewRotation);

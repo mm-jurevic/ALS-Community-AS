@@ -13,7 +13,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     // -------------------- Variables --------------------
 
-    private TWeakObjectPtr<UOverlayComponent> HeldObjectComponent;
+    private TWeakObjectPtr<ULocomotionSystemComponent> LocomotionComponent;
     private TWeakObjectPtr<AALSCameraManagerAS> CameraManager;
     private TArray<FOverlayStateButtonParams> OverlayStateButtons;
     private EALSOverlayState CurrentOverlayState;
@@ -29,9 +29,9 @@ class UOverlayStateSwitcherWidget : UUserWidget {
         if (Controller.isNotValid())
             return;
 
-        HeldObjectComponent = UOverlayComponent::Get(Controller.ControlledPawn);
+        LocomotionComponent = ULocomotionSystemComponent::Get(Controller.ControlledPawn);
         CameraManager = Controller.CameraManager;
-        CurrentOverlayState = HeldObjectComponent.IsValid() ? HeldObjectComponent.Get().OverlayState : EALSOverlayState::Default;
+        CurrentOverlayState = LocomotionComponent.IsValid() ? LocomotionComponent.Get().GetOverlayState() : EALSOverlayState::Default;
 
         CreateButtons();
         UpdateButtonFocus();
@@ -47,8 +47,8 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     }
 
     void SelectOverlayState() {
-        if (HeldObjectComponent.IsValid()) {
-            HeldObjectComponent.Get().SetOverlayState(CurrentOverlayState, false);
+        if (LocomotionComponent.IsValid()) {
+            LocomotionComponent.Get().SetOverlayState(CurrentOverlayState);
         }
     }
 
