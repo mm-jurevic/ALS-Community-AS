@@ -30,6 +30,7 @@ class UDebugComponent : UActorComponent {
     // -------------------- Variables --------------------
 
     private ATempBaseCharacter OwnerCharacter;
+    private ULocomotionSystemComponent LocomotionComponent;
     private TArray<ATempBaseCharacter> AvailableDebugCharacters;
     private ATempBaseCharacter DebugFocusCharacter;
 
@@ -80,16 +81,17 @@ class UDebugComponent : UActorComponent {
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
         OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+        LocomotionComponent = ULocomotionSystemComponent::Get(GetOwner());
         DebugFocusCharacter = OwnerCharacter;
         if (OwnerCharacter.isValid()) {
             SetDynamicMaterials();
             SetResetColors();
 
             if (bRandomRotationMode) {
-                OwnerCharacter.LocomotionSystemComp.SetRotationMode(EALSRotationMode(Math::RandRange(0, int(EALSRotationMode::Aiming))));
+                LocomotionComponent.SetRotationMode(EALSRotationMode(Math::RandRange(0, int(EALSRotationMode::Aiming))));
             }
             if (bRandomOverlayMode) {
-                OwnerCharacter.LocomotionSystemComp.SetOverlayState(EALSOverlayState(Math::RandRange(0, int(EALSOverlayState::Barrel))));
+                LocomotionComponent.SetOverlayState(EALSOverlayState(Math::RandRange(0, int(EALSOverlayState::Barrel))));
             }
         }
     }
@@ -185,7 +187,7 @@ class UDebugComponent : UActorComponent {
 
         auto Loc = OwnerCharacter.ActorLocation;
         auto CapHalfHeight = OwnerCharacter.CapsuleComponent.ScaledCapsuleHalfHeight;
-        auto VelRotXVec = OwnerCharacter.LocomotionSystemComp.GetLastVelocityRotation().getRotationXVector();
+        auto VelRotXVec = LocomotionComponent.GetLastVelocityRotation().getRotationXVector();
         auto LineStart = Loc - FVector(0, 0, CapHalfHeight);
 
         { // Velocity arrow
@@ -219,7 +221,7 @@ class UDebugComponent : UActorComponent {
             System::DrawDebugArrow(LineStart, LineEnd, 50, Color, 0, 3);
         }
         { // Target Rotation arrow
-            auto LineEnd = LineStart + OwnerCharacter.LocomotionSystemComp.GetTargetRotation().getRotationXVector().NormalUnsafe() * 50;
+            auto LineEnd = LineStart + LocomotionComponent.GetTargetRotation().getRotationXVector().NormalUnsafe() * 50;
             System::DrawDebugArrow(LineStart, LineEnd, 50, FLinearColor(0, 0.333, 1, 1), 0, 3);
         }
         { // Aiming Rotation cone
@@ -421,7 +423,7 @@ class UDebugComponent : UActorComponent {
         if (Controller.isNotValid())
             return;
 
-        if (!OwnerCharacter.LocomotionSystemComp.HasOverlayComponent()) {
+        if (!LocomotionComponent.HasOverlayComponent()) {
             if (bValue)
                 Print("[DebugComponent::OpenOverlayMenu] `OverlayComponent` not found", 3, FLinearColor::DPink);
             return;
