@@ -34,7 +34,7 @@ class URagdollComponent : UActorComponent {
     UPROPERTY(NotVisible, Replicated)
     private FVector TargetRagdollLocation = FVector::ZeroVector;
 
-    private ATempBaseCharacter OwnerCharacter;
+    private ACharacter OwnerCharacter;
     private UDebugComponent DebugComponent;
     private ULocomotionSystemComponent LocomotionComponent;
     private URagdollAssetResolver AssetResolver = nullptr;
@@ -56,7 +56,7 @@ class URagdollComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     protected void BeginPlay() {
-        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+        OwnerCharacter = Cast<ACharacter>(GetOwner());
         DebugComponent = UDebugComponent::Get(GetOwner());
         LocomotionComponent = ULocomotionSystemComponent::Get(OwnerCharacter);
         AssetResolver = NewObject(this, AssetResolverClass);

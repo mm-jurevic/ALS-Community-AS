@@ -11,7 +11,7 @@ class AALSPlayerController : APlayerController {
 
     // -------------------- Variables --------------------
 
-    ATempBaseCharacter PossessedCharacter;
+    ACharacter PossessedCharacter;
     AALSCameraManagerAS CameraManager;
 
     private UEnhancedInputComponent InputComponent;
@@ -21,12 +21,12 @@ class AALSPlayerController : APlayerController {
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
-    void ReceivePossess(APawn PossessedPawn) { PossessedCharacter = Cast<ATempBaseCharacter>(PossessedPawn); }
+    void ReceivePossess(APawn PossessedPawn) { PossessedCharacter = Cast<ACharacter>(PossessedPawn); }
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
         if (IsLocalController()) {
-            PossessedCharacter = Cast<ATempBaseCharacter>(GetControlledPawn());
+            PossessedCharacter = Cast<ACharacter>(GetControlledPawn());
             CameraManager = Cast<AALSCameraManagerAS>(PlayerCameraManager);
             DebugComp = UDebugComponent::Get(PossessedCharacter);
             Locomotion = ULocomotionSystemComponent::Get(PossessedCharacter);

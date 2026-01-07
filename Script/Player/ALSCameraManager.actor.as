@@ -70,7 +70,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
 
     // ---------------- Functions ------------------------
 
-    access:Internal void OnPossess(ATempBaseCharacter NewCharacter) {
+    access:Internal void OnPossess(ACharacter NewCharacter) {
         // Set "Controlled Pawn" when Player Controller Possesses new character. (called from Player Controller)
         check(NewCharacter.isValid(), "NewCharacter invalid");
 
