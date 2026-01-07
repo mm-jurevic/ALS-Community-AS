@@ -1,7 +1,8 @@
 class UOverlayComponent : UActorComponent {
 
-    default bReplicates = true;
     access Internal = private, ULocomotionSystemComponent;
+
+    default bReplicates = true;
 
     // -------------------- Properties --------------------
 

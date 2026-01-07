@@ -1,5 +1,7 @@
 class ULocomotionSystemComponent : UActorComponent {
 
+    access Internal = private, ATempBaseCharacter, AALSPlayerController;
+
     default bReplicates = true;
 
     private UMantleComponent MantleComponent;
@@ -12,7 +14,7 @@ class ULocomotionSystemComponent : UActorComponent {
     private AALSCameraManagerAS CameraManager;
 
     UFUNCTION(BlueprintOverride)
-    void BeginPlay() {
+    protected void BeginPlay() {
         OverlayComponent = UOverlayComponent::Get(GetOwner());
         MantleComponent = UMantleComponent::Get(GetOwner());
         RagdollComponent = URagdollComponent::Get(GetOwner());
@@ -61,6 +63,8 @@ class ULocomotionSystemComponent : UActorComponent {
         CharacterMovementComp.SetMovementState(CharacterMovementComp.MovementState, true);
         CharacterMovementComp.SetMovementAction(CharacterMovementComp.MovementAction, true);
     }
+
+    // ---------------- Getters & Setters ------------------------
 
     EALSViewMode GetViewMode() const property { return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson; }
 
@@ -114,32 +118,9 @@ class ULocomotionSystemComponent : UActorComponent {
 
     bool IsWalkable(FHitResult Hit) const { return CharacterMovementComp.IsWalkable(Hit); }
 
-    bool CheckRagdollOnLand(float VelZ) {
-        if (RagdollComponent.isNotValid())
-            return false;
+    // ---------------- Actions ------------------------
 
-        bool bDoRagdoll = RagdollComponent.bRagdollOnLand && VelZ > RagdollComponent.RagdollOnLandVelocity;
-        if (bDoRagdoll) {
-            RagdollComponent.ReplicatedRagdollStart();
-        }
-
-        return bDoRagdoll;
-    }
-
-    bool CheckBreakfallOnLand(float VelZ) {
-        if (RollComponent.isNotValid())
-            return false;
-
-        bool bDoBreakfall = RollComponent.bBreakfallOnLand && VelZ > RollComponent.BreakfallOnLandVelocity;
-        if (bDoBreakfall) {
-            RollComponent.Roll(1.35);
-        }
-
-        return bDoBreakfall;
-    }
-
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void JumpAction(bool bValue) {
+    access:Internal void JumpAction(bool bValue) {
         if (bValue) {
             // Jump Action: Press "Jump Action" to end the ragdoll if ragdolling, stand up if crouching, or jump if standing.
             if (MantleComponent.isValid()) {
@@ -162,11 +143,9 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void SprintAction(bool bValue) { CharacterMovementComp.SetDesiredGait(bValue ? EALSGait::Sprinting : EALSGait::Running); }
+    access:Internal void SprintAction(bool bValue) { CharacterMovementComp.SetDesiredGait(bValue ? EALSGait::Sprinting : EALSGait::Running); }
 
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void AimAction(bool bValue) {
+    access:Internal void AimAction(bool bValue) {
         if (bValue) {
             // AimAction: Hold "AimAction" to enter the aiming mode, release to revert back the desired rotation mode.
             CharacterMovementComp.SetRotationMode(EALSRotationMode::Aiming);
@@ -179,8 +158,7 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void WalkAction() {
+    access:Internal void WalkAction() {
         if (CharacterMovementComp.DesiredGait == EALSGait::Walking) {
             CharacterMovementComp.SetDesiredGait(EALSGait::Running);
 
@@ -189,8 +167,7 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void ForwardMovementAction(float Value) {
+    access:Internal void ForwardMovementAction(float Value) {
         if (CharacterMovementComp.MovementState == EALSMovementState::Grounded || CharacterMovementComp.MovementState == EALSMovementState::InAir) {
             // Default camera relative movement behavior
             const FRotator DirRotator(0.0f, CharacterMovementComp.AimingRotation.Yaw, 0.0);
@@ -198,8 +175,7 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void RightMovementAction(float Value) {
+    access:Internal void RightMovementAction(float Value) {
         if (CharacterMovementComp.MovementState == EALSMovementState::Grounded || CharacterMovementComp.MovementState == EALSMovementState::InAir) {
             // Default camera relative movement behavior
             const FRotator DirRotator(0.0f, CharacterMovementComp.AimingRotation.Yaw, 0.0);
@@ -207,21 +183,19 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void VelocityDirectionAction() {
+    access:Internal void VelocityDirectionAction() {
         // Select Rotation Mode: Switch the desired (default) rotation mode to Velocity or Looking Direction.
         // This will be the mode the character reverts back to when un-aiming
         CharacterMovementComp.SetDesiredRotationMode(EALSRotationMode::VelocityDirection);
         CharacterMovementComp.SetRotationMode(EALSRotationMode::VelocityDirection);
     }
 
-    UFUNCTION(BlueprintEvent, BlueprintCallable, Category = "ALS|Input")
-    void LookingDirectionAction() {
+    access:Internal void LookingDirectionAction() {
         CharacterMovementComp.SetDesiredRotationMode(EALSRotationMode::LookingDirection);
         CharacterMovementComp.SetRotationMode(EALSRotationMode::LookingDirection);
     }
 
-    void RagdollAction() {
+    access:Internal void RagdollAction() {
         if (RagdollComponent.isValid()) {
             // Ragdoll Action: Press "Ragdoll Action" to toggle the ragdoll state on or off.
             if (GetMovementState() == EALSMovementState::Ragdoll) {
@@ -232,7 +206,7 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    void StanceAction() {
+    access:Internal void StanceAction() {
         if (CharacterMovementComp.MovementAction != EALSMovementAction::None)
             return;
 
@@ -248,13 +222,15 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    void RollAction() {
+    access:Internal void RollAction() {
         if (RollComponent.isValid()) {
             RollComponent.Roll(1.15);
         }
     }
 
-    void OnJumped() {
+    // ---------------- Callbacks ------------------------
+
+    access:Internal void OnJumped() {
         if (OwnerCharacter.IsLocallyControlled()) {
             EventOnJumped();
         }
@@ -264,7 +240,7 @@ class ULocomotionSystemComponent : UActorComponent {
     }
 
     UFUNCTION()
-    void OnLanded(const FHitResult&in Hit) {
+    private void OnLanded(const FHitResult&in Hit) {
         if (OwnerCharacter.IsLocallyControlled()) {
             EventOnLanded();
         }
@@ -274,26 +250,25 @@ class ULocomotionSystemComponent : UActorComponent {
     }
 
     UFUNCTION(NetMulticast)
-    void Multicast_OnJumped() {
+    private void Multicast_OnJumped() {
         if (!OwnerCharacter.IsLocallyControlled()) {
             EventOnJumped();
         }
     }
 
     UFUNCTION(NetMulticast)
-    void Multicast_OnLanded() {
+    private void Multicast_OnLanded() {
         if (!OwnerCharacter.IsLocallyControlled()) {
             EventOnLanded();
         }
     }
 
-    void EventOnJumped() {
+    private void EventOnJumped() {
         CharacterMovementComp.OnJumped();
         Animation.OnJumped();
     }
 
-    /** Landed, Jumped, Rolling, Mantling and Ragdoll */
-    void EventOnLanded() {
+    private void EventOnLanded() {
         const float VelZ = Math::Abs(CharacterMovementComp.Velocity.Z);
 
         if (CheckRagdollOnLand(VelZ)) {
@@ -305,11 +280,11 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) { //
+    access:Internal void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) { //
         CharacterMovementComp.SetStance(EALSStance::Crouching);
     }
 
-    void OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) { //
+    access:Internal void OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) { //
         CharacterMovementComp.SetStance(EALSStance::Standing);
     }
 
@@ -331,8 +306,11 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    UFUNCTION() private void OnMantleStart() { OverlayComponent.ClearHeldObject(); }
-    UFUNCTION() private void OnMantleEnd() { OverlayComponent.UpdateHeldObject(); }
+    UFUNCTION()
+    private void OnMantleStart() { OverlayComponent.ClearHeldObject(); }
+
+    UFUNCTION()
+    private void OnMantleEnd() { OverlayComponent.UpdateHeldObject(); }
 
     UFUNCTION()
     private void OnViewModeChanged(EALSViewMode NewViewMode, EALSViewMode OldViewMode) {
@@ -347,7 +325,7 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    void OnMovementModeChanged(EMovementMode NewMovementMode, EMovementMode PrevMovementMode, uint8 NewCustomMode, uint8 PrevCustomMode) {
+    access:Internal void OnMovementModeChanged(EMovementMode NewMovementMode, EMovementMode PrevMovementMode, uint8 NewCustomMode, uint8 PrevCustomMode) {
         // Use the Character Movement Mode changes to set the Movement States to the right values. This allows you to have
         // a custom set of movement states but still use the functionality of the default character movement component.
 
@@ -428,5 +406,31 @@ class ULocomotionSystemComponent : UActorComponent {
 
             CameraManager.OnRotationModeChanged(NewRotationMode);
         }
+    }
+
+    // ---------------- Private ------------------------
+
+    private bool CheckRagdollOnLand(float VelZ) {
+        if (RagdollComponent.isNotValid())
+            return false;
+
+        bool bDoRagdoll = RagdollComponent.bRagdollOnLand && VelZ > RagdollComponent.RagdollOnLandVelocity;
+        if (bDoRagdoll) {
+            RagdollComponent.ReplicatedRagdollStart();
+        }
+
+        return bDoRagdoll;
+    }
+
+    private bool CheckBreakfallOnLand(float VelZ) {
+        if (RollComponent.isNotValid())
+            return false;
+
+        bool bDoBreakfall = RollComponent.bBreakfallOnLand && VelZ > RollComponent.BreakfallOnLandVelocity;
+        if (bDoBreakfall) {
+            RollComponent.Roll(1.35);
+        }
+
+        return bDoBreakfall;
     }
 }
