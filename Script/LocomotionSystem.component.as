@@ -2,6 +2,8 @@ event void FEvent_OnJumped();
 
 class ULocomotionSystemComponent : UActorComponent {
 
+    default bReplicates = true;
+
     // -------------------- Variables --------------------
 
     // TODO: private set all
@@ -9,29 +11,20 @@ class ULocomotionSystemComponent : UActorComponent {
     UOverlayComponent OverlayComponent;
     URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
-    UALSMovementComponent CharacterMovementComp;
-    AALSCameraManagerAS CameraManager;
-
-    private ATempBaseCharacter OwnerCharacter;
+    UALSMovementComponent CharacterMovementComp = GetOwner().isValid() ? UALSMovementComponent::Get(GetOwner()) : nullptr;
+    private ATempBaseCharacter OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+    private AALSCameraManagerAS CameraManager;
 
     FEvent_OnJumped OnJumpedDelegate;
-
-    default bReplicates = true;
 
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
         OverlayComponent = UOverlayComponent::Get(GetOwner());
-        if (OverlayComponent.isValid()) {
-            OverlayComponent.InitComponent();
-        }
-
         MantleComponent = UMantleComponent::Get(GetOwner());
         RagdollComponent = URagdollComponent::Get(GetOwner());
         RollComponent = URollComponent::Get(GetOwner());
-        CharacterMovementComp = UALSMovementComponent::Get(GetOwner());
-        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
 
         OwnerCharacter.LandedDelegate.AddUFunction(this, n"OnLanded");
 
@@ -75,9 +68,9 @@ class ULocomotionSystemComponent : UActorComponent {
         CharacterMovementComp.SetMovementAction(CharacterMovementComp.MovementAction, true);
     }
 
-    EALSViewMode GetViewMode() const { return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson; }
+    EALSViewMode GetViewMode() const property { return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson; }
 
-    EMovementMode GetMovementMode() const { return CharacterMovementComp.MovementMode; }
+    EMovementMode GetMovementMode() const property { return CharacterMovementComp.MovementMode; }
     void SetMovementMode(EMovementMode Mode) const { CharacterMovementComp.SetMovementMode(Mode); }
 
     EALSMovementState GetMovementState() const { return CharacterMovementComp.MovementState; }
@@ -89,7 +82,7 @@ class ULocomotionSystemComponent : UActorComponent {
     EALSGait GetDesiredGait() const { return CharacterMovementComp.DesiredGait; }
 
     FVector GetMovementInput() const { return CharacterMovementComp.ReplicatedCurrentAcceleration; }
-    float GetMovementInputAmount() const { return CharacterMovementComp.MovementInputAmount; }
+    float GetMovementInputAmount() const property { return CharacterMovementComp.MovementInputAmount; }
     bool HasMovementInput() const { return CharacterMovementComp.bHasMovementInput; }
     bool IsMoving() const { return CharacterMovementComp.bIsMoving; }
     FVector GetAcceleration() const { return CharacterMovementComp.Acceleration; }
@@ -182,7 +175,6 @@ class ULocomotionSystemComponent : UActorComponent {
             // AimAction: Hold "AimAction" to enter the aiming mode, release to revert back the desired rotation mode.
             CharacterMovementComp.SetRotationMode(EALSRotationMode::Aiming);
         } else {
-            auto ViewMode = GetViewMode();
             if (ViewMode == EALSViewMode::ThirdPerson) {
                 CharacterMovementComp.SetRotationMode(CharacterMovementComp.DesiredRotationMode);
             } else if (ViewMode == EALSViewMode::FirstPerson) {

@@ -194,7 +194,7 @@ class UALSCharacterAnim : UAnimInstance {
     UFUNCTION(BlueprintOverride)
     void BlueprintBeginPlay() {
         // it seems to be that the player pawn components are not really initialized
-        // when the call to NativeInitializeAnimation() happens.
+        // when the call to BlueprintInitializeAnimation() happens.
         // This is the reason why it is tried here to get the ALS debug component.
         APawn Owner = TryGetPawnOwner();
         if (Owner.isValid()) {
@@ -208,7 +208,7 @@ class UALSCharacterAnim : UAnimInstance {
             return;
 
         // Update rest of character information. Others are reflected into anim bp when they're set inside character class
-        CharacterInformation.MovementInputAmount = Character.LocomotionSystemComp.GetMovementInputAmount();
+        CharacterInformation.MovementInputAmount = Character.LocomotionSystemComp.MovementInputAmount;
         CharacterInformation.bHasMovementInput = Character.LocomotionSystemComp.HasMovementInput();
         CharacterInformation.bIsMoving = Character.LocomotionSystemComp.IsMoving();
         CharacterInformation.Acceleration = Character.LocomotionSystemComp.GetAcceleration();
@@ -218,7 +218,7 @@ class UALSCharacterAnim : UAnimInstance {
         CharacterInformation.MovementInput = Character.LocomotionSystemComp.GetMovementInput();
         CharacterInformation.AimingRotation = Character.LocomotionSystemComp.GetAimingRotation();
         CharacterInformation.CharacterActorRotation = Character.GetActorRotation();
-        CharacterInformation.ViewMode = Character.LocomotionSystemComp.GetViewMode();
+        CharacterInformation.ViewMode = Character.LocomotionSystemComp.ViewMode;
         CharacterInformation.PrevMovementState = Character.LocomotionSystemComp.GetPrevMovementState();
         LayerBlendingValues.OverlayOverrideState = Character.LocomotionSystemComp.GetOverlayOverrideState();
         MovementState = Character.LocomotionSystemComp.GetMovementState();

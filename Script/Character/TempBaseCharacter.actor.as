@@ -4,15 +4,15 @@
 UCLASS(Abstract)
 class ATempBaseCharacter : ACharacter {
 
-    UPROPERTY(OverrideComponent = CharMoveComp)
-    private UALSMovementComponent CharacterMovementComp;
-
-    UPROPERTY(DefaultComponent) ULocomotionSystemComponent LocomotionSystemComp;
-    default LocomotionSystemComp.CharacterMovementComp = CharacterMovementComp;
-
     default bUseControllerRotationYaw = false;
     default bReplicates = true;
     default SetReplicateMovement(true);
+
+    UPROPERTY(OverrideComponent = CharMoveComp)
+    private UALSMovementComponent CharacterMovementComp;
+
+    UPROPERTY(DefaultComponent)
+    ULocomotionSystemComponent LocomotionSystemComp;
 
     UFUNCTION(BlueprintOverride) protected void OnMovementModeChanged(EMovementMode PrevMovementMode, EMovementMode NewMovementMode, uint8 PrevCustomMode, uint8 NewCustomMode) {
         LocomotionSystemComp.OnMovementModeChanged(NewMovementMode, PrevMovementMode, NewCustomMode, PrevCustomMode);

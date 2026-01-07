@@ -521,7 +521,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
                 }
             } else {
                 // Not Moving
-                auto ViewMode = LocomotionComp.GetViewMode();
+                auto ViewMode = LocomotionComp.ViewMode;
                 if ((ViewMode == EALSViewMode::ThirdPerson && RotationMode == EALSRotationMode::Aiming) || ViewMode == EALSViewMode::FirstPerson) {
                     LimitRotation(-100.0f, 100.0f, 20.0f, DeltaTime);
                 }

@@ -1,6 +1,7 @@
 class UOverlayComponent : UActorComponent {
 
-    access PrivateLocomotion = private, ULocomotionSystemComponent;
+    default bReplicates = true;
+    access Internal = private, ULocomotionSystemComponent;
 
     // -------------------- Properties --------------------
 
@@ -9,27 +10,21 @@ class UOverlayComponent : UActorComponent {
 
     // -------------------- Variables --------------------
 
-    UPROPERTY(Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_OverlayState)
-    access:PrivateLocomotion EALSOverlayState OverlayState = EALSOverlayState::Default;
+    UPROPERTY(NotEditable, Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_OverlayState)
+    access:Internal EALSOverlayState OverlayState = EALSOverlayState::Default;
 
-    access:PrivateLocomotion int32 OverlayOverrideState = 0;
+    access:Internal int32 OverlayOverrideState = 0;
 
-    private USceneComponent HeldObjectRootComponent;
-    private USkeletalMeshComponent ObjectSkeletalMesh;
-    private UStaticMeshComponent ObjectStaticMesh;
+    private USceneComponent HeldObjectRootComponent = GetOwner().isValid() ? USceneComponent::Create(GetOwner()) : nullptr;
+    private UStaticMeshComponent ObjectStaticMesh = GetOwner().isValid() ? UStaticMeshComponent::Create(GetOwner()) : nullptr;
+    private USkeletalMeshComponent ObjectSkeletalMesh = GetOwner().isValid() ? USkeletalMeshComponent::Create(GetOwner()) : nullptr;
 
-    private ACharacter OwnerCharacter;
-
-    default bReplicates = true;
+    private ACharacter OwnerCharacter = Cast<ACharacter>(GetOwner());
 
     // -------------------- Functions --------------------
 
-    access:PrivateLocomotion void InitComponent() {
-        OwnerCharacter = Cast<ACharacter>(GetOwner());
-        HeldObjectRootComponent = USceneComponent::Create(GetOwner());
-        ObjectSkeletalMesh = USkeletalMeshComponent::Create(GetOwner());
-        ObjectStaticMesh = UStaticMeshComponent::Create(GetOwner());
-
+    UFUNCTION(BlueprintOverride)
+    void BeginPlay() {
         HeldObjectRootComponent.AttachToComponent(OwnerCharacter.Mesh);
         ObjectSkeletalMesh.AttachToComponent(HeldObjectRootComponent);
         ObjectStaticMesh.AttachToComponent(HeldObjectRootComponent);
@@ -42,7 +37,7 @@ class UOverlayComponent : UActorComponent {
         UpdateHeldObjectAnimations();
     }
 
-    access:PrivateLocomotion void ClearHeldObject() {
+    access:Internal void ClearHeldObject() {
         ObjectStaticMesh.SetStaticMesh(nullptr);
         ObjectSkeletalMesh.SetSkeletalMeshAsset(nullptr);
         ObjectSkeletalMesh.SetAnimInstanceClass(nullptr);
@@ -59,7 +54,7 @@ class UOverlayComponent : UActorComponent {
         OwnerCharacter.Mesh.LinkAnimClassLayers(OverlayAnimClass);
     }
 
-    access:PrivateLocomotion void UpdateHeldObject() {
+    access:Internal void UpdateHeldObject() {
         USkeletalMesh SkeletalMesh;
         UStaticMesh StaticMesh;
         UClass ObjectAnimationClass;
@@ -107,7 +102,7 @@ class UOverlayComponent : UActorComponent {
         HeldObjectRootComponent.SetRelativeLocation(Offset);
     }
 
-    access:PrivateLocomotion void SetOverlayState(EALSOverlayState NewState, bool bForce = false) {
+    access:Internal void SetOverlayState(EALSOverlayState NewState, bool bForce = false) {
         if (bForce || OverlayState != NewState) {
             const EALSOverlayState Prev = OverlayState;
             OverlayState = NewState;
