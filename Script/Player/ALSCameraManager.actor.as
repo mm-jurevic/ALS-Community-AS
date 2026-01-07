@@ -4,6 +4,8 @@ UCLASS(Abstract)
 // TODO: rename
 class AALSCameraManagerAS : APlayerCameraManager {
 
+    access Internal = private, AALSPlayerController, ULocomotionSystemComponent;
+
     private const FName NAME_FP_Camera("FP_Camera");
     private const FName NAME_CameraOffset_X = n"CameraOffset_X";
     private const FName NAME_CameraOffset_Y = n"CameraOffset_Y";
@@ -18,38 +20,40 @@ class AALSCameraManagerAS : APlayerCameraManager {
     private const FName NAME_Weight_FirstPerson = n"Weight_FirstPerson";
     private const FName NAME_Override_Debug = n"Override_Debug";
 
+    FEvent_ViewModeChange ViewModeChangeEvent;
+
+    default CameraBehavior.bHiddenInGame = true;
+
     // ---------------- Properties ------------------------
 
-    UPROPERTY(DefaultComponent, VisibleAnywhere, BlueprintReadWrite, Category = "ALS|Camera")
+    UPROPERTY(DefaultComponent, VisibleAnywhere, BlueprintReadWrite, Category = "ALS")
     USkeletalMeshComponent CameraBehavior;
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Camera")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     protected FRotator DebugViewRotation = FRotator(-5, 180, 0);
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Camera")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     protected FVector DebugViewOffset = FVector(350, 0, 50);
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Camera")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     protected float ThirdPersonFOV = 90.0;
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Camera")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     protected float FirstPersonFOV = 90.0;
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Camera")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     protected float LookUpDownRate = 1.25f;
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Camera")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     protected float LookLeftRightRate = 1.25f;
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Camera")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     protected bool bRightShoulder = true;
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Camera")
-    EALSViewMode ViewMode = EALSViewMode::ThirdPerson;
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    access:Internal EALSViewMode ViewMode = EALSViewMode::ThirdPerson;
 
     // ---------------- Variables ------------------------
-
-    FEvent_ViewModeChange ViewModeChangeEvent;
 
     protected FVector RootLocation;
     protected FTransform SmoothedPivotTarget;
@@ -59,37 +63,30 @@ class AALSCameraManagerAS : APlayerCameraManager {
 
     private ACharacter ControlledCharacter;
     private UALSPlayerCameraBehaviorAS CameraBehaviorAnim;
-    private UDebugComponent ALSDebugComponent;
+    private ULocomotionSystemComponent LocomotionComponent;
+    private UDebugComponent DebugComponent;
 
     private float LastDeltaSecods = 0;
 
-    // ---------------- Defaults ------------------------
-
-    default CameraBehavior.bHiddenInGame = true;
-
     // ---------------- Functions ------------------------
 
-    UFUNCTION(BlueprintOverride)
-    void Tick(float DeltaSeconds) { //
-        LastDeltaSecods = DeltaSeconds;
-    }
-
-    void OnPossess(ATempBaseCharacter NewCharacter) {
+    access:Internal void OnPossess(ATempBaseCharacter NewCharacter) {
         // Set "Controlled Pawn" when Player Controller Possesses new character. (called from Player Controller)
         check(NewCharacter.isValid(), "NewCharacter invalid");
 
         ControlledCharacter = NewCharacter;
-        ALSDebugComponent = UDebugComponent::Get(NewCharacter);
+        LocomotionComponent = ULocomotionSystemComponent::Get(NewCharacter);
+        DebugComponent = UDebugComponent::Get(NewCharacter);
 
         // Update references in the Camera Behavior AnimBP.
         CameraBehaviorAnim = Cast<UALSPlayerCameraBehaviorAS>(CameraBehavior.GetAnimInstance());
         if (CameraBehaviorAnim.isValid()) {
-            CameraBehaviorAnim.MovementState = NewCharacter.LocomotionSystemComp.GetMovementState();
-            CameraBehaviorAnim.MovementAction = NewCharacter.LocomotionSystemComp.GetMovementAction();
+            CameraBehaviorAnim.MovementState = LocomotionComponent.GetMovementState();
+            CameraBehaviorAnim.MovementAction = LocomotionComponent.GetMovementAction();
             CameraBehaviorAnim.bRightShoulder = bRightShoulder;
-            CameraBehaviorAnim.Gait = NewCharacter.LocomotionSystemComp.GetGait();
-            CameraBehaviorAnim.SetRotationMode(NewCharacter.LocomotionSystemComp.GetRotationMode());
-            CameraBehaviorAnim.Stance = NewCharacter.LocomotionSystemComp.GetStance();
+            CameraBehaviorAnim.Gait = LocomotionComponent.GetGait();
+            CameraBehaviorAnim.SetRotationMode(LocomotionComponent.GetRotationMode());
+            CameraBehaviorAnim.Stance = LocomotionComponent.GetStance();
             CameraBehaviorAnim.ViewMode = ViewMode;
         }
 
@@ -99,22 +96,9 @@ class AALSCameraManagerAS : APlayerCameraManager {
         SmoothedPivotTarget.SetLocation(TPSLoc);
     }
 
-    private float GetCameraBehaviorParam(FName CurveName) const {
-        if (CameraBehaviorAnim.isNotValid())
-            return 0;
-
-        return CameraBehaviorAnim.GetCurveValue(CurveName);
-    }
-
-    void DrawDebugTargets() {
-        if (!System::IsDedicatedServer()) {
-            FVector PivotTargetLocation = GetThirdPersonPivotTarget().GetLocation();
-            System::DrawDebugSphere(PivotTargetLocation, 16, 8, FLinearColor::Green, 0, 0.5);
-            System::DrawDebugSphere(SmoothedPivotTarget.Location, 16, 8, FLinearColor(1, 0.167, 0, 1), 0, 0.5);
-            System::DrawDebugSphere(PivotLocation, 16, 8, FLinearColor(0, 0.667, 1, 1), 0, 0.5);
-            System::DrawDebugLine(SmoothedPivotTarget.Location, PivotTargetLocation, FLinearColor(1, 0.167, 0, 1), 0, 1);
-            System::DrawDebugLine(PivotLocation, SmoothedPivotTarget.Location, FLinearColor(0, 0.667, 1, 1), 0, 1);
-        }
+    UFUNCTION(BlueprintOverride)
+    protected void Tick(float DeltaSeconds) { //
+        LastDeltaSecods = DeltaSeconds;
     }
 
     UFUNCTION(BlueprintOverride)
@@ -176,7 +160,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
                                                     HitResult,
                                                     true);
 
-        if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
+        if (DebugComponent.isValid() && DebugComponent.bShowTraces) {
             const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(TraceRadius);
             DebugUtils::DrawDebugSphereTraceSingle(TraceOrigin,
                                                    TargetCameraLocation,
@@ -208,18 +192,23 @@ class AALSCameraManagerAS : APlayerCameraManager {
         return true;
     }
 
-    void CameraUpAction(float Value) { GetOwningPlayerController().AddPitchInput(LookUpDownRate * Value); }
-    void CameraRightAction(float Value) { GetOwningPlayerController().AddYawInput(LookLeftRightRate * Value); }
-    void CameraTapAction() {
+    /* Actions */
+
+    access:Internal void CameraUpAction(float Value) { GetOwningPlayerController().AddPitchInput(LookUpDownRate * Value); }
+    access:Internal void CameraRightAction(float Value) { GetOwningPlayerController().AddYawInput(LookLeftRightRate * Value); }
+    access:Internal void CameraTapAction() {
         if (ViewMode == EALSViewMode::FirstPerson) {
             // Don't swap shoulders on first person mode
             return;
         }
         // Switch shoulders
-        SetRightShoulder(!bRightShoulder);
+        bRightShoulder = !bRightShoulder;
+        if (CameraBehaviorAnim.isValid()) {
+            CameraBehaviorAnim.bRightShoulder = bRightShoulder;
+        }
     }
 
-    void CameraHeldAction() {
+    access:Internal void CameraHeldAction() {
         // Switch camera mode
         if (ViewMode == EALSViewMode::FirstPerson) {
             SetViewMode(EALSViewMode::ThirdPerson);
@@ -229,37 +218,39 @@ class AALSCameraManagerAS : APlayerCameraManager {
         }
     }
 
-    void OnMovementStateChanged(EALSMovementState NewState) {
+    /* Callbacks */
+
+    access:Internal void OnMovementStateChanged(EALSMovementState NewState) {
         if (CameraBehaviorAnim.isValid()) {
             CameraBehaviorAnim.MovementState = NewState;
         }
     }
 
-    void OnMovementActionChanged(EALSMovementAction NewAction) {
+    access:Internal void OnMovementActionChanged(EALSMovementAction NewAction) {
         if (CameraBehaviorAnim.isValid()) {
             CameraBehaviorAnim.MovementAction = NewAction;
         }
     }
 
-    void OnStanceChanged(EALSStance NewStance) {
+    access:Internal void OnStanceChanged(EALSStance NewStance) {
         if (CameraBehaviorAnim.isValid()) {
             CameraBehaviorAnim.Stance = NewStance;
         }
     }
 
-    void OnRotationModeChanged(EALSRotationMode NewRotationMode) {
+    access:Internal void OnRotationModeChanged(EALSRotationMode NewRotationMode) {
         if (CameraBehaviorAnim.isValid()) {
             CameraBehaviorAnim.SetRotationMode(NewRotationMode);
         }
     }
 
-    void OnGaitChanged(EALSGait NewGait) {
+    access:Internal void OnGaitChanged(EALSGait NewGait) {
         if (CameraBehaviorAnim.isValid()) {
             CameraBehaviorAnim.Gait = NewGait;
         }
     }
 
-    void SetViewMode(EALSViewMode NewViewMode, bool bForce = false) {
+    access:Internal void SetViewMode(EALSViewMode NewViewMode, bool bForce = false) {
         if (bForce || ViewMode != NewViewMode) {
             const EALSViewMode Prev = ViewMode;
             ViewMode = NewViewMode;
@@ -271,14 +262,27 @@ class AALSCameraManagerAS : APlayerCameraManager {
         }
     }
 
-    void SetRightShoulder(bool bNewRightShoulder) {
-        bRightShoulder = bNewRightShoulder;
-        if (CameraBehaviorAnim.isValid()) {
-            CameraBehaviorAnim.bRightShoulder = bRightShoulder;
+    /* Getters & Setters */
+
+    void DrawDebugTargets() {
+        if (!System::IsDedicatedServer()) {
+            FVector PivotTargetLocation = GetThirdPersonPivotTarget().GetLocation();
+            System::DrawDebugSphere(PivotTargetLocation, 16, 8, FLinearColor::Green, 0, 0.5);
+            System::DrawDebugSphere(SmoothedPivotTarget.Location, 16, 8, FLinearColor(1, 0.167, 0, 1), 0, 0.5);
+            System::DrawDebugSphere(PivotLocation, 16, 8, FLinearColor(0, 0.667, 1, 1), 0, 0.5);
+            System::DrawDebugLine(SmoothedPivotTarget.Location, PivotTargetLocation, FLinearColor(1, 0.167, 0, 1), 0, 1);
+            System::DrawDebugLine(PivotLocation, SmoothedPivotTarget.Location, FLinearColor(0, 0.667, 1, 1), 0, 1);
         }
     }
 
-    private ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) {
+    float GetCameraBehaviorParam(FName CurveName) const {
+        if (CameraBehaviorAnim.isNotValid())
+            return 0;
+
+        return CameraBehaviorAnim.GetCurveValue(CurveName);
+    }
+
+    ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) const {
         const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
         TraceOrigin = ControlledCharacter.Mesh.GetSocketLocation(CameraSocketName);
         TraceRadius = 15.0f; // TODO: magic num
@@ -286,11 +290,11 @@ class AALSCameraManagerAS : APlayerCameraManager {
         return ECollisionChannel::ECC_Camera;
     }
 
-    FTransform GetThirdPersonPivotTarget() {
+    FTransform GetThirdPersonPivotTarget() const {
         return FTransform(InRotation = ControlledCharacter.GetActorRotation(),
                           InTranslation = (ControlledCharacter.Mesh.GetSocketLocation(n"Head") + ControlledCharacter.Mesh.GetSocketLocation(n"root")) / 2.0,
                           InScale3D = FVector::OneVector);
     }
 
-    private FVector GetFirstPersonCameraTarget() { return ControlledCharacter.Mesh.GetSocketLocation(NAME_FP_Camera); }
+    FVector GetFirstPersonCameraTarget() const { return ControlledCharacter.Mesh.GetSocketLocation(NAME_FP_Camera); }
 }
