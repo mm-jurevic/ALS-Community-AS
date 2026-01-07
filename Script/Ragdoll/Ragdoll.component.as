@@ -1,71 +1,56 @@
 class URagdollComponent : UActorComponent {
 
+    access Internal = private, ULocomotionSystemComponent;
+
     const FName NAME_root("root");
     const FName NAME_Pelvis("Pelvis");
     const FName NAME_pelvis("pelvis");
     const FName NAME_spine_03("spine_03");
 
+    FEvent_Notify RagdollStartEvent;
+    FEvent_Notify RagdollEndEvent;
+
+    default bReplicates = true;
+
     // -------------------- Properties --------------------
 
-    UPROPERTY(EditDefaultsOnly) FGetUpAnimations GetUpAnimations;
+    UPROPERTY(EditDefaultsOnly)
+    private FGetUpAnimations GetUpAnimations;
 
     /** If player hits to the ground with a specified amount of velocity, switch to ragdoll state */
-    UPROPERTY(EditDefaultsOnly) bool bRagdollOnLand = true;
+    UPROPERTY(EditDefaultsOnly)
+    access:Internal bool bRagdollOnLand = true;
 
     /** If player hits to the ground with an amount of velocity greater than specified value, switch to ragdoll state */
     UPROPERTY(EditDefaultsOnly, meta = (EditCondition = "bRagdollOnLand"))
-    float RagdollOnLandVelocity = 1000.0;
+    access:Internal float RagdollOnLandVelocity = 1000.0;
 
     /** If the skeleton uses a reversed pelvis bone, flip the calculation operator */
     UPROPERTY(EditDefaultsOnly)
-    protected bool bReversedPelvis = false;
+    private bool bReversedPelvis = false;
 
     // -------------------- Variables --------------------
 
     UPROPERTY(NotVisible, Replicated)
-    protected FVector TargetRagdollLocation = FVector::ZeroVector;
+    private FVector TargetRagdollLocation = FVector::ZeroVector;
 
-    FEvent_Notify RagdollStartEvent;
-    FEvent_Notify RagdollEndEvent;
-
-    protected ATempBaseCharacter OwnerCharacter;
-    protected UDebugComponent DebugComponent;
+    private ATempBaseCharacter OwnerCharacter;
+    private UDebugComponent DebugComponent;
 
     /* Server ragdoll pull force storage*/
-    protected float ServerRagdollPull = 0.0f;
+    private float ServerRagdollPull = 0.0f;
 
     /* Dedicated server mesh default visibility based anim tick option*/
-    protected EVisibilityBasedAnimTickOption DefVisBasedTickOp;
+    private EVisibilityBasedAnimTickOption DefVisBasedTickOp;
 
-    protected bool bPreRagdollURO = false;
-    protected bool bRagdollOnGround = false;
-    protected bool bRagdollFaceUp = false;
-    protected FVector LastRagdollVelocity = FVector::ZeroVector;
+    private bool bPreRagdollURO = false;
+    private bool bRagdollOnGround = false;
+    private bool bRagdollFaceUp = false;
+    private FVector LastRagdollVelocity = FVector::ZeroVector;
 
     private FPoseSnapshot SavedPoseSnapshot;
 
-    default bReplicates = true;
-
     // -------------------- Functions --------------------
-
-    void ReplicatedRagdollStart() {
-        if (OwnerCharacter.HasAuthority()) {
-            Multicast_RagdollStart();
-        } else {
-            Server_RagdollStart();
-        }
-    }
-
-    void ReplicatedRagdollEnd() {
-        if (OwnerCharacter.HasAuthority()) {
-            Multicast_RagdollEnd();
-        } else {
-            Server_RagdollEnd();
-        }
-    }
-
-    bool IsRagdolling() const { return OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Ragdoll; }
-    FPoseSnapshot GetSavedPoseSnapshot() const { return SavedPoseSnapshot; }
 
     UFUNCTION(BlueprintOverride)
     protected void BeginPlay() {
@@ -74,11 +59,34 @@ class URagdollComponent : UActorComponent {
     }
 
     UFUNCTION(BlueprintOverride)
-    void Tick(float DeltaSeconds) {
+    protected void Tick(float DeltaSeconds) {
         if (IsRagdolling()) {
             RagdollUpdate(DeltaSeconds);
         }
     }
+
+    access:Internal void ReplicatedRagdollStart() {
+        if (OwnerCharacter.HasAuthority()) {
+            Multicast_RagdollStart();
+        } else {
+            Server_RagdollStart();
+        }
+    }
+
+    access:Internal void ReplicatedRagdollEnd() {
+        if (OwnerCharacter.HasAuthority()) {
+            Multicast_RagdollEnd();
+        } else {
+            Server_RagdollEnd();
+        }
+    }
+
+    bool IsRagdolling() const { return OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Ragdoll; }
+
+    FPoseSnapshot GetSavedPoseSnapshot() const { return SavedPoseSnapshot; }
+
+    UFUNCTION(Server, Unreliable)
+    private void Server_SetMeshLocationDuringRagdoll(FVector MeshLocation) { TargetRagdollLocation = MeshLocation; }
 
     UFUNCTION(Server)
     private void Server_RagdollStart() { Multicast_RagdollStart(); }
@@ -169,9 +177,6 @@ class URagdollComponent : UActorComponent {
 
         RagdollEndEvent.Broadcast();
     }
-
-    UFUNCTION(Server, Unreliable)
-    private void Server_SetMeshLocationDuringRagdoll(FVector MeshLocation) { TargetRagdollLocation = MeshLocation; }
 
     private void RagdollUpdate(float DeltaTime) {
         OwnerCharacter.Mesh.SetRagdollAutonomousPoseLock(false);
