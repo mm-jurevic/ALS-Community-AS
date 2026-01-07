@@ -9,8 +9,8 @@ class ULocomotionSystemComponent : UActorComponent {
     private URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
     private UALSMovementComponent CharacterMovementComp = GetOwner().isValid() ? UALSMovementComponent::Get(GetOwner()) : nullptr;
-    private ATempBaseCharacter OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
     private UALSCharacterAnim Animation;
+    private ATempBaseCharacter OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
     private AALSCameraManagerAS CameraManager;
 
     UFUNCTION(BlueprintOverride)

@@ -36,10 +36,6 @@ class UALSCharacterAnim : UAnimInstance {
 
     // ---------------- Properties ------------------------
 
-    /** References */
-    UPROPERTY(BlueprintReadOnly, Category = "Read Only Data|Character Information")
-    ATempBaseCharacter Character = nullptr;
-
     /** Character Information */
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information", Meta = (ShowOnlyInnerProperties))
     FALSAnimCharacterInformation CharacterInformation;
@@ -173,6 +169,8 @@ class UALSCharacterAnim : UAnimInstance {
 
     // ---------------- Variables -------------------------
 
+    private ACharacter Character = nullptr;
+
     private FTimerHandle OnPivotTimer;
     private FTimerHandle PlayDynamicTransitionTimer;
     private FTimerHandle OnJumpedTimer;
@@ -180,12 +178,14 @@ class UALSCharacterAnim : UAnimInstance {
     private bool bCanPlayDynamicTransition = true;
 
     private UDebugComponent ALSDebugComponent;
+    private ULocomotionSystemComponent LocomotionComponent;
 
     // ---------------- Functions -------------------------
 
     UFUNCTION(BlueprintOverride)
     void BlueprintBeginPlay() {
-        Character = Cast<ATempBaseCharacter>(TryGetPawnOwner());
+        Character = Cast<ACharacter>(TryGetPawnOwner());
+        LocomotionComponent = ULocomotionSystemComponent::Get(Character);
         ALSDebugComponent = UDebugComponent::Get(Character);
     }
 
@@ -195,26 +195,26 @@ class UALSCharacterAnim : UAnimInstance {
             return;
 
         // Update rest of character information. Others are reflected into anim bp when they're set inside character class
-        CharacterInformation.MovementInputAmount = Character.LocomotionSystemComp.MovementInputAmount;
-        CharacterInformation.bHasMovementInput = Character.LocomotionSystemComp.HasMovementInput();
-        CharacterInformation.bIsMoving = Character.LocomotionSystemComp.IsMoving();
-        CharacterInformation.Acceleration = Character.LocomotionSystemComp.GetAcceleration();
-        CharacterInformation.AimYawRate = Character.LocomotionSystemComp.GetAimYawRate();
-        CharacterInformation.Speed = Character.LocomotionSystemComp.GetSpeed();
+        CharacterInformation.MovementInputAmount = LocomotionComponent.MovementInputAmount;
+        CharacterInformation.bHasMovementInput = LocomotionComponent.HasMovementInput();
+        CharacterInformation.bIsMoving = LocomotionComponent.IsMoving();
+        CharacterInformation.Acceleration = LocomotionComponent.GetAcceleration();
+        CharacterInformation.AimYawRate = LocomotionComponent.GetAimYawRate();
+        CharacterInformation.Speed = LocomotionComponent.GetSpeed();
         CharacterInformation.Velocity = Character.CharacterMovement.Velocity;
-        CharacterInformation.MovementInput = Character.LocomotionSystemComp.GetMovementInput();
-        CharacterInformation.AimingRotation = Character.LocomotionSystemComp.GetAimingRotation();
+        CharacterInformation.MovementInput = LocomotionComponent.GetMovementInput();
+        CharacterInformation.AimingRotation = LocomotionComponent.GetAimingRotation();
         CharacterInformation.CharacterActorRotation = Character.GetActorRotation();
-        CharacterInformation.ViewMode = Character.LocomotionSystemComp.ViewMode;
-        CharacterInformation.PrevMovementState = Character.LocomotionSystemComp.GetPrevMovementState();
-        LayerBlendingValues.OverlayOverrideState = Character.LocomotionSystemComp.GetOverlayOverrideState();
-        MovementState = Character.LocomotionSystemComp.GetMovementState();
-        MovementAction = Character.LocomotionSystemComp.GetMovementAction();
-        Stance = Character.LocomotionSystemComp.GetStance();
-        RotationMode = Character.LocomotionSystemComp.GetRotationMode();
-        Gait = Character.LocomotionSystemComp.GetGait();
-        OverlayState = Character.LocomotionSystemComp.GetOverlayState();
-        GroundedEntryState = Character.LocomotionSystemComp.GetGroundedEntryState();
+        CharacterInformation.ViewMode = LocomotionComponent.ViewMode;
+        CharacterInformation.PrevMovementState = LocomotionComponent.GetPrevMovementState();
+        LayerBlendingValues.OverlayOverrideState = LocomotionComponent.GetOverlayOverrideState();
+        MovementState = LocomotionComponent.GetMovementState();
+        MovementAction = LocomotionComponent.GetMovementAction();
+        Stance = LocomotionComponent.GetStance();
+        RotationMode = LocomotionComponent.GetRotationMode();
+        Gait = LocomotionComponent.GetGait();
+        OverlayState = LocomotionComponent.GetOverlayState();
+        GroundedEntryState = LocomotionComponent.GetGroundedEntryState();
 
         UpdateAimingValues(DeltaTimeSeconds);
         UpdateLayerValues();
