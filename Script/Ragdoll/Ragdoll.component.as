@@ -14,20 +14,20 @@ class URagdollComponent : UActorComponent {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY(EditDefaultsOnly)
-    private FGetUpAnimations GetUpAnimations;
-
     /** If player hits to the ground with a specified amount of velocity, switch to ragdoll state */
-    UPROPERTY(EditDefaultsOnly)
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     access:Internal bool bRagdollOnLand = true;
 
     /** If player hits to the ground with an amount of velocity greater than specified value, switch to ragdoll state */
-    UPROPERTY(EditDefaultsOnly, meta = (EditCondition = "bRagdollOnLand"))
-    access:Internal float RagdollOnLandVelocity = 1000.0;
+    UPROPERTY(EditDefaultsOnly, meta = (EditCondition = "bRagdollOnLand"), Category = "ALS")
+    access:Internal float RagdollOnLandVelocity = 1000;
 
     /** If the skeleton uses a reversed pelvis bone, flip the calculation operator */
-    UPROPERTY(EditDefaultsOnly)
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     private bool bReversedPelvis = false;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private TSubclassOf<URagdollAssetResolver> AssetResolverClass;
 
     // -------------------- Variables --------------------
 
@@ -36,6 +36,8 @@ class URagdollComponent : UActorComponent {
 
     private ATempBaseCharacter OwnerCharacter;
     private UDebugComponent DebugComponent;
+    private ULocomotionSystemComponent LocomotionComponent;
+    private URagdollAssetResolver AssetResolver = nullptr;
 
     /* Server ragdoll pull force storage*/
     private float ServerRagdollPull = 0.0f;
@@ -56,6 +58,8 @@ class URagdollComponent : UActorComponent {
     protected void BeginPlay() {
         OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
         DebugComponent = UDebugComponent::Get(GetOwner());
+        LocomotionComponent = ULocomotionSystemComponent::Get(OwnerCharacter);
+        AssetResolver = NewObject(this, AssetResolverClass);
     }
 
     UFUNCTION(BlueprintOverride)
@@ -81,7 +85,7 @@ class URagdollComponent : UActorComponent {
         }
     }
 
-    bool IsRagdolling() const { return OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Ragdoll; }
+    bool IsRagdolling() const { return LocomotionComponent.GetMovementState() == EALSMovementState::Ragdoll; }
 
     FPoseSnapshot GetSavedPoseSnapshot() const { return SavedPoseSnapshot; }
 
@@ -119,8 +123,8 @@ class URagdollComponent : UActorComponent {
         OwnerCharacter.Mesh.bEnableUpdateRateOptimizations = false;
 
         // Step 1: Clear the Character Movement Mode and set the Movement State to Ragdoll
-        OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_None);
-        OwnerCharacter.LocomotionSystemComp.SetMovementState(EALSMovementState::Ragdoll);
+        LocomotionComponent.SetMovementMode(EMovementMode::MOVE_None);
+        LocomotionComponent.SetMovementState(EALSMovementState::Ragdoll);
 
         // Step 2: Disable capsule collision and enable mesh physics simulation starting from the pelvis.
         OwnerCharacter.CapsuleComponent.SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -160,12 +164,12 @@ class URagdollComponent : UActorComponent {
         // Step 2: If the ragdoll is on the ground, set the movement mode to walking and play a Get Up animation.
         // If not, set the movement mode to falling and update the character movement velocity to match the last ragdoll velocity.
         if (bRagdollOnGround) {
-            OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_Walking);
+            LocomotionComponent.SetMovementMode(EMovementMode::MOVE_Walking);
             if (OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
-                OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(GetGetUpAnimation(bRagdollFaceUp), 1.0f, EMontagePlayReturnType::MontageLength, 0.0f, true);
+                OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(AssetResolver.GetGetUpAnimation(LocomotionComponent, bRagdollFaceUp), 1.0f, EMontagePlayReturnType::MontageLength, 0.0f, true);
             }
         } else {
-            OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_Falling);
+            LocomotionComponent.SetMovementMode(EMovementMode::MOVE_Falling);
             OwnerCharacter.CharacterMovement.Velocity = LastRagdollVelocity;
         }
 
@@ -247,32 +251,6 @@ class URagdollComponent : UActorComponent {
             OwnerCharacter.Mesh.AddForce((TargetRagdollLocation - OwnerCharacter.Mesh.GetSocketLocation(RagdollSocketPullName)) * ServerRagdollPull, RagdollSocketPullName, true);
         }
 
-        OwnerCharacter.LocomotionSystemComp.SetActorLocationAndTargetRotation(bRagdollOnGround ? NewRagdollLoc : TargetRagdollLocation, TargetRagdollRotation);
-    }
-
-    // TODO: remove overlay state dep from here
-    private UAnimMontage GetGetUpAnimation(bool bRagdollFaceUpState) {
-        switch (OwnerCharacter.LocomotionSystemComp.GetOverlayState()) {
-        case EALSOverlayState::Default:
-        case EALSOverlayState::Masculine:
-        case EALSOverlayState::Feminine:
-            return bRagdollFaceUpState ? GetUpAnimations.GetUpBack_Default : GetUpAnimations.GetUpFront_Default;
-
-        case EALSOverlayState::Rifle:
-        case EALSOverlayState::PistolOneHanded:
-        case EALSOverlayState::PistolTwoHanded:
-        case EALSOverlayState::Binoculars:
-            return bRagdollFaceUpState ? GetUpAnimations.GetUpBack_RH : GetUpAnimations.GetUpFront_RH;
-
-        case EALSOverlayState::Injured:
-        case EALSOverlayState::Bow:
-        case EALSOverlayState::Torch:
-        case EALSOverlayState::Barrel:
-            return bRagdollFaceUpState ? GetUpAnimations.GetUpBack_LH : GetUpAnimations.GetUpFront_LH;
-
-        case EALSOverlayState::HandsTied:
-        case EALSOverlayState::Box:
-            return bRagdollFaceUpState ? GetUpAnimations.GetUpBack_2H : GetUpAnimations.GetUpFront_2H;
-        }
+        LocomotionComponent.SetActorLocationAndTargetRotation(bRagdollOnGround ? NewRagdollLoc : TargetRagdollLocation, TargetRagdollRotation);
     }
 }

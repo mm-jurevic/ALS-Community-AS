@@ -1,7 +1,7 @@
 UCLASS(Abstract)
 class URollAssetResolverSample : URollAssetResolver {
 
-    UAnimMontage GetRollAnimation(ULocomotionSystemComponent LocomotionComponent) override {
+    UAnimMontage GetRollAnimation(ULocomotionSystemComponent LocomotionComponent) const override {
         switch (LocomotionComponent.GetOverlayState()) {
         case EALSOverlayState::Default:
         case EALSOverlayState::Masculine:
