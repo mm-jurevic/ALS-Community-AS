@@ -1,99 +1,79 @@
 class UMantleComponent : UActorComponent {
 
-    // -------------------- Properties --------------------
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
-    protected FALSMantleTraceSettingsAS GroundedTraceSettings;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
-    protected FALSMantleTraceSettingsAS AutomaticTraceSettings;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
-    protected FALSMantleTraceSettingsAS FallingTraceSettings;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
-    protected UCurveFloat MantleTimelineCurve;
-
-    /** Profile to use to detect objects we allow mantling */
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
-    protected FName MantleObjectDetectionProfile = n"IgnoreOnlyPawn";
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
-    protected ECollisionChannel WalkableSurfaceDetectionChannel = ECollisionChannel::ECC_Pawn;
-
-    /** If a dynamic object has a velocity bigger than this value, do not start mantle */
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ALS|Mantle System")
-    protected float AcceptableVelocityWhileMantling = 10.0;
-
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Mantle System")
-    protected TSubclassOf<UMantleAssetResolverBase> AssetResolverClass;
-
-    // -------------------- Variables --------------------
+    access Internal = private, ULocomotionSystemComponent;
 
     FEvent_Notify MantleStartEvent;
     FEvent_Notify MantleEndEvent;
 
-    UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
-    protected FALSMantleParamsAS MantleParams;
+    // -------------------- Properties --------------------
 
-    UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
-    protected FComponentAndTransform MantleLedgeLS;
-
-    UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
-    protected FTransform MantleTarget = FTransform::Identity;
-
-    UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
-    protected FTransform MantleActualStartOffset = FTransform::Identity;
-
-    UPROPERTY(NotVisible, BlueprintReadOnly, Category = "ALS|Mantle System")
-    protected FTransform MantleAnimatedStartOffset = FTransform::Identity;
-
-    UPROPERTY(NotVisible)
-    private ATempBaseCharacter OwnerCharacter;
-
-    UPROPERTY(NotVisible)
-    private UDebugComponent ALSDebugComponent = nullptr;
-
-    UPROPERTY(NotVisible)
-    private UTimelineComponent MantleTimeline = nullptr;
-
-    UPROPERTY(NotVisible)
-    private UMantleAssetResolverBase MantleAssetResolver = nullptr;
-
-    // -------------------- Defaults --------------------
-
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private FALSMantleTraceSettingsAS GroundedTraceSettings;
     default GroundedTraceSettings.MaxLedgeHeight = 250;
     default GroundedTraceSettings.MinLedgeHeight = 50;
     default GroundedTraceSettings.ReachDistance = 75;
     default GroundedTraceSettings.ForwardTraceRadius = 30;
     default GroundedTraceSettings.DownwardTraceRadius = 30;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private FALSMantleTraceSettingsAS AutomaticTraceSettings;
     default AutomaticTraceSettings.MaxLedgeHeight = 80;
     default AutomaticTraceSettings.MinLedgeHeight = 40;
     default AutomaticTraceSettings.ReachDistance = 50;
     default AutomaticTraceSettings.ForwardTraceRadius = 30;
     default AutomaticTraceSettings.DownwardTraceRadius = 30;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private FALSMantleTraceSettingsAS FallingTraceSettings;
     default FallingTraceSettings.MaxLedgeHeight = 150;
     default FallingTraceSettings.MinLedgeHeight = 50;
     default FallingTraceSettings.ReachDistance = 70;
     default FallingTraceSettings.ForwardTraceRadius = 30;
     default FallingTraceSettings.DownwardTraceRadius = 30;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private UCurveFloat MantleTimelineCurve;
+
+    /** Profile to use to detect objects we allow mantling */
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private FName MantleObjectDetectionProfile = n"IgnoreOnlyPawn";
+
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private ECollisionChannel WalkableSurfaceDetectionChannel = ECollisionChannel::ECC_Pawn;
+
+    /** If a dynamic object has a velocity bigger than this value, do not start mantle */
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private float AcceptableVelocityWhileMantling = 10.0;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ALS|Mantle System")
+    private TSubclassOf<UMantleAssetResolverBase> AssetResolverClass;
+
+    // -------------------- Variables --------------------
+
+    private FALSMantleParamsAS MantleParams;
+    private FComponentAndTransform MantleLedgeLS;
+    private FTransform MantleTarget = FTransform::Identity;
+    private FTransform MantleActualStartOffset = FTransform::Identity;
+    private FTransform MantleAnimatedStartOffset = FTransform::Identity;
+
+    private ACharacter OwnerCharacter;
+    private ULocomotionSystemComponent LocomotionComponent = nullptr;
+    private UDebugComponent ALSDebugComponent = nullptr;
+    private UTimelineComponent MantleTimeline = nullptr;
+    private UMantleAssetResolverBase MantleAssetResolver = nullptr;
+
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
     protected void BeginPlay() {
-        if (GetOwner().isNotValid())
-            return;
-
-        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+        OwnerCharacter = Cast<ACharacter>(GetOwner());
 
         if (OwnerCharacter.isNotValid())
             return;
 
-        MantleTimeline = UTimelineComponent::Create(GetOwner(), n"MantleTimeline");
+        MantleTimeline = UTimelineComponent::Create(OwnerCharacter, n"MantleTimeline");
         ALSDebugComponent = UDebugComponent::Get(OwnerCharacter);
+        LocomotionComponent = ULocomotionSystemComponent::Get(OwnerCharacter);
         MantleAssetResolver = NewObject(this, AssetResolverClass);
 
         AddTickPrerequisiteActor(OwnerCharacter); // Always tick after owner, so we'll use updated values
@@ -103,6 +83,7 @@ class UMantleComponent : UActorComponent {
         FOnTimelineEvent TimelineFinished;
         TimelineUpdated.BindUFunction(this, n"MantleUpdate");
         TimelineFinished.BindUFunction(this, n"MantleEnd");
+
         MantleTimeline.SetTimelineFinishedFunc(TimelineFinished);
         MantleTimeline.SetLooping(false);
         MantleTimeline.SetTimelineLengthMode(ETimelineLengthMode::TL_TimelineLength);
@@ -111,44 +92,32 @@ class UMantleComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     protected void Tick(float DeltaSeconds) {
-        if (OwnerCharacter.isValid() && OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::InAir) {
+        if (OwnerCharacter.isValid() && LocomotionComponent.GetMovementState() == EALSMovementState::InAir) {
             // Perform a mantle check if falling while movement input is pressed.
-            if (OwnerCharacter.LocomotionSystemComp.HasMovementInput()) {
+            if (LocomotionComponent.HasMovementInput()) {
                 MantleCheck(FallingTraceSettings, EDrawDebugTrace::ForOneFrame);
             }
         }
     }
 
-    void OnOwnerJumpInput() {
+    access:Internal void StopMantiling() { MantleTimeline.Stop(); }
+
+    access:Internal void OnOwnerJumpInput() {
         // Check if character is able to do one of the special mantling
-        if (OwnerCharacter.isValid() && OwnerCharacter.LocomotionSystemComp.GetMovementAction() == EALSMovementAction::None) {
+        if (OwnerCharacter.isValid() && LocomotionComponent.GetMovementAction() == EALSMovementAction::None) {
 
-            if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::Grounded) {
+            if (LocomotionComponent.GetMovementState() == EALSMovementState::Grounded) {
 
-                if (OwnerCharacter.LocomotionSystemComp.HasMovementInput()) {
+                if (LocomotionComponent.HasMovementInput()) {
                     MantleCheck(GroundedTraceSettings, EDrawDebugTrace::ForDuration);
                 }
 
-            } else if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::InAir) {
+            } else if (LocomotionComponent.GetMovementState() == EALSMovementState::InAir) {
                 MantleCheck(FallingTraceSettings, EDrawDebugTrace::ForDuration);
             }
         }
     }
 
-    void StopMantiling() { MantleTimeline.Stop(); }
-
-    /** Mantling*/
-    UFUNCTION(Server)
-    protected void Server_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) { Multicast_MantleStart(MantleHeight, MantleLedgeWS, MantleType); }
-
-    UFUNCTION(NetMulticast)
-    protected void Multicast_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
-        if (OwnerCharacter.isValid() && !OwnerCharacter.IsLocallyControlled()) {
-            MantleStart(MantleHeight, MantleLedgeWS, MantleType);
-        }
-    }
-
-    UFUNCTION()
     private bool MantleCheck(const FALSMantleTraceSettingsAS TraceSettings, EDrawDebugTrace DebugType) {
         if (OwnerCharacter.isNotValid())
             return false;
@@ -185,7 +154,7 @@ class UMantleComponent : UActorComponent {
             }
         }
 
-        if (!HitResult.isValidBlockingHit() || OwnerCharacter.LocomotionSystemComp.IsWalkable(HitResult)) {
+        if (!HitResult.isValidBlockingHit() || LocomotionComponent.IsWalkable(HitResult)) {
             // Not a valid surface to mantle
             return false;
         }
@@ -250,7 +219,7 @@ class UMantleComponent : UActorComponent {
 
         // Step 4: Determine the Mantle Type by checking the movement mode and Mantle Height.
         EALSMantleType MantleType;
-        if (OwnerCharacter.LocomotionSystemComp.GetMovementState() == EALSMovementState::InAir) {
+        if (LocomotionComponent.GetMovementState() == EALSMovementState::InAir) {
             MantleType = EALSMantleType::FallingCatch;
         } else {
             MantleType = MantleHeight > 125.0f ? EALSMantleType::HighMantle : EALSMantleType::LowMantle;
@@ -266,7 +235,6 @@ class UMantleComponent : UActorComponent {
         return true;
     }
 
-    UFUNCTION()
     private void MantleStart(float MantleHeight, const FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
         if (OwnerCharacter == nullptr || MantleLedgeWS.Component.isNotValid() || MantleTimeline.isNotValid())
             return;
@@ -279,7 +247,7 @@ class UMantleComponent : UActorComponent {
         SetComponentTickEnabled(false);
 
         // Step 1: Get the Mantle Asset and use it to set the new Mantle Params.
-        const FALSMantleAssetAS MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, OwnerCharacter.LocomotionSystemComp.GetOverlayState());
+        const FALSMantleAssetAS MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, LocomotionComponent.GetOverlayState());
         if (MantleAsset.PositionCorrectionCurve.isNotValid()) {
             check(false, "Mantle asset invalid");
             return;
@@ -309,8 +277,8 @@ class UMantleComponent : UActorComponent {
         MantleAnimatedStartOffset = ALSMath::TransformSubAS(StartOffset, MantleTarget);
 
         // Step 5: Clear the Character Movement Mode and set the Movement State to Mantling
-        OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_None);
-        OwnerCharacter.LocomotionSystemComp.SetMovementState(EALSMovementState::Mantling);
+        LocomotionComponent.SetMovementMode(EMovementMode::MOVE_None);
+        LocomotionComponent.SetMovementState(EALSMovementState::Mantling);
 
         // Step 6: Configure the Mantle Timeline so that it is the same length as the
         // Lerp/Correction curve minus the starting position, and plays at the same speed as the animation.
@@ -370,7 +338,7 @@ class UMantleComponent : UActorComponent {
         const FTransform LerpedTarget = KismetMath::TLerp(ALSMath::TransformAddAS(MantleTarget, MantleActualStartOffset), ResultLerp, BlendIn);
 
         // Step 4: Set the actors location and rotation to the Lerped Target.
-        OwnerCharacter.LocomotionSystemComp.SetActorLocationAndTargetRotation(LerpedTarget.GetLocation(), LerpedTarget.GetRotation().Rotator());
+        LocomotionComponent.SetActorLocationAndTargetRotation(LerpedTarget.GetLocation(), LerpedTarget.GetRotation().Rotator());
     }
 
     UFUNCTION()
@@ -379,10 +347,20 @@ class UMantleComponent : UActorComponent {
             return;
 
         // Set the Character Movement Mode to Walking
-        OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_Walking);
+        LocomotionComponent.SetMovementMode(EMovementMode::MOVE_Walking);
         MantleEndEvent.Broadcast();
 
         // Enable ticking back after mantle ends
         SetComponentTickEnabled(true);
+    }
+
+    UFUNCTION(Server)
+    private void Server_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) { Multicast_MantleStart(MantleHeight, MantleLedgeWS, MantleType); }
+
+    UFUNCTION(NetMulticast)
+    private void Multicast_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
+        if (OwnerCharacter.isValid() && !OwnerCharacter.IsLocallyControlled()) {
+            MantleStart(MantleHeight, MantleLedgeWS, MantleType);
+        }
     }
 }

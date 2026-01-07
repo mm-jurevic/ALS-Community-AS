@@ -25,7 +25,7 @@ class UOverlayComponent : UActorComponent {
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
-    void BeginPlay() {
+    protected void BeginPlay() {
         HeldObjectRootComponent.AttachToComponent(OwnerCharacter.Mesh);
         ObjectSkeletalMesh.AttachToComponent(HeldObjectRootComponent);
         ObjectStaticMesh.AttachToComponent(HeldObjectRootComponent);
