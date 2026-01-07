@@ -27,7 +27,7 @@ class UDebugHUDWidget : UUserWidget {
 
     // -------------------- Variables --------------------
 
-    private DebugParams DebugParams;
+    private FDebugParams DebugParams;
 
     private TWeakObjectPtr<UDebugComponent> DebugComponent;
     private TWeakObjectPtr<AALSCameraManagerAS> CameraManager;

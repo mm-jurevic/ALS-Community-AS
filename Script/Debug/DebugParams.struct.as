@@ -1,6 +1,6 @@
-struct DebugParams {
+struct FDebugParams {
 
-    TWeakObjectPtr<ATempBaseCharacter> DebugFocusCharacter = nullptr;
+    TWeakObjectPtr<ACharacter> DebugFocusCharacter = nullptr;
 
     bool bSlomo = false;
     bool bShowHud = false;

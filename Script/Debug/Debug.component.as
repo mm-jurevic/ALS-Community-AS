@@ -29,10 +29,10 @@ class UDebugComponent : UActorComponent {
 
     // -------------------- Variables --------------------
 
-    private ATempBaseCharacter OwnerCharacter;
+    private ACharacter OwnerCharacter;
     private ULocomotionSystemComponent LocomotionComponent;
-    private TArray<ATempBaseCharacter> AvailableDebugCharacters;
-    private ATempBaseCharacter DebugFocusCharacter;
+    private TArray<ACharacter> AvailableDebugCharacters;
+    private ACharacter DebugFocusCharacter;
 
     private bool bSlomo = false;
     private bool bShowHud = false;
@@ -480,8 +480,8 @@ class UDebugComponent : UActorComponent {
     UFUNCTION(BlueprintCallable, Category = "ALS|Debug")
     void ToggleCharacterInfo() { bShowCharacterInfo = !bShowCharacterInfo; }
 
-    DebugParams GetCurrentDebugParams() const {
-        DebugParams Result;
+    FDebugParams GetCurrentDebugParams() const {
+        FDebugParams Result;
         Result.DebugFocusCharacter = DebugFocusCharacter;
         Result.bSlomo = bSlomo;
         Result.bShowHud = bShowHud;
