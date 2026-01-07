@@ -45,7 +45,7 @@ class UMantleComponent : UActorComponent {
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
     private float AcceptableVelocityWhileMantling = 10.0;
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS|Mantle System")
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
     private TSubclassOf<UMantleAssetResolverBase> AssetResolverClass;
 
     // -------------------- Variables --------------------

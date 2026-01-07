@@ -1,28 +1,28 @@
 class URollComponent : UActorComponent {
 
-    // -------------------- Properties --------------------
-
-    UPROPERTY() FRollAnimations RollAnimations;
-    UPROPERTY() float RollDoubleTapTimeout = 0.3;
-    /** If player hits to the ground with a specified amount of velocity, switch to breakfall state */
-    UPROPERTY() bool bBreakfallOnLand = true;
-    /** If player hits to the ground with an amount of velocity greater than specified value, switch to breakfall state */
-    UPROPERTY() float BreakfallOnLandVelocity = 700.0f;
-
-    // -------------------- Variables --------------------
-
-    protected ATempBaseCharacter OwnerCharacter;
-
-    // -------------------- Defaults --------------------
+    access Internal = private, ULocomotionSystemComponent;
 
     default bReplicates = true;
 
-    // -------------------- Functions --------------------
+    UPROPERTY()
+    private FRollAnimations RollAnimations;
 
-    void Roll(float PlayRate) { Replicated_PlayMontage(GetRollAnimation(), PlayRate); }
+    /** If player hits to the ground with a specified amount of velocity, switch to breakfall state */
+    UPROPERTY()
+    access:Internal bool bBreakfallOnLand = true;
+
+    /** If player hits to the ground with an amount of velocity greater than specified value, switch to breakfall state */
+    UPROPERTY()
+    access:Internal float BreakfallOnLandVelocity = 700;
+
+    protected ATempBaseCharacter OwnerCharacter;
 
     UFUNCTION(BlueprintOverride)
-    protected void BeginPlay() { OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner()); }
+    protected void BeginPlay() { //
+        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+    }
+
+    access:Internal void RollAction(float PlayRate) { Replicated_PlayMontage(GetRollAnimation(), PlayRate); }
 
     private void Replicated_PlayMontage(UAnimMontage Montage, float PlayRate) {
         // Roll: Simply play a Root Motion Montage.
@@ -33,7 +33,6 @@ class URollComponent : UActorComponent {
         }
     }
 
-    /** Rolling Montage Play Replication*/
     UFUNCTION(Server)
     private void Server_PlayMontage(UAnimMontage Montage, float PlayRate) {
         // TODO: make play montage mixin for char

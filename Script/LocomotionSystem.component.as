@@ -209,7 +209,7 @@ class ULocomotionSystemComponent : UActorComponent {
 
     access:Internal void RollAction() {
         if (RollComponent.isValid()) {
-            RollComponent.Roll(1.15);
+            RollComponent.RollAction(1.15);
         }
     }
 
@@ -413,7 +413,7 @@ class ULocomotionSystemComponent : UActorComponent {
 
         bool bDoBreakfall = RollComponent.bBreakfallOnLand && VelZ > RollComponent.BreakfallOnLandVelocity;
         if (bDoBreakfall) {
-            RollComponent.Roll(1.35);
+            RollComponent.RollAction(1.35);
         }
 
         return bDoBreakfall;

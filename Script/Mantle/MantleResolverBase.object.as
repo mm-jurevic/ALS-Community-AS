@@ -1,5 +1,5 @@
 UCLASS(Abstract)
-class UMantleAssetResolverBase : UObject {
+class UMantleAssetResolverBase {
 
     FALSMantleAssetAS GetMantleAsset(EALSMantleType MantleType, EALSOverlayState CurrentOverlayState) {
         return FALSMantleAssetAS();
