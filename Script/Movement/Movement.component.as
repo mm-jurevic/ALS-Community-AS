@@ -7,7 +7,7 @@ event void FEvent_RotationModeChanged(EALSRotationMode NewRotationMode, EALSRota
 class UALSMovementComponent : UALSCharacterMovementComponent {
 
     access PrivateSet = private, *(readonly);
-    access Internal = private, ULocomotionSystemComponent;
+    access Internal = private, ULocomotionSystemComponent, UNotifyStateMovementAction, UGroundedEntryStateNotify;
 
     const FName NAME_RotationAmount("RotationAmount");
     const FName NAME_YawOffset("YawOffset");
@@ -101,7 +101,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
-    void BeginPlay() {
+    protected void BeginPlay() {
         LocomotionComp = ULocomotionSystemComponent::Get(GetOwner());
 
         // If we're in networked game, disable curved movement
@@ -138,7 +138,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
     }
 
     UFUNCTION(BlueprintOverride)
-    void Tick(float DeltaSeconds) {
+    protected void Tick(float DeltaSeconds) {
         // Set required values
         SetEssentialValues(DeltaSeconds);
 
@@ -156,7 +156,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
 
     /** Character States */
 
-    void SetMovementState(EALSMovementState NewState, bool bForce = false) {
+    access:Internal void SetMovementState(EALSMovementState NewState, bool bForce = false) {
         if (bForce || MovementState != NewState) {
             PrevMovementState = MovementState;
             MovementState = NewState;
@@ -164,7 +164,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         }
     }
 
-    void SetMovementAction(EALSMovementAction NewAction, bool bForce = false) {
+    access:Internal void SetMovementAction(EALSMovementAction NewAction, bool bForce = false) {
         if (bForce || MovementAction != NewAction) {
             const EALSMovementAction Prev = MovementAction;
             MovementAction = NewAction;
@@ -172,8 +172,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         }
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void SetStance(EALSStance NewStance, bool bForce = false) {
+    access:Internal void SetStance(EALSStance NewStance, bool bForce = false) {
         if (bForce || Stance != NewStance) {
             const EALSStance Prev = Stance;
             Stance = NewStance;
@@ -182,8 +181,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         }
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void SetGait(EALSGait NewGait, bool bForce = false) {
+    private void SetGait(EALSGait NewGait, bool bForce = false) {
         if (bForce || Gait != NewGait) {
             const EALSGait Prev = Gait;
             Gait = NewGait;
@@ -191,7 +189,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         }
     }
 
-    void SetRotationMode(EALSRotationMode NewRotationMode, bool bForce = false) {
+    access:Internal void SetRotationMode(EALSRotationMode NewRotationMode, bool bForce = false) {
         if (bForce || RotationMode != NewRotationMode) {
             const EALSRotationMode Prev = RotationMode;
             RotationMode = NewRotationMode;
@@ -203,80 +201,52 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         }
     }
 
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
-    void Server_SetRotationMode(EALSRotationMode NewRotationMode, bool bForce) { SetRotationMode(NewRotationMode, bForce); }
+    access:Internal void SetGroundedEntryState(EALSGroundedEntryState NewState) { GroundedEntryState = NewState; }
 
-    private void RotationModeChangedInternal(EALSRotationMode PrevRotMode) {
-        RotationModeChanged.Broadcast(RotationMode, PrevRotMode);
-        SetMovementSettings(GetTargetMovementSettings());
-    }
-
-    UFUNCTION()
-    private void OnRep_RotationMode(EALSRotationMode PrevRotMode) { //
-        // TODO test
-        RotationModeChangedInternal(PrevRotMode);
-    }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void SetGroundedEntryState(EALSGroundedEntryState NewState) { GroundedEntryState = NewState; }
-
-    void OnLanded() {
-        BrakingFrictionFactor = bHasMovementInput ? 0.5f : 3.0f;
-
-        // After 0.5 secs, reset braking friction factor to zero
-        OnLandedFrictionResetTimer = System::SetTimer(this, n"OnLandFrictionReset", 0.5, false);
-    }
-
-    void OnJumped() {
-        // Set the new In Air Rotation to the velocity rotation if speed is greater than 100.
-        InAirRotation = Speed > 100.0f ? LastVelocityRotation : OwnerCharacter.GetActorRotation();
-    }
-
-    /** Input */
-
-    UFUNCTION(Category = "ALS|Input")
-    EALSStance GetDesiredStance() const { return DesiredStance; }
-
-    UFUNCTION(Category = "ALS|Input")
-    void SetDesiredStance(EALSStance NewStance) {
+    access:Internal void SetDesiredStance(EALSStance NewStance) {
         DesiredStance = NewStance;
         if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
             Server_SetDesiredStance(NewStance);
         }
     }
 
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Input")
-    void Server_SetDesiredStance(EALSStance NewStance) { SetDesiredStance(NewStance); }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Character States")
-    void SetDesiredGait(EALSGait NewGait) {
+    access:Internal void SetDesiredGait(EALSGait NewGait) {
         DesiredGait = NewGait;
         if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
             Server_SetDesiredGait(NewGait);
         }
     }
 
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
-    void Server_SetDesiredGait(EALSGait NewGait) { SetDesiredGait(NewGait); }
-
-    UFUNCTION(Category = "ALS|Input")
-    EALSRotationMode GetDesiredRotationMode() const { return DesiredRotationMode; }
-
-    UFUNCTION(Category = "ALS|Input")
-    void SetDesiredRotationMode(EALSRotationMode NewRotMode) {
+    access:Internal void SetDesiredRotationMode(EALSRotationMode NewRotMode) {
         DesiredRotationMode = NewRotMode;
         if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
             Server_SetDesiredRotationMode(NewRotMode);
         }
     }
 
-    UFUNCTION(BlueprintCallable, Server, Category = "ALS|Character States")
-    void Server_SetDesiredRotationMode(EALSRotationMode NewRotMode) { SetDesiredRotationMode(NewRotMode); }
+    /** Callbacks */
+
+    access:Internal void OnJumped() {
+        // Set the new In Air Rotation to the velocity rotation if speed is greater than 100.
+        InAirRotation = Speed > 100.0f ? LastVelocityRotation : OwnerCharacter.GetActorRotation();
+    }
+
+    access:Internal void OnLanded() {
+        BrakingFrictionFactor = bHasMovementInput ? 0.5f : 3.0f;
+
+        // After 0.5 secs, reset braking friction factor to zero
+        OnLandedFrictionResetTimer = System::SetTimer(this, n"OnLandFrictionReset", 0.5, false);
+    }
+
+    UFUNCTION()
+    private void OnLandFrictionReset() {
+        // Reset the braking friction
+        BrakingFrictionFactor = 0.0f;
+    }
 
     /** Movement System */
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Movement System")
-    FALSMovementSettings GetTargetMovementSettings() const {
+    private FALSMovementSettings GetTargetMovementSettings() const {
         if (RotationMode == EALSRotationMode::VelocityDirection) {
 
             if (Stance == EALSStance::Standing) {
@@ -309,8 +279,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         return MovementData.VelocityDirection.Standing;
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Movement System")
-    EALSGait GetAllowedGait() const {
+    private EALSGait GetAllowedGait() const {
         // Calculate the Allowed Gait. This represents the maximum Gait the character is currently allowed to be in,
         // and can be determined by the desired gait, the rotation mode, the stance, etc. For example,
         // if you wanted to force the character into a walking state while indoors, this could be done here.
@@ -331,8 +300,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         return DesiredGait;
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Movement System")
-    EALSGait GetActualGait(EALSGait AllowedGait) const {
+    private EALSGait GetActualGait(EALSGait AllowedGait) const {
         // Get the Actual Gait. This is calculated by the actual movement of the character, and so it can be different
         // from the desired gait or allowed gait. For instance, if the Allowed Gait becomes walking,
         // the Actual gait will still be running until the character decelerates to the walking speed.
@@ -354,8 +322,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         return EALSGait::Walking;
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Movement System")
-    bool CanSprint() const {
+    private bool CanSprint() const {
         // Determine if the character is currently able to sprint based on the Rotation mode and current acceleration
         // (input) rotation. If the character is in the Looking Rotation mode, only allow sprinting if there is full
         // movement input and it is faced forward relative to the camera + or - 50 degrees.
@@ -383,13 +350,15 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
 
     /** Essential Information Getters/Setters */
 
-    UFUNCTION()
-    protected void OnLandFrictionReset() {
-        // Reset the braking friction
-        BrakingFrictionFactor = 0.0f;
+    private void SetMovementModel() {
+        FALSMovementStateSettingsTableRow OutRow;
+        bool bFound = MovementModel.DataTable.FindRow(MovementModel.RowName, OutRow);
+        check(bFound);
+
+        MovementData = OutRow;
     }
 
-    protected void SetEssentialValues(float DeltaTime) {
+    private void SetEssentialValues(float DeltaTime) {
         if (OwnerCharacter.GetLocalRole() != ENetRole::ROLE_SimulatedProxy) {
             ReplicatedCurrentAcceleration = GetCurrentAcceleration();
             ReplicatedControlRotation = OwnerCharacter.GetControlRotation();
@@ -437,7 +406,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         AimYawRate = Math::Abs((AimingRotation.Yaw - PreviousAimYaw) / DeltaTime);
     }
 
-    protected void UpdateCharacterMovement() {
+    private void UpdateCharacterMovement() {
         // Set the Allowed Gait
         const EALSGait AllowedGaitLocal = GetAllowedGait();
 
@@ -452,7 +421,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         SetAllowedGait(AllowedGaitLocal);
     }
 
-    protected void UpdateGroundedRotation(float DeltaTime) {
+    private void UpdateGroundedRotation(float DeltaTime) {
         if (MovementAction == EALSMovementAction::None) {
 
             const bool bCanUpdateMovingRot = ((bIsMoving && bHasMovementInput) || Speed > 150.0f) && !OwnerCharacter.HasAnyRootMotion();
@@ -519,7 +488,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         // Other actions are ignored...
     }
 
-    protected void UpdateInAirRotation(float DeltaTime) {
+    private void UpdateInAirRotation(float DeltaTime) {
         if (RotationMode == EALSRotationMode::VelocityDirection || RotationMode == EALSRotationMode::LookingDirection) {
             // Velocity / Looking Direction Rotation
             SmoothCharacterRotation(FRotator(0.0f, InAirRotation.Yaw, 0.0), 0.0f, 5.0f, DeltaTime);
@@ -531,15 +500,37 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         }
     }
 
+    UFUNCTION(Server)
+    private void Server_SetDesiredStance(EALSStance NewStance) { SetDesiredStance(NewStance); }
+
+    UFUNCTION(Server)
+    private void Server_SetDesiredGait(EALSGait NewGait) { SetDesiredGait(NewGait); }
+
+    UFUNCTION(Server)
+    private void Server_SetDesiredRotationMode(EALSRotationMode NewRotMode) { SetDesiredRotationMode(NewRotMode); }
+
+    UFUNCTION(Server)
+    private void Server_SetRotationMode(EALSRotationMode NewRotationMode, bool bForce) { SetRotationMode(NewRotationMode, bForce); }
+
+    private void RotationModeChangedInternal(EALSRotationMode PrevRotMode) {
+        RotationModeChanged.Broadcast(RotationMode, PrevRotMode);
+        SetMovementSettings(GetTargetMovementSettings());
+    }
+
+    UFUNCTION()
+    private void OnRep_RotationMode(EALSRotationMode PrevRotMode) { //
+        RotationModeChangedInternal(PrevRotMode);
+    }
+
     /** Utils */
 
-    protected void SmoothCharacterRotation(FRotator Target, float TargetInterpSpeed, float ActorInterpSpeed, float DeltaTime) {
+    private void SmoothCharacterRotation(FRotator Target, float TargetInterpSpeed, float ActorInterpSpeed, float DeltaTime) {
         // Interpolate the Target Rotation for extra smooth rotation behavior
         TargetRotation = Math::RInterpConstantTo(TargetRotation, Target, DeltaTime, TargetInterpSpeed);
         OwnerCharacter.SetActorRotation(Math::RInterpTo(OwnerCharacter.GetActorRotation(), TargetRotation, DeltaTime, ActorInterpSpeed));
     }
 
-    protected float CalculateGroundedRotationRate() const {
+    private float CalculateGroundedRotationRate() const {
         // Calculate the rotation rate by using the current Rotation Rate Curve in the Movement Settings.
         // Using the curve in conjunction with the mapped speed gives you a high level of control over the rotation
         // rates for each speed. Increase the speed if the camera is rotating quickly for more responsive rotation.
@@ -551,7 +542,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         return CurveVal * ClampedAimYawRate;
     }
 
-    protected void LimitRotation(float AimYawMin, float AimYawMax, float InterpSpeed, float DeltaTime) {
+    private void LimitRotation(float AimYawMin, float AimYawMax, float InterpSpeed, float DeltaTime) {
         // Prevent the character from rotating past a certain angle.
         FRotator Delta = AimingRotation - OwnerCharacter.GetActorRotation();
         Delta.Normalize();
@@ -562,13 +553,5 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
             const float TargetYaw = ControlRotYaw + (RangeVal > 0.0f ? AimYawMin : AimYawMax);
             SmoothCharacterRotation(FRotator(0.0f, TargetYaw, 0.0), 0.0f, InterpSpeed, DeltaTime);
         }
-    }
-
-    protected void SetMovementModel() {
-        FALSMovementStateSettingsTableRow OutRow;
-        bool bFound = MovementModel.DataTable.FindRow(MovementModel.RowName, OutRow);
-        check(bFound);
-
-        MovementData = OutRow;
     }
 }
