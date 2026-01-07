@@ -80,7 +80,7 @@ class UDebugComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+        OwnerCharacter = Cast<ACharacter>(GetOwner());
         LocomotionComponent = ULocomotionSystemComponent::Get(GetOwner());
         DebugFocusCharacter = OwnerCharacter;
         if (OwnerCharacter.isValid()) {
@@ -524,13 +524,13 @@ class UDebugComponent : UActorComponent {
     protected void DetectDebuggableCharactersInWorld() {
         // Get all ALSBaseCharacter's, which are currently present to show them later in the ALS HUD for debugging purposes.
         TArray<AActor> AlsBaseCharacters;
-        Gameplay::GetAllActorsOfClass(ATempBaseCharacter, AlsBaseCharacters);
+        Gameplay::GetAllActorsOfClass(ACharacter, AlsBaseCharacters);
 
         AvailableDebugCharacters.Empty();
         if (AlsBaseCharacters.Num() > 0) {
             AvailableDebugCharacters.Reserve(AlsBaseCharacters.Num());
             for (AActor Character : AlsBaseCharacters) {
-                ATempBaseCharacter AlsBaseCharacter = Cast<ATempBaseCharacter>(Character);
+                auto AlsBaseCharacter = Cast<ACharacter>(Character);
                 if (AlsBaseCharacter.isValid()) {
                     AvailableDebugCharacters.Add(AlsBaseCharacter);
                 }
