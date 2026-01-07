@@ -421,7 +421,7 @@ class UDebugComponent : UActorComponent {
         if (Controller.isNotValid())
             return;
 
-        if (OwnerCharacter.LocomotionSystemComp.OverlayComponent.isNotValid()) {
+        if (!OwnerCharacter.LocomotionSystemComp.HasOverlayComponent()) {
             if (bValue) Print("[DebugComponent::OpenOverlayMenu] `OverlayComponent` not found", 3, FLinearColor::DPink);
             return;
         }

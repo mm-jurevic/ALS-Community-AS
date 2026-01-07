@@ -1,23 +1,15 @@
-event void FEvent_OnJumped();
-
 class ULocomotionSystemComponent : UActorComponent {
 
     default bReplicates = true;
 
-    // -------------------- Variables --------------------
-
-    // TODO: private set all
     private UMantleComponent MantleComponent;
-    UOverlayComponent OverlayComponent;
-    URagdollComponent RagdollComponent;
+    private UOverlayComponent OverlayComponent;
+    private URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
-    UALSMovementComponent CharacterMovementComp = GetOwner().isValid() ? UALSMovementComponent::Get(GetOwner()) : nullptr;
+    private UALSMovementComponent CharacterMovementComp = GetOwner().isValid() ? UALSMovementComponent::Get(GetOwner()) : nullptr;
     private ATempBaseCharacter OwnerCharacter = Cast<ATempBaseCharacter>(GetOwner());
+    private UALSCharacterAnim Animation;
     private AALSCameraManagerAS CameraManager;
-
-    FEvent_OnJumped OnJumpedDelegate;
-
-    // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
@@ -25,6 +17,8 @@ class ULocomotionSystemComponent : UActorComponent {
         MantleComponent = UMantleComponent::Get(GetOwner());
         RagdollComponent = URagdollComponent::Get(GetOwner());
         RollComponent = URollComponent::Get(GetOwner());
+
+        Animation = Cast<UALSCharacterAnim>(OwnerCharacter.Mesh.GetAnimInstance());
 
         OwnerCharacter.LandedDelegate.AddUFunction(this, n"OnLanded");
 
@@ -104,6 +98,8 @@ class ULocomotionSystemComponent : UActorComponent {
             OverlayComponent.SetOverlayState(NewState);
         }
     }
+
+    bool HasOverlayComponent() const { return OverlayComponent.isValid(); }
 
     int32 GetOverlayOverrideState() const { return OverlayComponent.isValid() ? OverlayComponent.OverlayOverrideState : 0; }
     void SetOverlayOverrideState(int32 NewValue) {
@@ -293,7 +289,7 @@ class ULocomotionSystemComponent : UActorComponent {
 
     void EventOnJumped() {
         CharacterMovementComp.OnJumped();
-        OnJumpedDelegate.Broadcast();
+        Animation.OnJumped();
     }
 
     /** Landed, Jumped, Rolling, Mantling and Ragdoll */

@@ -184,22 +184,9 @@ class UALSCharacterAnim : UAnimInstance {
     // ---------------- Functions -------------------------
 
     UFUNCTION(BlueprintOverride)
-    void BlueprintInitializeAnimation() {
-        Character = Cast<ATempBaseCharacter>(TryGetPawnOwner());
-        if (Character.isValid()) {
-            Character.LocomotionSystemComp.OnJumpedDelegate.AddUFunction(this, n"OnJumped");
-        }
-    }
-
-    UFUNCTION(BlueprintOverride)
     void BlueprintBeginPlay() {
-        // it seems to be that the player pawn components are not really initialized
-        // when the call to BlueprintInitializeAnimation() happens.
-        // This is the reason why it is tried here to get the ALS debug component.
-        APawn Owner = TryGetPawnOwner();
-        if (Owner.isValid()) {
-            ALSDebugComponent = UDebugComponent::Get(Owner);
-        }
+        Character = Cast<ATempBaseCharacter>(TryGetPawnOwner());
+        ALSDebugComponent = UDebugComponent::Get(Character);
     }
 
     UFUNCTION(BlueprintOverride)
@@ -299,7 +286,6 @@ class UALSCharacterAnim : UAnimInstance {
         }
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Event")
     void OnJumped() {
         InAir.bJumped = true;
         InAir.JumpPlayRate = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 600.0), FVector2D(1.2f, 1.5), CharacterInformation.Speed);
