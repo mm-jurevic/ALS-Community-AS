@@ -1,6 +1,6 @@
 class ULocomotionSystemComponent : UActorComponent {
 
-    access Internal = private, ATempBaseCharacter, AALSPlayerController;
+    access Internal = private, AALSCharacterBase, AALSPlayerController;
 
     default bReplicates = true;
 

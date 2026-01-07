@@ -2,7 +2,7 @@
  * Base Locomotion Character Class
  */
 UCLASS(Abstract)
-class ATempBaseCharacter : ACharacter {
+class AALSCharacterBase : ACharacter {
 
     default bUseControllerRotationYaw = false;
     default bReplicates = true;

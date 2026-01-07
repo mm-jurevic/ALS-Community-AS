@@ -500,7 +500,7 @@ class UDebugComponent : UActorComponent {
         DetectDebuggableCharactersInWorld();
 
         if (FocusedDebugCharacterIndex == -1) {
-            // Return here as no ATempBaseCharacter where found during call of BeginPlay.
+            // Return here as no ACharacter where found during call of BeginPlay.
             // Moreover, for safety set also no focused debug character.
             DebugFocusCharacter = nullptr;
             return;
@@ -537,7 +537,7 @@ class UDebugComponent : UActorComponent {
             }
 
             FocusedDebugCharacterIndex = AvailableDebugCharacters.FindIndex(DebugFocusCharacter);
-            if (FocusedDebugCharacterIndex == -1 && AvailableDebugCharacters.Num() > 0) { // seems to be that this component was not attached to and ATempBaseCharacter,
+            if (FocusedDebugCharacterIndex == -1 && AvailableDebugCharacters.Num() > 0) { // seems to be that this component was not attached to and ACharacter,
                 // therefore the index will be set to the first element in the array.
                 FocusedDebugCharacterIndex = 0;
             }
