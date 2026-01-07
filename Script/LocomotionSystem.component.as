@@ -50,20 +50,6 @@ class ULocomotionSystemComponent : UActorComponent {
         }
     }
 
-    // TODO remove
-    void ForceUpdateCharacterState() {
-        CharacterMovementComp.SetGait(CharacterMovementComp.DesiredGait, true);
-        CharacterMovementComp.SetStance(CharacterMovementComp.DesiredStance, true);
-        CharacterMovementComp.SetRotationMode(CharacterMovementComp.DesiredRotationMode, true);
-
-        if (OverlayComponent.isValid()) {
-            OverlayComponent.SetOverlayState(OverlayComponent.OverlayState, true);
-        }
-
-        CharacterMovementComp.SetMovementState(CharacterMovementComp.MovementState, true);
-        CharacterMovementComp.SetMovementAction(CharacterMovementComp.MovementAction, true);
-    }
-
     // ---------------- Getters & Setters ------------------------
 
     EALSViewMode GetViewMode() const property { return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson; }

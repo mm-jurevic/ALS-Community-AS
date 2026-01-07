@@ -7,108 +7,10 @@ event void FEvent_RotationModeChanged(EALSRotationMode NewRotationMode, EALSRota
 class UALSMovementComponent : UALSCharacterMovementComponent {
 
     access PrivateSet = private, *(readonly);
+    access Internal = private, ULocomotionSystemComponent;
 
     const FName NAME_RotationAmount("RotationAmount");
     const FName NAME_YawOffset("YawOffset");
-
-    // -------------------- Properties --------------------
-
-    /** Input */
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
-    EALSRotationMode DesiredRotationMode = EALSRotationMode::LookingDirection;
-
-    UPROPERTY(EditAnywhere, Replicated, BlueprintReadWrite, Category = "ALS|Input")
-    EALSGait DesiredGait = EALSGait::Running;
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
-    EALSStance DesiredStance = EALSStance::Standing;
-
-    /** Movement System */
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Movement System")
-    protected FDataTableRowHandle MovementModel;
-
-    /** Essential Information */
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    FVector Acceleration = FVector::ZeroVector;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    bool bIsMoving = false;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    bool bHasMovementInput = false;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    FRotator LastVelocityRotation;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    protected FRotator LastMovementInputRotation;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    float Speed = 0.0f;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    float MovementInputAmount = 0.0f;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    float AimYawRate = 0.0f;
-
-    /** Replicated Essential Information*/
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Essential Information")
-    protected float EasedMaxAcceleration = 0.0f;
-
-    UPROPERTY(BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Essential Information")
-    FVector ReplicatedCurrentAcceleration = FVector::ZeroVector;
-
-    UPROPERTY(BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Essential Information")
-    protected FRotator ReplicatedControlRotation = FRotator::ZeroRotator;
-
-    /** State Values */
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
-    EALSGroundedEntryState GroundedEntryState = EALSGroundedEntryState::None;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
-    access: PrivateSet EALSMovementState MovementState = EALSMovementState::None;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
-    EALSMovementState PrevMovementState = EALSMovementState::None;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
-    EALSMovementAction MovementAction = EALSMovementAction::None;
-
-    UPROPERTY(BlueprintReadOnly, Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_RotationMode, Category = "ALS|State Values")
-    EALSRotationMode RotationMode = EALSRotationMode::LookingDirection;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|State Values")
-    EALSGait Gait = EALSGait::Walking;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|State Values")
-    EALSStance Stance = EALSStance::Standing;
-
-    /** Movement System */
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Movement System")
-    protected FALSMovementStateSettingsTableRow MovementData;
-
-    /** Rotation System */
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Rotation System")
-    FRotator TargetRotation = FRotator::ZeroRotator;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Rotation System")
-    FRotator InAirRotation = FRotator::ZeroRotator;
-
-    UPROPERTY(BlueprintReadOnly, Category = "ALS|Rotation System")
-    protected float YawOffset = 0.0f;
-
-    // -------------------- Variables --------------------
-
-    private ACharacter OwnerCharacter;
-    private ULocomotionSystemComponent LocomotionComp;
 
     FEvent_MovementStateChanged MovementStateChanged;
     FEvent_MovementActionChanged MovementActionChanged;
@@ -116,28 +18,90 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
     FEvent_GaitChanged GaitChanged;
     FEvent_RotationModeChanged RotationModeChanged;
 
+    default bReplicates = true;
+
+    // -------------------- Properties --------------------
+
+    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    private FDataTableRowHandle MovementModel;
+
+    UPROPERTY(EditAnywhere, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
+    access:PrivateSet EALSRotationMode DesiredRotationMode = EALSRotationMode::LookingDirection;
+
+    UPROPERTY(EditAnywhere, Replicated, Category = "ALS|Input")
+    access:PrivateSet EALSGait DesiredGait = EALSGait::Running;
+
+    UPROPERTY(EditAnywhere, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
+    access:PrivateSet EALSStance DesiredStance = EALSStance::Standing;
+
+    // -------------------- Variables --------------------
+
+    /** Essential Information */
+
+    access:PrivateSet FVector Acceleration = FVector::ZeroVector;
+    access:PrivateSet bool bIsMoving = false;
+    access:PrivateSet bool bHasMovementInput = false;
+
+    access:PrivateSet FRotator LastVelocityRotation;
+    access:PrivateSet FRotator LastMovementInputRotation;
+
+    access:PrivateSet float Speed = 0.0;
+    access:PrivateSet float MovementInputAmount = 0.0;
+    access:PrivateSet float AimYawRate = 0.0;
+
+    /** Replicated Essential Information*/
+
+    private float EasedMaxAcceleration = 0.0;
+
+    UPROPERTY(NotEditable, Replicated, ReplicationCondition = SkipOwner)
+    access:PrivateSet FVector ReplicatedCurrentAcceleration = FVector::ZeroVector;
+
+    UPROPERTY(NotEditable, Replicated, ReplicationCondition = SkipOwner)
+    access:PrivateSet FRotator ReplicatedControlRotation = FRotator::ZeroRotator;
+
+    /** State Values */
+
+    UPROPERTY(NotEditable, Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_RotationMode)
+    access:PrivateSet EALSRotationMode RotationMode = EALSRotationMode::LookingDirection;
+
+    access:PrivateSet EALSGroundedEntryState GroundedEntryState = EALSGroundedEntryState::None;
+    access:PrivateSet EALSMovementState MovementState = EALSMovementState::None;
+    access:PrivateSet EALSMovementState PrevMovementState = EALSMovementState::None;
+    access:PrivateSet EALSMovementAction MovementAction = EALSMovementAction::None;
+    access:PrivateSet EALSGait Gait = EALSGait::Walking;
+    access:PrivateSet EALSStance Stance = EALSStance::Standing;
+
+    /** Movement System */
+
+    private FALSMovementStateSettingsTableRow MovementData;
+
+    /** Rotation System */
+
+    access:Internal FRotator TargetRotation = FRotator::ZeroRotator;
+    access:Internal FRotator InAirRotation = FRotator::ZeroRotator;
+    private float YawOffset = 0.0;
+
     /** Cached Variables */
 
-    protected FVector PreviousVelocity = FVector::ZeroVector;
+    /* Smooth out aiming by interping control rotation*/
+    access:PrivateSet FRotator AimingRotation = FRotator::ZeroRotator;
 
-    protected float PreviousAimYaw = 0.0;
+    private ACharacter OwnerCharacter = Cast<ACharacter>(GetOwner());
+    private ULocomotionSystemComponent LocomotionComp;
+
+    private FVector PreviousVelocity = FVector::ZeroVector;
+    private float PreviousAimYaw = 0.0;
 
     /* Timer to manage reset of braking friction factor after on landed event */
-    protected FTimerHandle OnLandedFrictionResetTimer;
-
-    /* Smooth out aiming by interping control rotation*/
-    FRotator AimingRotation = FRotator::ZeroRotator;
+    private FTimerHandle OnLandedFrictionResetTimer;
 
     /** We won't use curve based movement and a few other features on networked games */
-    protected bool bEnableNetworkOptimizations = false;
-
-    default bReplicates = true;
+    private bool bEnableNetworkOptimizations = false;
 
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        OwnerCharacter = Cast<ACharacter>(GetOwner());
         LocomotionComp = ULocomotionSystemComponent::Get(GetOwner());
 
         // If we're in networked game, disable curved movement

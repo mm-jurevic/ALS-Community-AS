@@ -303,10 +303,10 @@ class UMantleComponent : UActorComponent {
 
         // Step 4: Calculate the Animated Start Offset from the Target Location.
         // This would be the location the actual animation starts at relative to the Target Transform.
-        FVector rotatedVector = MantleTarget.GetRotation().Vector() * MantleParams.StartingOffset.Y;
-        rotatedVector.Z = MantleParams.StartingOffset.Z;
-        const FTransform startOffset(MantleTarget.Rotator(), MantleTarget.GetLocation() - rotatedVector, FVector::OneVector);
-        MantleAnimatedStartOffset = ALSMath::TransformSubAS(startOffset, MantleTarget);
+        FVector RotatedVector = MantleTarget.GetRotation().Vector() * MantleParams.StartingOffset.Y;
+        RotatedVector.Z = MantleParams.StartingOffset.Z;
+        const FTransform StartOffset(MantleTarget.Rotator(), MantleTarget.GetLocation() - RotatedVector, FVector::OneVector);
+        MantleAnimatedStartOffset = ALSMath::TransformSubAS(StartOffset, MantleTarget);
 
         // Step 5: Clear the Character Movement Mode and set the Movement State to Mantling
         OwnerCharacter.LocomotionSystemComp.SetMovementMode(EMovementMode::MOVE_None);
@@ -329,7 +329,7 @@ class UMantleComponent : UActorComponent {
     }
 
     UFUNCTION()
-    private void MantleUpdate(float32 blendIn) {
+    private void MantleUpdate(float32 BlendIn) {
         if (OwnerCharacter.isNotValid())
             return;
 
@@ -367,7 +367,7 @@ class UMantleComponent : UActorComponent {
 
         // Initial Blend In (controlled in the timeline curve) to allow the actor to blend into the Position/Correction
         // curve at the midpoint. This prevents pops when mantling an object lower than the animated mantle.
-        const FTransform LerpedTarget = KismetMath::TLerp(ALSMath::TransformAddAS(MantleTarget, MantleActualStartOffset), ResultLerp, blendIn);
+        const FTransform LerpedTarget = KismetMath::TLerp(ALSMath::TransformAddAS(MantleTarget, MantleActualStartOffset), ResultLerp, BlendIn);
 
         // Step 4: Set the actors location and rotation to the Lerped Target.
         OwnerCharacter.LocomotionSystemComp.SetActorLocationAndTargetRotation(LerpedTarget.GetLocation(), LerpedTarget.GetRotation().Rotator());

@@ -422,7 +422,8 @@ class UDebugComponent : UActorComponent {
             return;
 
         if (!OwnerCharacter.LocomotionSystemComp.HasOverlayComponent()) {
-            if (bValue) Print("[DebugComponent::OpenOverlayMenu] `OverlayComponent` not found", 3, FLinearColor::DPink);
+            if (bValue)
+                Print("[DebugComponent::OpenOverlayMenu] `OverlayComponent` not found", 3, FLinearColor::DPink);
             return;
         }
 
@@ -543,9 +544,8 @@ class UDebugComponent : UActorComponent {
 
     private void SetVisibleMesh(USkeletalMesh NewVisibleMesh) {
         if (VisibleMesh != NewVisibleMesh) {
-            const USkeletalMesh Prev = VisibleMesh;
             VisibleMesh = NewVisibleMesh;
-            OnVisibleMeshChanged(Prev);
+            OnVisibleMeshChanged();
 
             if (OwnerCharacter.GetLocalRole() != ENetRole::ROLE_Authority) {
                 Server_SetVisibleMesh(NewVisibleMesh);
@@ -554,11 +554,9 @@ class UDebugComponent : UActorComponent {
     }
 
     UFUNCTION(Server)
-    private void Server_SetVisibleMesh(USkeletalMesh NewVisibleMesh) { //
-        SetVisibleMesh(NewVisibleMesh);
-    }
+    private void Server_SetVisibleMesh(USkeletalMesh NewVisibleMesh) { SetVisibleMesh(NewVisibleMesh); }
 
-    private void OnVisibleMeshChanged(const USkeletalMesh PreviousSkeletalMesh) {
+    private void OnVisibleMeshChanged() {
         // Update the Skeletal Mesh before we update materials and anim bp variables
         OwnerCharacter.Mesh.SetSkeletalMeshAsset(VisibleMesh);
 
@@ -568,12 +566,8 @@ class UDebugComponent : UActorComponent {
                 OwnerCharacter.Mesh.SetMaterial(MaterialIndex, nullptr);
             }
         }
-
-        // Force set variables. This ensures anim instance & character stay synchronized on mesh changes
-        // TODO: breaks stance
-        OwnerCharacter.LocomotionSystemComp.ForceUpdateCharacterState();
     }
 
     UFUNCTION()
-    private void OnRep_VisibleMesh(const USkeletalMesh PreviousSkeletalMesh) { OnVisibleMeshChanged(PreviousSkeletalMesh); }
+    private void OnRep_VisibleMesh(const USkeletalMesh PreviousSkeletalMesh) { OnVisibleMeshChanged(); }
 }
