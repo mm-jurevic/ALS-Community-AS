@@ -46,7 +46,7 @@ class UMantleComponent : UActorComponent {
     private float AcceptableVelocityWhileMantling = 10.0;
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
-    private TSubclassOf<UMantleAssetResolverBase> AssetResolverClass;
+    private TSubclassOf<UMantleAssetResolver> AssetResolverClass;
 
     // -------------------- Variables --------------------
 
@@ -60,7 +60,7 @@ class UMantleComponent : UActorComponent {
     private ULocomotionSystemComponent LocomotionComponent = nullptr;
     private UDebugComponent ALSDebugComponent = nullptr;
     private UTimelineComponent MantleTimeline = nullptr;
-    private UMantleAssetResolverBase MantleAssetResolver = nullptr;
+    private UMantleAssetResolver MantleAssetResolver = nullptr;
 
     // -------------------- Functions --------------------
 
@@ -247,7 +247,7 @@ class UMantleComponent : UActorComponent {
         SetComponentTickEnabled(false);
 
         // Step 1: Get the Mantle Asset and use it to set the new Mantle Params.
-        const FALSMantleAssetAS MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, LocomotionComponent.GetOverlayState());
+        const FALSMantleAssetAS MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, LocomotionComponent);
         if (MantleAsset.PositionCorrectionCurve.isNotValid()) {
             check(false, "Mantle asset invalid");
             return;

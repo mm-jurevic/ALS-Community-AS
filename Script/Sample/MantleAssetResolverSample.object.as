@@ -1,35 +1,18 @@
-class UALSMantleAssetResolver : UMantleAssetResolverBase {
+UCLASS(Abstract)
+class UMantleAssetResolverSample : UMantleAssetResolver {
 
-    UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_2m_Default;
-
-    UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_Default;
-
-    UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_LH;
-
-    UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_2H;
-
-    UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_RH;
-
-    UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_Box;
-
-    FALSMantleAssetAS GetMantleAsset(EALSMantleType MantleType, EALSOverlayState CurrentOverlayState) override {
+    FALSMantleAssetAS GetMantleAsset(EALSMantleType MantleType, ULocomotionSystemComponent LocomotionComponent) const override {
         switch (MantleType) {
         case EALSMantleType::HighMantle:
         case EALSMantleType::FallingCatch:
             return Mantle_2m_Default;
 
         case EALSMantleType::LowMantle:
-            return GetByOverlayState(CurrentOverlayState);
+            return GetByOverlayState(LocomotionComponent.GetOverlayState());
         }
     }
 
-    private FALSMantleAssetAS GetByOverlayState(EALSOverlayState CurrentOverlayState) {
+    private FALSMantleAssetAS GetByOverlayState(EALSOverlayState CurrentOverlayState) const {
         switch (CurrentOverlayState) {
         case EALSOverlayState::Default:
         case EALSOverlayState::Masculine:
