@@ -36,138 +36,140 @@ class UALSCharacterAnim : UAnimInstance {
 
     // ---------------- Properties ------------------------
 
-    /** Character Information */
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information", Meta = (ShowOnlyInnerProperties))
-    FALSAnimCharacterInformation CharacterInformation;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information")
-    EALSMovementState MovementState = EALSMovementState::None;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information")
-    EALSMovementAction MovementAction = EALSMovementAction::None;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information")
-    EALSRotationMode RotationMode = EALSRotationMode::VelocityDirection;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information")
-    EALSGait Gait = EALSGait::Walking;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information")
-    EALSStance Stance = EALSStance::Standing;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Character Information")
-    EALSOverlayState OverlayState = EALSOverlayState::Default;
-
-    /** Anim Graph - Grounded */
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Grounded", Meta = (ShowOnlyInnerProperties))
-    FALSAnimGraphGrounded Grounded;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Grounded")
-    FALSVelocityBlend VelocityBlend;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Grounded")
-    FALSLeanAmount LeanAmount;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Grounded")
-    FVector RelativeAccelerationAmount = FVector::ZeroVector;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Grounded")
-    EALSGroundedEntryState GroundedEntryState = EALSGroundedEntryState::None;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Grounded")
-    EALSMovementDirection MovementDirection = EALSMovementDirection::Forward;
-
-    /** Anim Graph - In Air */
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - In Air", Meta = (ShowOnlyInnerProperties))
-    FALSAnimGraphInAir InAir;
-
-    /** Anim Graph - Aiming Values */
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Aiming Values", Meta = (ShowOnlyInnerProperties))
-    FALSAnimGraphAimingValues AimingValues;
-
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Aiming Values")
-    FVector2D SmoothedAimingAngle = FVector2D::ZeroVector;
-
-    /** Anim Graph - Layer Blending */
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Layer Blending", Meta = (ShowOnlyInnerProperties))
-    FALSAnimGraphLayerBlending LayerBlendingValues;
-
-    /** Anim Graph - Foot IK */
-    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "Read Only Data|Anim Graph - Foot IK", Meta = (ShowOnlyInnerProperties))
-    FALSAnimGraphFootIK FootIKValues;
-
     /** Turn In Place */
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Turn In Place", Meta = (ShowOnlyInnerProperties))
-    FALSAnimTurnInPlace TurnInPlaceValues;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Turn In Place", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimTurnInPlace TurnInPlaceValues;
 
     /** Rotate In Place */
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Rotate In Place", Meta = (ShowOnlyInnerProperties))
-    FALSAnimRotateInPlace RotateInPlace;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Rotate In Place", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimRotateInPlace RotateInPlace;
 
     /** Configuration */
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Main Configuration", Meta = (ShowOnlyInnerProperties))
-    FALSAnimConfiguration Config;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Main Configuration", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimConfiguration Config;
 
     /** Blend Curves */
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Blend Curves")
-    UCurveFloat DiagonalScaleAmountCurve = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Blend Curves")
+    protected UCurveFloat DiagonalScaleAmountCurve;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Blend Curves")
-    UCurveFloat StrideBlend_N_Walk = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Blend Curves")
+    protected UCurveFloat StrideBlend_N_Walk;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Blend Curves")
-    UCurveFloat StrideBlend_N_Run = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Blend Curves")
+    protected UCurveFloat StrideBlend_N_Run;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Blend Curves")
-    UCurveFloat StrideBlend_C_Walk = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Blend Curves")
+    protected UCurveFloat StrideBlend_C_Walk;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Blend Curves")
-    UCurveFloat LandPredictionCurve = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Blend Curves")
+    protected UCurveFloat LandPredictionCurve;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Blend Curves")
-    UCurveFloat LeanInAirCurve = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Blend Curves")
+    protected UCurveFloat LeanInAirCurve;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Blend Curves")
-    UCurveVector YawOffset_FB = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Blend Curves")
+    protected UCurveVector YawOffset_FB;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Blend Curves")
-    UCurveVector YawOffset_LR = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Blend Curves")
+    protected UCurveVector YawOffset_LR;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Dynamic Transition")
-    UAnimSequenceBase TransitionAnim_R = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Dynamic Transition")
+    protected UAnimSequenceBase TransitionAnim_R;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Dynamic Transition")
-    UAnimSequenceBase TransitionAnim_L = nullptr;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Dynamic Transition")
+    protected UAnimSequenceBase TransitionAnim_L;
 
     /** IK Bone Names */
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Anim Graph - Foot IK")
-    FName IkFootL_BoneName = n"ik_foot_l";
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Anim Graph - Foot IK")
+    protected FName IkFootL_BoneName = n"ik_foot_l";
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Configuration|Anim Graph - Foot IK")
-    FName IkFootR_BoneName = n"ik_foot_r";
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Configuration|Anim Graph - Foot IK")
+    protected FName IkFootR_BoneName = n"ik_foot_r";
 
     /** Transition animations */
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Transition animation")
-    UAnimSequenceBase NStopR;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Transition animation")
+    protected UAnimSequenceBase NStopR;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Transition animation")
-    UAnimSequenceBase NStopL;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Transition animation")
+    protected UAnimSequenceBase NStopL;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Transition animation")
-    UAnimSequenceBase CLF_Stop;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Transition animation")
+    protected UAnimSequenceBase CLF_Stop;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Transition animation")
-    UAnimSequenceBase N_QuickStop;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Transition animation")
+    protected UAnimSequenceBase N_QuickStop;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Transition animation")
-    UAnimSequenceBase Roll_To_Idle;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Transition animation")
+    protected UAnimSequenceBase Roll_To_Idle;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Transition animation")
-    UAnimSequenceBase Land_To_Idle;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ALS|Transition animation")
+    protected UAnimSequenceBase Land_To_Idle;
 
     // ---------------- Variables -------------------------
+
+    /** Character Information */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Character Information", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimCharacterInformation CharacterInformation;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Character Information")
+    protected EALSMovementState MovementState = EALSMovementState::None;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Character Information")
+    protected EALSMovementAction MovementAction = EALSMovementAction::None;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Character Information")
+    protected EALSRotationMode RotationMode = EALSRotationMode::VelocityDirection;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Character Information")
+    protected EALSGait Gait = EALSGait::Walking;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Character Information")
+    protected EALSStance Stance = EALSStance::Standing;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Character Information")
+    protected EALSOverlayState OverlayState = EALSOverlayState::Default;
+
+    /** Anim Graph - Grounded */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Grounded", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimGraphGrounded Grounded;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Grounded")
+    protected FALSVelocityBlend VelocityBlend;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Grounded")
+    protected FALSLeanAmount LeanAmount;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Grounded")
+    protected FVector RelativeAccelerationAmount = FVector::ZeroVector;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Grounded")
+    protected EALSGroundedEntryState GroundedEntryState = EALSGroundedEntryState::None;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Grounded")
+    protected EALSMovementDirection MovementDirection = EALSMovementDirection::Forward;
+
+    /** Anim Graph - In Air */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - In Air", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimGraphInAir InAir;
+
+    /** Anim Graph - Aiming Values */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Aiming Values", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimGraphAimingValues AimingValues;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Aiming Values")
+    protected FVector2D SmoothedAimingAngle = FVector2D::ZeroVector;
+
+    /** Anim Graph - Layer Blending */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Layer Blending", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimGraphLayerBlending LayerBlendingValues;
+
+    /** Anim Graph - Foot IK */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Foot IK", Meta = (ShowOnlyInnerProperties))
+    protected FALSAnimGraphFootIK FootIKValues;
+
+    /* Private members */
 
     private ACharacter Character = nullptr;
 
