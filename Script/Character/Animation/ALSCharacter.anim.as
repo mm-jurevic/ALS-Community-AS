@@ -4,6 +4,8 @@
 UCLASS(Abstract)
 class UALSCharacterAnim : UAnimInstance {
 
+    access Internal = private, ULocomotionSystemComponent;
+
     const FName NAME_BasePose_CLF("BasePose_CLF");
     const FName NAME_BasePose_N("BasePose_N");
     const FName NAME_Enable_FootIK_R("Enable_FootIK_R");
@@ -185,14 +187,14 @@ class UALSCharacterAnim : UAnimInstance {
     // ---------------- Functions -------------------------
 
     UFUNCTION(BlueprintOverride)
-    void BlueprintBeginPlay() {
+    protected void BlueprintBeginPlay() {
         Character = Cast<ACharacter>(TryGetPawnOwner());
         LocomotionComponent = ULocomotionSystemComponent::Get(Character);
         ALSDebugComponent = UDebugComponent::Get(Character);
     }
 
     UFUNCTION(BlueprintOverride)
-    void BlueprintUpdateAnimation(float DeltaTimeSeconds) {
+    protected void BlueprintUpdateAnimation(float DeltaTimeSeconds) {
         if (Character.isNotValid() || DeltaTimeSeconds == 0.0)
             return;
 
@@ -264,19 +266,16 @@ class UALSCharacterAnim : UAnimInstance {
         }
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Animation")
     void PlayTransition(UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
         PlaySlotAnimationAsDynamicMontage(Animation, NAME_Grounded___Slot, BlendInTime, BlendOutTime, PlayRate, 1, 0.0f, StartTime);
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Animation")
     void PlayTransitionChecked(UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
         if (Stance == EALSStance::Standing && !Grounded.bShouldMove) {
             PlayTransition(Animation, BlendInTime, BlendOutTime, PlayRate, StartTime);
         }
     }
 
-    UFUNCTION(BlueprintCallable, Category = "ALS|Animation")
     void PlayDynamicTransition(float ReTriggerDelay, UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
         if (bCanPlayDynamicTransition) {
             bCanPlayDynamicTransition = false;
@@ -288,50 +287,14 @@ class UALSCharacterAnim : UAnimInstance {
         }
     }
 
-    void OnJumped() {
+    /* Callbacks */
+
+    access:Internal void OnJumped() {
         InAir.bJumped = true;
         InAir.JumpPlayRate = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 600.0), FVector2D(1.2f, 1.5), CharacterInformation.Speed);
 
         OnJumpedTimer = System::SetTimer(this, n"OnJumpedDelay", 0.1f, false);
     }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Event")
-    void OnPivot() {
-        Grounded.bPivot = CharacterInformation.Speed < Config.TriggerPivotSpeedLimit;
-        OnPivotTimer = System::SetTimer(this, n"OnPivotDelay", 0.1f, false);
-    }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Grounded")
-    protected void SetTrackedHipsDirection(EALSHipsDirection HipsDirection) { Grounded.TrackedHipsDirection = HipsDirection; }
-
-    UFUNCTION(BlueprintCallable, Category = "ALS|Grounded")
-    protected void SetGroundedEntryState(EALSGroundedEntryState NewState) { GroundedEntryState = NewState; }
-
-    /** Enable Movement Animations if IsMoving and HasMovementInput, or if the Speed is greater than 150. */
-    UFUNCTION(BlueprintCallable, Category = "ALS|Grounded")
-    protected bool ShouldMoveCheck() const { return (CharacterInformation.bIsMoving && CharacterInformation.bHasMovementInput) || CharacterInformation.Speed > 150.0f; }
-
-    /** Only perform a Rotate In Place Check if the character is Aiming or in First Person. */
-    UFUNCTION(BlueprintCallable, Category = "ALS|Grounded")
-    protected bool CanRotateInPlace() const { return RotationMode == EALSRotationMode::Aiming || CharacterInformation.ViewMode == EALSViewMode::FirstPerson; }
-
-    /**
-     * Only perform a Turn In Place check if the character is looking toward the camera in Third Person,
-     * and if the "Enable Transition" curve is fully weighted. The Enable_Transition curve is modified within certain
-     * states of the AnimBP so that the character can only turn while in those states..
-     */
-    UFUNCTION(BlueprintCallable, Category = "ALS|Grounded")
-    protected bool CanTurnInPlace() const {
-        return RotationMode == EALSRotationMode::LookingDirection && CharacterInformation.ViewMode == EALSViewMode::ThirdPerson && GetCurveValue(NAME_Enable_Transition) >= 0.99;
-    }
-
-    /**
-     * Only perform a Dynamic Transition check if the "Enable Transition" curve is fully weighted.
-     * The Enable_Transition curve is modified within certain states of the AnimBP so
-     * that the character can only transition while in those states.
-     */
-    UFUNCTION(BlueprintCallable, Category = "ALS|Grounded")
-    protected bool CanDynamicTransition() const { return GetCurveValue(NAME_Enable_Transition) >= 0.99; }
 
     UFUNCTION()
     private void PlayDynamicTransitionDelay() { bCanPlayDynamicTransition = true; }
@@ -916,7 +879,29 @@ class UALSCharacterAnim : UAnimInstance {
         return ALSMath::CalculateQuadrant(MovementDirection, 70.0f, -70.0f, 110.0f, -110.0f, 5.0f, Delta.Yaw);
     }
 
-    /** Util */
+    /* Utils */
+
+    /**
+     * Only perform a Dynamic Transition check if the "Enable Transition" curve is fully weighted.
+     * The Enable_Transition curve is modified within certain states of the AnimBP so
+     * that the character can only transition while in those states.
+     */
+    private bool CanDynamicTransition() const { return GetCurveValue(NAME_Enable_Transition) >= 0.99; }
+
+    /** Enable Movement Animations if IsMoving and HasMovementInput, or if the Speed is greater than 150. */
+    private bool ShouldMoveCheck() const { return (CharacterInformation.bIsMoving && CharacterInformation.bHasMovementInput) || CharacterInformation.Speed > 150.0f; }
+
+    /** Only perform a Rotate In Place Check if the character is Aiming or in First Person. */
+    private bool CanRotateInPlace() const { return RotationMode == EALSRotationMode::Aiming || CharacterInformation.ViewMode == EALSViewMode::FirstPerson; }
+
+    /**
+     * Only perform a Turn In Place check if the character is looking toward the camera in Third Person,
+     * and if the "Enable Transition" curve is fully weighted. The Enable_Transition curve is modified within certain
+     * states of the AnimBP so that the character can only turn while in those states..
+     */
+    private bool CanTurnInPlace() const {
+        return RotationMode == EALSRotationMode::LookingDirection && CharacterInformation.ViewMode == EALSViewMode::ThirdPerson && GetCurveValue(NAME_Enable_Transition) >= 0.99;
+    }
 
     private float GetAnimCurveClamped(const FName& CurveName, float Bias, float ClampMin, float ClampMax) const { return Math::Clamp(GetCurveValue(CurveName) + Bias, ClampMin, ClampMax); }
 
@@ -968,24 +953,27 @@ class UALSCharacterAnim : UAnimInstance {
     }
 
     /* Set / Reset Grounded Entry State */
-    UFUNCTION() protected void AnimNotify_Reset_GroundedEntryState() { SetGroundedEntryState(EALSGroundedEntryState::None); }
+    UFUNCTION() protected void AnimNotify_Reset_GroundedEntryState() { GroundedEntryState = EALSGroundedEntryState::None; }
 
     /// Cycle Blending Notify Events
 
     /* Pivot */
-    UFUNCTION() protected void AnimNotify_Pivot() { OnPivot(); }
+    UFUNCTION() protected void AnimNotify_Pivot() {
+        Grounded.bPivot = CharacterInformation.Speed < Config.TriggerPivotSpeedLimit;
+        OnPivotTimer = System::SetTimer(this, n"OnPivotDelay", 0.1f, false);
+    }
     /* Set Tracked Hips Direction F */
-    UFUNCTION() protected void AnimNotify_Hips_F() { SetTrackedHipsDirection(EALSHipsDirection::F); }
+    UFUNCTION() protected void AnimNotify_Hips_F() { Grounded.TrackedHipsDirection = EALSHipsDirection::F; }
     /* Set Tracked Hips Direction B */
-    UFUNCTION() protected void AnimNotify_Hips_B() { SetTrackedHipsDirection(EALSHipsDirection::B); }
+    UFUNCTION() protected void AnimNotify_Hips_B() { Grounded.TrackedHipsDirection = EALSHipsDirection::B; }
     /* Set Tracked Hips Direction LF */
-    UFUNCTION() protected void AnimNotify_Hips_LF() { SetTrackedHipsDirection(EALSHipsDirection::LF); }
+    UFUNCTION() protected void AnimNotify_Hips_LF() { Grounded.TrackedHipsDirection = EALSHipsDirection::LF; }
     /* Set Tracked Hips Direction LB */
-    UFUNCTION() protected void AnimNotify_Hips_LB() { SetTrackedHipsDirection(EALSHipsDirection::LB); }
+    UFUNCTION() protected void AnimNotify_Hips_LB() { Grounded.TrackedHipsDirection = EALSHipsDirection::LB; }
     /* Set Tracked Hips Direction RF */
-    UFUNCTION() protected void AnimNotify_Hips_RF() { SetTrackedHipsDirection(EALSHipsDirection::RF); }
+    UFUNCTION() protected void AnimNotify_Hips_RF() { Grounded.TrackedHipsDirection = EALSHipsDirection::RF; }
     /* Set Tracked Hips Direction RB */
-    UFUNCTION() protected void AnimNotify_Hips_RB() { SetTrackedHipsDirection(EALSHipsDirection::RB); }
+    UFUNCTION() protected void AnimNotify_Hips_RB() { Grounded.TrackedHipsDirection = EALSHipsDirection::RB; }
 
     /// Anim Notify Transition Events
 
