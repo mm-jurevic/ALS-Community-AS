@@ -15,18 +15,28 @@ class ULocomotionSystemComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     protected void BeginPlay() {
+        auto PlayerController = Cast<APlayerController>(OwnerCharacter.Controller);
+        if (PlayerController.isValid()) {
+            CameraManager = Cast<AALSCameraManagerAS>(PlayerController.PlayerCameraManager);
+        }
+
+        Animation = Cast<UALSCharacterAnim>(OwnerCharacter.Mesh.GetAnimInstance());
+
         OverlayComponent = UOverlayComponent::Get(GetOwner());
         MantleComponent = UMantleComponent::Get(GetOwner());
         RagdollComponent = URagdollComponent::Get(GetOwner());
         RollComponent = URollComponent::Get(GetOwner());
 
-        Animation = Cast<UALSCharacterAnim>(OwnerCharacter.Mesh.GetAnimInstance());
-
         OwnerCharacter.LandedDelegate.AddUFunction(this, n"OnLanded");
 
-        APlayerController Controller = Cast<APlayerController>(OwnerCharacter.Controller);
-        if (Controller.isValid()) {
-            CameraManager = Cast<AALSCameraManagerAS>(Controller.PlayerCameraManager);
+        CharacterMovementComp.MovementStateChanged.AddUFunction(this, n"OnMovementStateChanged");
+        CharacterMovementComp.MovementActionChanged.AddUFunction(this, n"OnMovementActionChanged");
+        CharacterMovementComp.StanceChanged.AddUFunction(this, n"OnStanceChanged");
+        CharacterMovementComp.GaitChanged.AddUFunction(this, n"OnGaitChanged");
+        CharacterMovementComp.RotationModeChanged.AddUFunction(this, n"OnRotationModeChanged");
+
+        if (CameraManager.isValid()) {
+            CameraManager.ViewModeChangeEvent.AddUFunction(this, n"OnViewModeChanged");
         }
 
         if (MantleComponent.isValid()) {
@@ -38,16 +48,6 @@ class ULocomotionSystemComponent : UActorComponent {
             RagdollComponent.RagdollStartEvent.AddUFunction(this, n"OnRagdollStart");
             RagdollComponent.RagdollEndEvent.AddUFunction(this, n"OnRagdollEnd");
         }
-
-        if (CameraManager.isValid()) {
-            CameraManager.ViewModeChangeEvent.AddUFunction(this, n"OnViewModeChanged");
-        }
-
-        CharacterMovementComp.MovementStateChanged.AddUFunction(this, n"OnMovementStateChanged");
-        CharacterMovementComp.MovementActionChanged.AddUFunction(this, n"OnMovementActionChanged");
-        CharacterMovementComp.StanceChanged.AddUFunction(this, n"OnStanceChanged");
-        CharacterMovementComp.GaitChanged.AddUFunction(this, n"OnGaitChanged");
-        CharacterMovementComp.RotationModeChanged.AddUFunction(this, n"OnRotationModeChanged");
     }
 
     // TODO remove
@@ -197,7 +197,6 @@ class ULocomotionSystemComponent : UActorComponent {
 
     access:Internal void RagdollAction() {
         if (RagdollComponent.isValid()) {
-            // Ragdoll Action: Press "Ragdoll Action" to toggle the ragdoll state on or off.
             if (GetMovementState() == EALSMovementState::Ragdoll) {
                 RagdollComponent.ReplicatedRagdollEnd();
             } else {
@@ -246,37 +245,6 @@ class ULocomotionSystemComponent : UActorComponent {
         }
         if (OwnerCharacter.HasAuthority()) {
             Multicast_OnLanded();
-        }
-    }
-
-    UFUNCTION(NetMulticast)
-    private void Multicast_OnJumped() {
-        if (!OwnerCharacter.IsLocallyControlled()) {
-            EventOnJumped();
-        }
-    }
-
-    UFUNCTION(NetMulticast)
-    private void Multicast_OnLanded() {
-        if (!OwnerCharacter.IsLocallyControlled()) {
-            EventOnLanded();
-        }
-    }
-
-    private void EventOnJumped() {
-        CharacterMovementComp.OnJumped();
-        Animation.OnJumped();
-    }
-
-    private void EventOnLanded() {
-        const float VelZ = Math::Abs(CharacterMovementComp.Velocity.Z);
-
-        if (CheckRagdollOnLand(VelZ)) {
-            return;
-        } else if (CheckBreakfallOnLand(VelZ)) {
-            return;
-        } else {
-            CharacterMovementComp.OnLanded();
         }
     }
 
@@ -409,6 +377,37 @@ class ULocomotionSystemComponent : UActorComponent {
     }
 
     // ---------------- Private ------------------------
+
+    UFUNCTION(NetMulticast)
+    private void Multicast_OnJumped() {
+        if (!OwnerCharacter.IsLocallyControlled()) {
+            EventOnJumped();
+        }
+    }
+
+    UFUNCTION(NetMulticast)
+    private void Multicast_OnLanded() {
+        if (!OwnerCharacter.IsLocallyControlled()) {
+            EventOnLanded();
+        }
+    }
+
+    private void EventOnJumped() {
+        CharacterMovementComp.OnJumped();
+        Animation.OnJumped();
+    }
+
+    private void EventOnLanded() {
+        const float VelZ = Math::Abs(CharacterMovementComp.Velocity.Z);
+
+        if (CheckRagdollOnLand(VelZ)) {
+            return;
+        } else if (CheckBreakfallOnLand(VelZ)) {
+            return;
+        } else {
+            CharacterMovementComp.OnLanded();
+        }
+    }
 
     private bool CheckRagdollOnLand(float VelZ) {
         if (RagdollComponent.isNotValid())
