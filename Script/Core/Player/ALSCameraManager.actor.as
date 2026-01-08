@@ -35,22 +35,25 @@ class AALSCameraManager : APlayerCameraManager {
     protected FVector DebugViewOffset = FVector(350, 0, 50);
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
-    protected float ThirdPersonFOV = 90.0;
+    protected float ThirdPersonFOV = 90;
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
-    protected float FirstPersonFOV = 90.0;
+    protected float FirstPersonFOV = 90;
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
-    protected float LookUpDownRate = 1.25f;
+    protected float LookUpDownRate = 1.25;
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
-    protected float LookLeftRightRate = 1.25f;
+    protected float LookLeftRightRate = 1.25;
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
     protected bool bRightShoulder = true;
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
     access:Internal EALSViewMode ViewMode = EALSViewMode::ThirdPerson;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ALS", meta = (EditCondition = "ViewMode == EALSViewMode::ThirdPerson", EditConditionHides))
+    protected float ThirdPersonTraceRadius = 15;
 
     // ---------------- Variables ------------------------
 
@@ -140,9 +143,7 @@ class AALSCameraManager : APlayerCameraManager {
         // Trace origins are set within the Character BP via the Camera Interface.
         // Functions like the normal spring arm, but can allow for different trace origins regardless of the pivot
         FVector TraceOrigin;
-        float TraceRadius;
-        // TODO: test
-        ECollisionChannel TraceChannel = GetThirdPersonTraceParams(TraceOrigin, TraceRadius);
+        ECollisionChannel TraceChannel = GetThirdPersonTraceParams(TraceOrigin);
 
         TArray<AActor> ActorsToIgnore;
         ActorsToIgnore.Add(this);
@@ -151,7 +152,7 @@ class AALSCameraManager : APlayerCameraManager {
         FHitResult HitResult;
         const bool bHit = System::SphereTraceSingle(TraceOrigin,
                                                     TargetCameraLocation,
-                                                    TraceRadius, // TODO test
+                                                    ThirdPersonTraceRadius,
                                                     UCollisionProfile::ConvertToTraceType(TraceChannel),
                                                     false,
                                                     ActorsToIgnore,
@@ -160,7 +161,7 @@ class AALSCameraManager : APlayerCameraManager {
                                                     true);
 
         if (DebugComponent.isValid() && DebugComponent.bShowTraces) {
-            const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(TraceRadius);
+            const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(ThirdPersonTraceRadius);
             DebugUtils::DrawDebugSphereTraceSingle(TraceOrigin,
                                                    TargetCameraLocation,
                                                    SphereCollisionShape,
@@ -281,10 +282,9 @@ class AALSCameraManager : APlayerCameraManager {
         return CameraBehaviorAnim.GetCurveValue(CurveName);
     }
 
-    ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin, float& TraceRadius) const {
+    ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin) const {
         const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
         TraceOrigin = ControlledCharacter.Mesh.GetSocketLocation(CameraSocketName);
-        TraceRadius = 15.0f; // TODO: magic num
 
         return ECollisionChannel::ECC_Camera;
     }
