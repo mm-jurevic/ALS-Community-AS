@@ -2,24 +2,24 @@ UCLASS(Abstract)
 class UMantleAssetResolver {
 
     UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_2m_Default;
+    protected FALSMantleAsset Mantle_2m_Default;
 
     UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_Default;
+    protected FALSMantleAsset Mantle_1m_Default;
 
     UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_LH;
+    protected FALSMantleAsset Mantle_1m_LH;
 
     UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_2H;
+    protected FALSMantleAsset Mantle_1m_2H;
 
     UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_RH;
+    protected FALSMantleAsset Mantle_1m_RH;
 
     UPROPERTY(EditDefaultsOnly)
-    protected FALSMantleAssetAS Mantle_1m_Box;
+    protected FALSMantleAsset Mantle_1m_Box;
 
-    FALSMantleAssetAS GetMantleAsset(EALSMantleType MantleType, ULocomotionSystemComponent LocomotionComponent) const {
-        return FALSMantleAssetAS();
+    FALSMantleAsset GetMantleAsset(EALSMantleType MantleType, ULocomotionSystemComponent LocomotionComponent) const {
+        return FALSMantleAsset();
     }
 }

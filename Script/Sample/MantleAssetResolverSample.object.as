@@ -1,7 +1,7 @@
 UCLASS(Abstract)
 class UMantleAssetResolverSample : UMantleAssetResolver {
 
-    FALSMantleAssetAS GetMantleAsset(EALSMantleType MantleType, ULocomotionSystemComponent LocomotionComponent) const override {
+    FALSMantleAsset GetMantleAsset(EALSMantleType MantleType, ULocomotionSystemComponent LocomotionComponent) const override {
         switch (MantleType) {
         case EALSMantleType::HighMantle:
         case EALSMantleType::FallingCatch:
@@ -12,7 +12,7 @@ class UMantleAssetResolverSample : UMantleAssetResolver {
         }
     }
 
-    private FALSMantleAssetAS GetByOverlayState(EALSOverlayState CurrentOverlayState) const {
+    private FALSMantleAsset GetByOverlayState(EALSOverlayState CurrentOverlayState) const {
         switch (CurrentOverlayState) {
         case EALSOverlayState::Default:
         case EALSOverlayState::Masculine:

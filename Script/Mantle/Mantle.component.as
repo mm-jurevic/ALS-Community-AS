@@ -8,7 +8,7 @@ class UMantleComponent : UActorComponent {
     // -------------------- Properties --------------------
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
-    private FALSMantleTraceSettingsAS GroundedTraceSettings;
+    private FALSMantleTraceSettings GroundedTraceSettings;
     default GroundedTraceSettings.MaxLedgeHeight = 250;
     default GroundedTraceSettings.MinLedgeHeight = 50;
     default GroundedTraceSettings.ReachDistance = 75;
@@ -16,7 +16,7 @@ class UMantleComponent : UActorComponent {
     default GroundedTraceSettings.DownwardTraceRadius = 30;
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
-    private FALSMantleTraceSettingsAS AutomaticTraceSettings;
+    private FALSMantleTraceSettings AutomaticTraceSettings;
     default AutomaticTraceSettings.MaxLedgeHeight = 80;
     default AutomaticTraceSettings.MinLedgeHeight = 40;
     default AutomaticTraceSettings.ReachDistance = 50;
@@ -24,7 +24,7 @@ class UMantleComponent : UActorComponent {
     default AutomaticTraceSettings.DownwardTraceRadius = 30;
 
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
-    private FALSMantleTraceSettingsAS FallingTraceSettings;
+    private FALSMantleTraceSettings FallingTraceSettings;
     default FallingTraceSettings.MaxLedgeHeight = 150;
     default FallingTraceSettings.MinLedgeHeight = 50;
     default FallingTraceSettings.ReachDistance = 70;
@@ -50,7 +50,7 @@ class UMantleComponent : UActorComponent {
 
     // -------------------- Variables --------------------
 
-    private FALSMantleParamsAS MantleParams;
+    private FALSMantleParams MantleParams;
     private FComponentAndTransform MantleLedgeLS;
     private FTransform MantleTarget = FTransform::Identity;
     private FTransform MantleActualStartOffset = FTransform::Identity;
@@ -127,7 +127,7 @@ class UMantleComponent : UActorComponent {
         }
     }
 
-    private bool MantleCheck(const FALSMantleTraceSettingsAS TraceSettings, EDrawDebugTrace DebugType) {
+    private bool MantleCheck(const FALSMantleTraceSettings TraceSettings, EDrawDebugTrace DebugType) {
         if (OwnerCharacter.isNotValid())
             return false;
 
@@ -256,7 +256,7 @@ class UMantleComponent : UActorComponent {
         SetComponentTickEnabled(false);
 
         // Step 1: Get the Mantle Asset and use it to set the new Mantle Params.
-        const FALSMantleAssetAS MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, LocomotionComponent);
+        const FALSMantleAsset MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, LocomotionComponent);
         if (MantleAsset.PositionCorrectionCurve.isNotValid()) {
             check(false, "Mantle asset invalid");
             return;

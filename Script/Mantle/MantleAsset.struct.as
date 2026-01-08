@@ -1,5 +1,4 @@
-// TODO: rename
-struct FALSMantleAssetAS {
+struct FALSMantleAsset {
 
     UPROPERTY(EditAnywhere, Category = "Mantle System")
     UAnimMontage AnimMontage = nullptr;
