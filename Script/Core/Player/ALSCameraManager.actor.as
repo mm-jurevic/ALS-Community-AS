@@ -1,8 +1,7 @@
 event void FEvent_ViewModeChange(EALSViewMode NewViewMode, EALSViewMode OldViewMode);
 
 UCLASS(Abstract)
-// TODO: rename
-class AALSCameraManagerAS : APlayerCameraManager {
+class AALSCameraManager : APlayerCameraManager {
 
     access Internal = private, AALSPlayerController, ULocomotionSystemComponent;
 
@@ -62,7 +61,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
     protected FRotator TargetCameraRotation;
 
     private ACharacter ControlledCharacter;
-    private UALSPlayerCameraBehaviorAS CameraBehaviorAnim;
+    private UALSPlayerCameraBehavior CameraBehaviorAnim;
     private ULocomotionSystemComponent LocomotionComponent;
     private UDebugComponent DebugComponent;
 
@@ -79,7 +78,7 @@ class AALSCameraManagerAS : APlayerCameraManager {
         DebugComponent = UDebugComponent::Get(NewCharacter);
 
         // Update references in the Camera Behavior AnimBP.
-        CameraBehaviorAnim = Cast<UALSPlayerCameraBehaviorAS>(CameraBehavior.GetAnimInstance());
+        CameraBehaviorAnim = Cast<UALSPlayerCameraBehavior>(CameraBehavior.GetAnimInstance());
         if (CameraBehaviorAnim.isValid()) {
             CameraBehaviorAnim.MovementState = LocomotionComponent.GetMovementState();
             CameraBehaviorAnim.MovementAction = LocomotionComponent.GetMovementAction();

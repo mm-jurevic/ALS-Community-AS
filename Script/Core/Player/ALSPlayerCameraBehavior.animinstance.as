@@ -1,7 +1,7 @@
 /**
  * Main class for player camera movement behavior
  */
-class UALSPlayerCameraBehaviorAS : UAnimInstance {
+class UALSPlayerCameraBehavior : UAnimInstance {
     // ---------------- Properties ------------------------
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Read Only Data|Character Information")

@@ -12,7 +12,7 @@ class AALSPlayerController : APlayerController {
     // -------------------- Variables --------------------
 
     ACharacter PossessedCharacter;
-    AALSCameraManagerAS CameraManager;
+    AALSCameraManager CameraManager;
 
     private UEnhancedInputComponent InputComponent;
     private UDebugComponent DebugComp;
@@ -27,7 +27,7 @@ class AALSPlayerController : APlayerController {
     void BeginPlay() {
         if (IsLocalController()) {
             PossessedCharacter = Cast<ACharacter>(GetControlledPawn());
-            CameraManager = Cast<AALSCameraManagerAS>(PlayerCameraManager);
+            CameraManager = Cast<AALSCameraManager>(PlayerCameraManager);
             DebugComp = UDebugComponent::Get(PossessedCharacter);
             Locomotion = ULocomotionSystemComponent::Get(PossessedCharacter);
 

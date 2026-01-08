@@ -137,7 +137,7 @@ class UDebugComponent : UActorComponent {
 
             APlayerController Controller = Cast<APlayerController>(OwnerCharacter.Controller);
             if (Controller.isValid()) {
-                AALSCameraManagerAS CamManager = Cast<AALSCameraManagerAS>(Controller.PlayerCameraManager);
+                AALSCameraManager CamManager = Cast<AALSCameraManager>(Controller.PlayerCameraManager);
                 if (CamManager.isValid()) {
                     CamManager.DrawDebugTargets();
                 }
@@ -422,9 +422,9 @@ class UDebugComponent : UActorComponent {
     void ToggleDebugView() {
         bDebugView = !bDebugView;
 
-        auto CamManager = Cast<AALSCameraManagerAS>(Gameplay::GetPlayerCameraManager(0));
+        auto CamManager = Cast<AALSCameraManager>(Gameplay::GetPlayerCameraManager(0));
         if (CamManager.isValid()) {
-            auto CameraBehavior = Cast<UALSPlayerCameraBehaviorAS>(CamManager.CameraBehavior.GetAnimInstance());
+            auto CameraBehavior = Cast<UALSPlayerCameraBehavior>(CamManager.CameraBehavior.GetAnimInstance());
             if (CameraBehavior.isValid()) {
                 CameraBehavior.bDebugView = bDebugView;
             }

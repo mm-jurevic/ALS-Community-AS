@@ -30,7 +30,7 @@ class UDebugHUDWidget : UUserWidget {
     private FDebugParams DebugParams;
 
     private TWeakObjectPtr<UDebugComponent> DebugComponent;
-    private TWeakObjectPtr<AALSCameraManagerAS> CameraManager;
+    private TWeakObjectPtr<AALSCameraManager> CameraManager;
 
     // -------------------- Functions --------------------
 

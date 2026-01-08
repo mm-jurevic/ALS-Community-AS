@@ -14,7 +14,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     // -------------------- Variables --------------------
 
     private TWeakObjectPtr<ULocomotionSystemComponent> LocomotionComponent;
-    private TWeakObjectPtr<AALSCameraManagerAS> CameraManager;
+    private TWeakObjectPtr<AALSCameraManager> CameraManager;
     private TArray<FOverlayStateButtonParams> OverlayStateButtons;
     private EALSOverlayState CurrentOverlayState;
     private TArray<EALSOverlayState> OverlayStateEnumEntries;

@@ -11,13 +11,13 @@ class ULocomotionSystemComponent : UActorComponent {
     private UALSMovementComponent CharacterMovementComp = GetOwner().isValid() ? UALSMovementComponent::Get(GetOwner()) : nullptr;
     private UALSCharacterAnim Animation;
     private ACharacter OwnerCharacter = Cast<ACharacter>(GetOwner());
-    private AALSCameraManagerAS CameraManager;
+    private AALSCameraManager CameraManager;
 
     UFUNCTION(BlueprintOverride)
     protected void BeginPlay() {
         auto PlayerController = Cast<APlayerController>(OwnerCharacter.Controller);
         if (PlayerController.isValid()) {
-            CameraManager = Cast<AALSCameraManagerAS>(PlayerController.PlayerCameraManager);
+            CameraManager = Cast<AALSCameraManager>(PlayerController.PlayerCameraManager);
         }
 
         Animation = Cast<UALSCharacterAnim>(OwnerCharacter.Mesh.GetAnimInstance());
