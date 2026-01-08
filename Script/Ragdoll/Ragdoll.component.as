@@ -7,8 +7,8 @@ class URagdollComponent : UActorComponent {
     const FName NAME_pelvis("pelvis");
     const FName NAME_spine_03("spine_03");
 
-    FEvent_Notify RagdollStartEvent;
-    FEvent_Notify RagdollEndEvent;
+    FEvent_Void RagdollStartEvent;
+    FEvent_Void RagdollEndEvent;
 
     default bReplicates = true;
 

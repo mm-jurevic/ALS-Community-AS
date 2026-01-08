@@ -2,8 +2,8 @@ class UMantleComponent : UActorComponent {
 
     access Internal = private, ULocomotionSystemComponent;
 
-    FEvent_Notify MantleStartEvent;
-    FEvent_Notify MantleEndEvent;
+    FEvent_Void MantleStartEvent;
+    FEvent_Void MantleEndEvent;
 
     // -------------------- Properties --------------------
 
