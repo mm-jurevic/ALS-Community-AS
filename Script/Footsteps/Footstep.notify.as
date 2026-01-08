@@ -1,7 +1,7 @@
 /**
  * Character footstep anim notify
  */
-class FootstepNotify : UAnimNotify {
+class UFootstepNotify : UAnimNotify {
 
     const FName NAME_FootstepType("FootstepType");
     const FName NAME_Foot_R("Foot_R");
@@ -49,24 +49,24 @@ class FootstepNotify : UAnimNotify {
             return false;
         }
 
-        FFootstepParams params;
-        params.FootSocketName = FootSocketName;
-        params.TraceChannel = TraceChannel;
-        params.DrawDebugType = DrawDebugType;
-        params.TraceLength = TraceLength;
-        params.bSpawnDecal = bSpawnDecal;
-        params.bMirrorDecalX = bMirrorDecalX;
-        params.bMirrorDecalY = bMirrorDecalY;
-        params.bMirrorDecalZ = bMirrorDecalZ;
-        params.bSpawnSound = bSpawnSound;
-        params.SoundParameterName = SoundParameterName;
-        params.FootstepType = FootstepType;
-        params.bOverrideMaskCurve = bOverrideMaskCurve;
-        params.VolumeMultiplier = VolumeMultiplier;
-        params.PitchMultiplier = PitchMultiplier;
-        params.bSpawnNiagara = bSpawnNiagara;
+        FFootstepParams Params;
+        Params.FootSocketName = FootSocketName;
+        Params.TraceChannel = TraceChannel;
+        Params.DrawDebugType = DrawDebugType;
+        Params.TraceLength = TraceLength;
+        Params.bSpawnDecal = bSpawnDecal;
+        Params.bMirrorDecalX = bMirrorDecalX;
+        Params.bMirrorDecalY = bMirrorDecalY;
+        Params.bMirrorDecalZ = bMirrorDecalZ;
+        Params.bSpawnSound = bSpawnSound;
+        Params.SoundParameterName = SoundParameterName;
+        Params.FootstepType = FootstepType;
+        Params.bOverrideMaskCurve = bOverrideMaskCurve;
+        Params.VolumeMultiplier = VolumeMultiplier;
+        Params.PitchMultiplier = PitchMultiplier;
+        Params.bSpawnNiagara = bSpawnNiagara;
 
-        FootstepComponent.OnFootstep(MeshComp, params);
+        FootstepComponent.OnFootstep(MeshComp, Params);
 
         return true;
     }
