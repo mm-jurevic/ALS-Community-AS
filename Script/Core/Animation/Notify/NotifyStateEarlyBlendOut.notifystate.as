@@ -1,17 +1,13 @@
 class UNotifyStateEarlyBlendOut : UAnimNotifyState {
 
-    // ---------------- Properties ------------------------
+    UPROPERTY(Category = "ALS") UAnimMontage ThisMontage = nullptr;
+    UPROPERTY(Category = "ALS") EALSMovementState MovementStateEquals = EALSMovementState::None;
+    UPROPERTY(Category = "ALS") EALSStance StanceEquals = EALSStance::Standing;
 
-    UPROPERTY() UAnimMontage ThisMontage = nullptr;
-    UPROPERTY() EALSMovementState MovementStateEquals = EALSMovementState::None;
-    UPROPERTY() EALSStance StanceEquals = EALSStance::Standing;
-
-    UPROPERTY() float BlendOutTime = 0.25;
-    UPROPERTY() bool bCheckMovementState = false;
-    UPROPERTY() bool bCheckStance = false;
-    UPROPERTY() bool bCheckMovementInput = false;
-
-    // ---------------- Functions ------------------------
+    UPROPERTY(Category = "ALS") float BlendOutTime = 0.25;
+    UPROPERTY(Category = "ALS") bool bCheckMovementState = false;
+    UPROPERTY(Category = "ALS") bool bCheckStance = false;
+    UPROPERTY(Category = "ALS") bool bCheckMovementInput = false;
 
     UFUNCTION(BlueprintOverride)
     FString GetNotifyName() const { return "Early Blend Out"; }

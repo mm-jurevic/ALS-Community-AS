@@ -1,10 +1,6 @@
 class UGroundedEntryStateNotify : UAnimNotify {
 
-    // ---------------- Properties ------------------------
-
-    UPROPERTY() EALSGroundedEntryState GroundedEntryState = EALSGroundedEntryState::None;
-
-    // ---------------- Functions -------------------------
+    UPROPERTY(Category = "ALS") EALSGroundedEntryState GroundedEntryState = EALSGroundedEntryState::None;
 
     UFUNCTION(BlueprintOverride)
     FString GetNotifyName() const { return f"Grounded Entry State: {GroundedEntryState :n}"; }

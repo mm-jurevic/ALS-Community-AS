@@ -1,10 +1,6 @@
 class UNotifyStateMovementAction : UAnimNotifyState {
 
-    // ---------------- Properties ------------------------
-
     UPROPERTY() EALSMovementAction MovementAction = EALSMovementAction::None;
-
-    // ---------------- Functions ------------------------
 
     UFUNCTION(BlueprintOverride)
     FString GetNotifyName() const { return f"MovementAction: {MovementAction :n}"; }

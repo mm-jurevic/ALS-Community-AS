@@ -1,14 +1,10 @@
 /**
  * Generic camera shake animation notify for pawns with controller enabled
  */
-class CameraShakeNotify : UAnimNotify {
+class UCameraShakeNotify : UAnimNotify {
 
-    // ---------------- Properties ------------------------
-
-    UPROPERTY() TSubclassOf<UCameraShakeBase> ShakeClass;
-    UPROPERTY() float Scale = 1.0;
-
-    // ---------------- Functions ------------------------
+    UPROPERTY(Category = "ALS") TSubclassOf<UCameraShakeBase> ShakeClass;
+    UPROPERTY(Category = "ALS") float Scale = 1.0;
 
     UFUNCTION(BlueprintOverride)
     bool Notify(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
