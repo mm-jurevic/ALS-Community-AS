@@ -74,7 +74,12 @@ class UMantleComponent : UActorComponent {
         MantleTimeline = UTimelineComponent::Create(OwnerCharacter, n"MantleTimeline");
         ALSDebugComponent = UDebugComponent::Get(OwnerCharacter);
         LocomotionComponent = ULocomotionSystemComponent::Get(OwnerCharacter);
-        MantleAssetResolver = NewObject(this, AssetResolverClass);
+
+        if (ensure(AssetResolverClass.IsValid())) {
+            MantleAssetResolver = NewObject(this, AssetResolverClass);
+        } else {
+            printWarning("`AssetResolverClass` is not set");
+        }
 
         AddTickPrerequisiteActor(OwnerCharacter); // Always tick after owner, so we'll use updated values
 
@@ -87,7 +92,11 @@ class UMantleComponent : UActorComponent {
         MantleTimeline.SetTimelineFinishedFunc(TimelineFinished);
         MantleTimeline.SetLooping(false);
         MantleTimeline.SetTimelineLengthMode(ETimelineLengthMode::TL_TimelineLength);
-        MantleTimeline.AddInterpFloat(MantleTimelineCurve, TimelineUpdated);
+        if (ensure(MantleTimelineCurve.isValid())) {
+            MantleTimeline.AddInterpFloat(MantleTimelineCurve, TimelineUpdated);
+        } else {
+            printWarning("`MantleTimelineCurve` is not set");
+        }
     }
 
     UFUNCTION(BlueprintOverride)

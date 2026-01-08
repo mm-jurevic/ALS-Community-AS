@@ -2,18 +2,20 @@ class UFootstepComponent : UActorComponent {
 
     const FName NAME_Mask_FootstepSound("Mask_FootstepSound");
 
-    // -------------------- Properties --------------------
-
-    UPROPERTY(Category = "Footstep") UDataTable HitDataTable;
-
-    // -------------------- Variables --------------------
+    UPROPERTY(meta = (RequiredAssetDataTags = "RowStructure=/Script/Angelscript.HitFXTableRow"), Category = "ALS")
+    UDataTable HitDataTable;
 
     private ACharacter OwnerCharacter;
 
-    // -------------------- Functions --------------------
-
     UFUNCTION(BlueprintOverride)
-    void BeginPlay() { OwnerCharacter = Cast<ACharacter>(GetOwner()); }
+    void BeginPlay() {
+        if (!ensure(HitDataTable.isValid())) {
+            printWarning("`HitDataTable` is not set");
+            return;
+        }
+
+        OwnerCharacter = Cast<ACharacter>(GetOwner());
+    }
 
     void OnFootstep(USkeletalMeshComponent InMeshComp, FFootstepParams Data) {
         if (HitDataTable.isNotValid())

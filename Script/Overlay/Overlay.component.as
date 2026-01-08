@@ -1,12 +1,12 @@
 class UOverlayComponent : UActorComponent {
 
-    access Internal = private, ULocomotionSystemComponent;
+    access Internal = private, ULocomotionSystemComponent, UDebugComponent;
 
     default bReplicates = true;
 
     // -------------------- Properties --------------------
 
-    UPROPERTY(meta = (RequiredAssetDataTags = "RowStructure=/Script/Angelscript.OverlayDataTableRow"))
+    UPROPERTY(meta = (RequiredAssetDataTags = "RowStructure=/Script/Angelscript.OverlayDataTableRow"), Category = "ALS")
     private UDataTable OverlayData;
 
     // -------------------- Variables --------------------
@@ -16,19 +16,29 @@ class UOverlayComponent : UActorComponent {
 
     access:Internal int32 OverlayOverrideState = 0;
 
-    private USceneComponent HeldObjectRootComponent = GetOwner().isValid() ? USceneComponent::Create(GetOwner()) : nullptr;
-    private UStaticMeshComponent ObjectStaticMesh = GetOwner().isValid() ? UStaticMeshComponent::Create(GetOwner()) : nullptr;
-    private USkeletalMeshComponent ObjectSkeletalMesh = GetOwner().isValid() ? USkeletalMeshComponent::Create(GetOwner()) : nullptr;
+    private USceneComponent HeldObjectRootComponent;
+    private UStaticMeshComponent ObjectStaticMesh;
+    private USkeletalMeshComponent ObjectSkeletalMesh;
 
     private ACharacter OwnerCharacter = Cast<ACharacter>(GetOwner());
 
     // -------------------- Functions --------------------
 
-    UFUNCTION(BlueprintOverride)
-    protected void BeginPlay() {
+    access:Internal void InitSubcomponents() {
+        HeldObjectRootComponent = USceneComponent::Create(GetOwner());
+        ObjectStaticMesh = UStaticMeshComponent::Create(GetOwner());
+        ObjectSkeletalMesh = USkeletalMeshComponent::Create(GetOwner());
         HeldObjectRootComponent.AttachToComponent(OwnerCharacter.Mesh);
         ObjectSkeletalMesh.AttachToComponent(HeldObjectRootComponent);
         ObjectStaticMesh.AttachToComponent(HeldObjectRootComponent);
+    }
+
+    UFUNCTION(BlueprintOverride)
+    protected void BeginPlay() {
+        if (!ensure(OverlayData.isValid())) {
+            printWarning("`OverlayData` is not set");
+            return;
+        }
 
         SetOverlayState(OverlayState, true);
     }
@@ -45,6 +55,9 @@ class UOverlayComponent : UActorComponent {
     }
 
     private void UpdateOverlayLinkedAnimation() {
+        if (OverlayData.isNotValid())
+            return;
+
         TSubclassOf<UALSCharacterLinkedAnim> OverlayAnimClass;
 
         FOverlayDataTableRow Row;
@@ -56,6 +69,9 @@ class UOverlayComponent : UActorComponent {
     }
 
     access:Internal void UpdateHeldObject() {
+        if (OverlayData.isNotValid())
+            return;
+
         USkeletalMesh SkeletalMesh;
         UStaticMesh StaticMesh;
         UClass ObjectAnimationClass;

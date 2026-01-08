@@ -22,7 +22,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY(EditDefaultsOnly, Category = "ALS")
+    UPROPERTY(EditDefaultsOnly, meta = (RowType = "/Script/Angelscript.ALSMovementStateSettingsTableRow"), Category = "ALS")
     private FDataTableRowHandle MovementModel;
 
     UPROPERTY(EditAnywhere, Replicated, ReplicationCondition = SkipOwner, Category = "ALS|Input")
@@ -351,11 +351,19 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
     /** Essential Information Getters/Setters */
 
     private void SetMovementModel() {
-        FALSMovementStateSettingsTableRow OutRow;
-        bool bFound = MovementModel.DataTable.FindRow(MovementModel.RowName, OutRow);
-        check(bFound);
+        if (ensure(MovementModel.DataTable.isValid())) {
+            FALSMovementStateSettingsTableRow OutRow;
+            bool bFound = MovementModel.DataTable.FindRow(MovementModel.RowName, OutRow);
 
-        MovementData = OutRow;
+            if (ensure(bFound)) {
+                MovementData = OutRow;
+            } else {
+                printWarning("`MovementModel` row name is not set");
+            }
+
+        } else {
+            printWarning("`MovementModel` data table is not set");
+        }
     }
 
     private void SetEssentialValues(float DeltaTime) {

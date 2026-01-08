@@ -4,28 +4,41 @@ class UDebugComponent : UActorComponent {
 
     // -------------------- Properties --------------------
 
-    UPROPERTY() private USkeletalMesh DebugSkeletalMesh;
-    UPROPERTY() private USoundBase ClickSound;
-    UPROPERTY() private TSubclassOf<UUserWidget> HUDWidgetClass;
-    UPROPERTY() private TSubclassOf<UOverlayStateSwitcherWidget> OverlayStateSwitcherWidgetClass;
+    UPROPERTY(Category = "ALS")
+    private USkeletalMesh DebugSkeletalMesh;
 
-    UPROPERTY(Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_VisibleMesh)
+    UPROPERTY(Category = "ALS")
+    private USoundBase ClickSound;
+
+    UPROPERTY(Category = "ALS")
+    private TSubclassOf<UUserWidget> HUDWidgetClass;
+
+    UPROPERTY(Category = "ALS")
+    private TSubclassOf<UOverlayStateSwitcherWidget> OverlayStateSwitcherWidgetClass;
+
+    UPROPERTY(Replicated, ReplicationCondition = SkipOwner, ReplicatedUsing = OnRep_VisibleMesh, Category = "ALS")
     private USkeletalMesh VisibleMesh = nullptr;
 
-    UPROPERTY(meta = (EditCondition = "!bRandomColors && !bRandomClothes", EditConditionHides))
+    UPROPERTY(meta = (EditCondition = "!bRandomColors && !bRandomClothes", EditConditionHides), Category = "ALS")
     private bool bSolidColor = false;
 
-    UPROPERTY(meta = (EditCondition = "!bSolidColor && !bRandomClothes", EditConditionHides))
+    UPROPERTY(meta = (EditCondition = "!bSolidColor && !bRandomClothes", EditConditionHides), Category = "ALS")
     private bool bRandomColors = false;
 
-    UPROPERTY(meta = (EditCondition = "!bSolidColor && !bRandomColors", EditConditionHides))
+    UPROPERTY(meta = (EditCondition = "!bSolidColor && !bRandomColors", EditConditionHides), Category = "ALS")
     private bool bRandomClothes = false;
 
-    UPROPERTY() private FLinearColor DefaultColor = FLinearColor(0.259, 0.659, 1, 1);
-    UPROPERTY() private FDataTableRowHandle ClothModel;
+    UPROPERTY(Category = "ALS")
+    private FLinearColor DefaultColor = FLinearColor(0.259, 0.659, 1, 1);
 
-    UPROPERTY() private bool bRandomRotationMode = false;
-    UPROPERTY() private bool bRandomOverlayMode = false;
+    UPROPERTY(Category = "ALS")
+    private FDataTableRowHandle ClothModel;
+
+    UPROPERTY(Category = "ALS")
+    private bool bRandomRotationMode = false;
+
+    UPROPERTY(Category = "ALS")
+    private bool bRandomOverlayMode = false;
 
     // -------------------- Variables --------------------
 

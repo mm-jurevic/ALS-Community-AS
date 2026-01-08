@@ -4,6 +4,8 @@ class URollComponent : UActorComponent {
 
     default bReplicates = true;
 
+    // ---------------- Properties ------------------------
+
     /** If player hits to the ground with a specified amount of velocity, switch to breakfall state */
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
     access:Internal bool bBreakfallOnLand = true;
@@ -15,18 +17,27 @@ class URollComponent : UActorComponent {
     UPROPERTY(EditDefaultsOnly, Category = "ALS")
     private TSubclassOf<URollAssetResolver> AssetResolverClass;
 
+    // ---------------- Variables ------------------------
+
     private ACharacter OwnerCharacter;
     private ULocomotionSystemComponent LocomotionComponent;
     private URollAssetResolver AssetResolver = nullptr;
 
+    // ---------------- Functions ------------------------
+
     UFUNCTION(BlueprintOverride)
-    protected void BeginPlay() { //
+    protected void BeginPlay() {
         OwnerCharacter = Cast<ACharacter>(GetOwner());
         LocomotionComponent = ULocomotionSystemComponent::Get(OwnerCharacter);
-        AssetResolver = NewObject(this, AssetResolverClass);
+
+        if (ensure(AssetResolverClass.IsValid())) {
+            AssetResolver = NewObject(this, AssetResolverClass);
+        } else {
+            printWarning("`AssetResolverClass` is not set");
+        }
     }
 
-    access:Internal void RollAction(float PlayRate) { //
+    access:Internal void RollAction(float PlayRate) {
         Replicated_PlayMontage( //
             AssetResolver.GetRollAnimation(LocomotionComponent),
             PlayRate);

@@ -40,7 +40,7 @@ class URagdollComponent : UActorComponent {
     private URagdollAssetResolver AssetResolver = nullptr;
 
     /* Server ragdoll pull force storage*/
-    private float ServerRagdollPull = 0.0f;
+    private float ServerRagdollPull = 0;
 
     /* Dedicated server mesh default visibility based anim tick option*/
     private EVisibilityBasedAnimTickOption DefVisBasedTickOp;
@@ -59,7 +59,12 @@ class URagdollComponent : UActorComponent {
         OwnerCharacter = Cast<ACharacter>(GetOwner());
         DebugComponent = UDebugComponent::Get(GetOwner());
         LocomotionComponent = ULocomotionSystemComponent::Get(OwnerCharacter);
-        AssetResolver = NewObject(this, AssetResolverClass);
+
+        if (ensure(AssetResolverClass.IsValid())) {
+            AssetResolver = NewObject(this, AssetResolverClass);
+        } else {
+            printWarning("`AssetResolverClass` is not set");
+        }
     }
 
     UFUNCTION(BlueprintOverride)
@@ -165,7 +170,7 @@ class URagdollComponent : UActorComponent {
         // If not, set the movement mode to falling and update the character movement velocity to match the last ragdoll velocity.
         if (bRagdollOnGround) {
             LocomotionComponent.SetMovementMode(EMovementMode::MOVE_Walking);
-            if (OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
+            if (OwnerCharacter.Mesh.GetAnimInstance().isValid() && AssetResolver.isValid()) {
                 OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(AssetResolver.GetGetUpAnimation(LocomotionComponent, bRagdollFaceUp), 1.0f, EMontagePlayReturnType::MontageLength, 0.0f, true);
             }
         } else {

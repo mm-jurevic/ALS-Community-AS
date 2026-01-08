@@ -48,6 +48,10 @@ class ULocomotionSystemComponent : UActorComponent {
             RagdollComponent.RagdollStartEvent.AddUFunction(this, n"OnRagdollStart");
             RagdollComponent.RagdollEndEvent.AddUFunction(this, n"OnRagdollEnd");
         }
+
+        if (OverlayComponent.isValid()) {
+            OverlayComponent.InitSubcomponents();
+        }
     }
 
     // ---------------- Getters & Setters ------------------------
