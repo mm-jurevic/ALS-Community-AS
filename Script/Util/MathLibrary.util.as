@@ -32,28 +32,24 @@ namespace ALSMath {
         return FTransform(Quat, Location, Scale);
     }
 
-    // TODO: rename
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    FTransform TransformSubAS(FTransform T1, FTransform T2) { return FTransform(T1.Rotation.Rotator() - T2.Rotation.Rotator(), T1.Location - T2.Location, T1.Scale3D - T2.Scale3D); }
+    FTransform TransformSub(FTransform T1, FTransform T2) { return FTransform(T1.Rotation.Rotator() - T2.Rotation.Rotator(), T1.Location - T2.Location, T1.Scale3D - T2.Scale3D); }
 
-    // TODO: rename
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    FTransform TransformAddAS(const FTransform& T1, const FTransform& T2) {
+    FTransform TransformAdd(const FTransform& T1, const FTransform& T2) {
         return FTransform(T1.GetRotation().Rotator() + T2.GetRotation().Rotator(), T1.GetLocation() + T2.GetLocation(), T1.GetScale3D() + T2.GetScale3D());
     }
 
-    // TODO: rename
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    FVector GetCapsuleBaseLocationAS(float ZOffset, UCapsuleComponent Capsule) { return Capsule.WorldLocation - Capsule.UpVector * (Capsule.ScaledCapsuleHalfHeight + ZOffset); }
+    FVector GetCapsuleBaseLocation(float ZOffset, UCapsuleComponent Capsule) { return Capsule.WorldLocation - Capsule.UpVector * (Capsule.ScaledCapsuleHalfHeight + ZOffset); }
 
-    // TODO: rename
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    FVector GetCapsuleLocationFromBaseAS(FVector BaseLocation, float ZOffset, UCapsuleComponent Capsule) {
+    FVector GetCapsuleLocationFromBase(FVector BaseLocation, float ZOffset, UCapsuleComponent Capsule) {
         return FVector(BaseLocation.X, BaseLocation.Y, BaseLocation.Z + Capsule.GetScaledCapsuleHalfHeight() + ZOffset);
     }
 
     UFUNCTION(BlueprintCallable, Category = "ALS|Math Utils")
-    bool CapsuleHasRoomCheckAS(UCapsuleComponent Capsule, FVector TargetLocation, float HeightOffset, float RadiusOffset, EDrawDebugTrace DebugType = EDrawDebugTrace::None, bool DrawDebugTrace = false) {
+    bool CapsuleHasRoomCheck(UCapsuleComponent Capsule, FVector TargetLocation, float HeightOffset, float RadiusOffset, EDrawDebugTrace DebugType = EDrawDebugTrace::None, bool DrawDebugTrace = false) {
 
         // Perform a trace to see if the capsule has room to be at the target location.
         const float ZTarget = Capsule.GetScaledCapsuleHalfHeight_WithoutHemisphere() - RadiusOffset + HeightOffset;

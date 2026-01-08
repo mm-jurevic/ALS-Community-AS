@@ -133,7 +133,7 @@ class UMantleComponent : UActorComponent {
 
         // Step 1: Trace forward to find a wall / object the character cannot walk on.
         const FVector TraceDirection = OwnerCharacter.ActorForwardVector;
-        const FVector CapsuleBaseLocation = ALSMath::GetCapsuleBaseLocationAS(2.0f, OwnerCharacter.CapsuleComponent);
+        const FVector CapsuleBaseLocation = ALSMath::GetCapsuleBaseLocation(2.0f, OwnerCharacter.CapsuleComponent);
         FVector TraceStart = CapsuleBaseLocation + TraceDirection * -30.0f;
         TraceStart.Z += (TraceSettings.MaxLedgeHeight + TraceSettings.MinLedgeHeight) / 2.0f;
         const FVector TraceEnd = TraceStart + TraceDirection * TraceSettings.ReachDistance;
@@ -213,9 +213,9 @@ class UMantleComponent : UActorComponent {
 
         // Step 3: Check if the capsule has room to stand at the downward trace's location.
         // If so, set that location as the Target Transform and calculate the mantle height.
-        const FVector CapsuleLocationFBase = ALSMath::GetCapsuleLocationFromBaseAS(DownTraceLocation, 2.0f, OwnerCharacter.CapsuleComponent);
+        const FVector CapsuleLocationFBase = ALSMath::GetCapsuleLocationFromBase(DownTraceLocation, 2.0f, OwnerCharacter.CapsuleComponent);
         const bool bCapsuleHasRoom =
-            ALSMath::CapsuleHasRoomCheckAS(OwnerCharacter.CapsuleComponent, CapsuleLocationFBase, 0.0f, 0.0f, DebugType, ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces);
+            ALSMath::CapsuleHasRoomCheck(OwnerCharacter.CapsuleComponent, CapsuleLocationFBase, 0.0f, 0.0f, DebugType, ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces);
 
         if (!bCapsuleHasRoom) {
             // Capsule doesn't have enough room to mantle
@@ -276,14 +276,14 @@ class UMantleComponent : UActorComponent {
         // Step 3: Set the Mantle Target and calculate the Starting Offset
         // (offset amount between the actor and target transform).
         MantleTarget = MantleLedgeWS.Transform;
-        MantleActualStartOffset = ALSMath::TransformSubAS(OwnerCharacter.GetActorTransform(), MantleTarget);
+        MantleActualStartOffset = ALSMath::TransformSub(OwnerCharacter.GetActorTransform(), MantleTarget);
 
         // Step 4: Calculate the Animated Start Offset from the Target Location.
         // This would be the location the actual animation starts at relative to the Target Transform.
         FVector RotatedVector = MantleTarget.GetRotation().Vector() * MantleParams.StartingOffset.Y;
         RotatedVector.Z = MantleParams.StartingOffset.Z;
         const FTransform StartOffset(MantleTarget.Rotator(), MantleTarget.GetLocation() - RotatedVector, FVector::OneVector);
-        MantleAnimatedStartOffset = ALSMath::TransformSubAS(StartOffset, MantleTarget);
+        MantleAnimatedStartOffset = ALSMath::TransformSub(StartOffset, MantleTarget);
 
         // Step 5: Clear the Character Movement Mode and set the Movement State to Mantling
         LocomotionComponent.SetMovementMode(EMovementMode::MOVE_None);
@@ -340,11 +340,11 @@ class UMantleComponent : UActorComponent {
 
         // Blend from the currently blending transforms into the final mantle target using the X
         // value of the Position/Correction Curve.
-        const FTransform ResultLerp = KismetMath::TLerp(ALSMath::TransformAddAS(MantleTarget, ResultTransform), MantleTarget, PositionAlpha);
+        const FTransform ResultLerp = KismetMath::TLerp(ALSMath::TransformAdd(MantleTarget, ResultTransform), MantleTarget, PositionAlpha);
 
         // Initial Blend In (controlled in the timeline curve) to allow the actor to blend into the Position/Correction
         // curve at the midpoint. This prevents pops when mantling an object lower than the animated mantle.
-        const FTransform LerpedTarget = KismetMath::TLerp(ALSMath::TransformAddAS(MantleTarget, MantleActualStartOffset), ResultLerp, BlendIn);
+        const FTransform LerpedTarget = KismetMath::TLerp(ALSMath::TransformAdd(MantleTarget, MantleActualStartOffset), ResultLerp, BlendIn);
 
         // Step 4: Set the actors location and rotation to the Lerped Target.
         LocomotionComponent.SetActorLocationAndTargetRotation(LerpedTarget.GetLocation(), LerpedTarget.GetRotation().Rotator());
