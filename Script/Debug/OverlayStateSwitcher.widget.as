@@ -1,9 +1,6 @@
 UCLASS(Abstract)
 class UOverlayStateSwitcherWidget : UUserWidget {
 
-    access PrivateSet = private, *(readonly);
-    access ProtectedHelper = protected;
-
     // -------------------- Properties --------------------
 
     UPROPERTY(BindWidget) UCanvasPanel MovablePanel1;

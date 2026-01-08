@@ -1,11 +1,6 @@
 UCLASS(Abstract)
 class UOverlayStateButtonWidget : UUserWidget {
 
-    access PrivateSet = private, *(readonly);
-    access ProtectedHelper = protected;
-
-    // -------------------- Properties --------------------
-
     UPROPERTY(BindWidget) UTextBlock Text;
     UPROPERTY(BindWidget) UImage Background;
 
@@ -14,18 +9,8 @@ class UOverlayStateButtonWidget : UUserWidget {
     UPROPERTY() private FSlateColor TextSelectedColor = FSlateColor(FLinearColor(0.052, 0.052, 0.052, 1));
     UPROPERTY() private FSlateColor TextUnSelectedColor = FSlateColor(FLinearColor::White);
 
-    // -------------------- Helpers --------------------
-
-    // -------------------- Variables --------------------
-
-    // -------------------- Defaults --------------------
-
-    // -------------------- Functions --------------------
-
     void SetVisualParameters(bool bSelected) {
         Background.SetColorAndOpacity(bSelected ? BackgroundSelectedColor : BackgroundUnSelectedColor);
         Text.SetColorAndOpacity(bSelected ? TextSelectedColor : TextUnSelectedColor);
     }
-
-    // -------------------- Proxy functions --------------------
 }

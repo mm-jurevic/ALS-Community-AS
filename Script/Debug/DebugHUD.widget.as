@@ -1,9 +1,6 @@
 UCLASS(Abstract)
 class UDebugHUDWidget : UUserWidget {
 
-    access PrivateSet = private, *(readonly);
-    access ProtectedHelper = protected;
-
     // -------------------- Properties --------------------
 
     UPROPERTY(BindWidget) UTextBlock TextBlock_ShowHUD;
