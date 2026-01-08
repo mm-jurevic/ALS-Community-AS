@@ -61,7 +61,7 @@ class UOverlayComponent : UActorComponent {
         TSubclassOf<UALSCharacterLinkedAnim> OverlayAnimClass;
 
         FOverlayDataTableRow Row;
-        if (OverlayData.FindRow(OverlayState::Name(OverlayState), Row)) {
+        if (OverlayData.FindRow(f"{OverlayState :n}".toName(), Row)) {
             OverlayAnimClass = Row.AnimClass;
         }
 
@@ -78,7 +78,7 @@ class UOverlayComponent : UActorComponent {
         bool bLeftHand = false;
 
         FOverlayDataTableRow Row;
-        if (OverlayData.FindRow(OverlayState::Name(OverlayState), Row)) {
+        if (OverlayData.FindRow(f"{OverlayState :n}".toName(), Row)) {
             SkeletalMesh = Row.ObjectSkeletalMesh;
             StaticMesh = Row.ObjectStaticMesh;
             bLeftHand = Row.bLeftHand;

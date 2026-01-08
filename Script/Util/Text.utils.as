@@ -1,5 +1,6 @@
 mixin FText toText(FString Self) { return FText::FromString(Self); }
 mixin FText toText(FName Self) { return FText::FromName(Self); }
+mixin FName toName(FString Self) { return FName(Self); }
 
 namespace TextUtils {
     FText floatToText(float Value, int MinFracDigits = 1, int MaxFracDigits = 1) {
