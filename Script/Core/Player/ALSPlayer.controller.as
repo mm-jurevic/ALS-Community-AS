@@ -1,4 +1,4 @@
-UCLASS()
+UCLASS(Abstract)
 class AALSPlayerController : APlayerController {
 
     // -------------------- Properties --------------------
@@ -28,6 +28,11 @@ class AALSPlayerController : APlayerController {
         if (IsLocalController()) {
             PossessedCharacter = Cast<ACharacter>(GetControlledPawn());
             CameraManager = Cast<AALSCameraManager>(PlayerCameraManager);
+
+            if (CameraManager.isNotValid() || !ensure(CameraManager.IsA(AALSCameraManager))) {
+                printWarning("`CameraManager` is not an ALS CameraManager");
+            }
+
             DebugComp = UDebugComponent::Get(PossessedCharacter);
             Locomotion = ULocomotionSystemComponent::Get(PossessedCharacter);
 
