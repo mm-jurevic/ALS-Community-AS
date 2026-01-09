@@ -327,24 +327,28 @@ class UMantleComponent : UActorComponent {
                                            FVector(MantleAnimatedStartOffset.GetLocation().X, MantleAnimatedStartOffset.GetLocation().Y, MantleActualStartOffset.GetLocation().Z),
                                            FVector::OneVector);
 
-        const FTransform HzLerpResult = KismetMath::TLerp(MantleActualStartOffset, TargetHzTransform, XYCorrectionAlpha);
+        FTransform HzLerpResult;
+        HzLerpResult.Blend(MantleActualStartOffset, TargetHzTransform, XYCorrectionAlpha);
 
         // Blend into the animated vertical offset using the Z value of the Position/Correction Curve.
         const FTransform TargetVtTransform(MantleActualStartOffset.GetRotation(),
                                            FVector(MantleActualStartOffset.GetLocation().X, MantleActualStartOffset.GetLocation().Y, MantleAnimatedStartOffset.GetLocation().Z),
                                            FVector::OneVector);
 
-        const FTransform VtLerpResult = KismetMath::TLerp(MantleActualStartOffset, TargetVtTransform, ZCorrectionAlpha);
+        FTransform VtLerpResult;
+        VtLerpResult.Blend(MantleActualStartOffset, TargetVtTransform, ZCorrectionAlpha);
 
         const FTransform ResultTransform(HzLerpResult.GetRotation(), FVector(HzLerpResult.GetLocation().X, HzLerpResult.GetLocation().Y, VtLerpResult.GetLocation().Z), FVector::OneVector);
 
         // Blend from the currently blending transforms into the final mantle target using the X
         // value of the Position/Correction Curve.
-        const FTransform ResultLerp = KismetMath::TLerp(ALSMath::TransformAdd(MantleTarget, ResultTransform), MantleTarget, PositionAlpha);
+        FTransform ResultLerp;
+        ResultLerp.Blend(ALSMath::TransformAdd(MantleTarget, ResultTransform), MantleTarget, PositionAlpha);
 
         // Initial Blend In (controlled in the timeline curve) to allow the actor to blend into the Position/Correction
         // curve at the midpoint. This prevents pops when mantling an object lower than the animated mantle.
-        const FTransform LerpedTarget = KismetMath::TLerp(ALSMath::TransformAdd(MantleTarget, MantleActualStartOffset), ResultLerp, BlendIn);
+        FTransform LerpedTarget;
+        LerpedTarget.Blend(ALSMath::TransformAdd(MantleTarget, MantleActualStartOffset), ResultLerp, BlendIn);
 
         // Step 4: Set the actors location and rotation to the Lerped Target.
         LocomotionComponent.SetActorLocationAndTargetRotation(LerpedTarget.GetLocation(), LerpedTarget.GetRotation().Rotator());

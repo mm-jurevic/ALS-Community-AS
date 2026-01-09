@@ -207,12 +207,12 @@ class UDebugComponent : UActorComponent {
             auto Velocity = OwnerCharacter.Velocity;
             auto bIsNearZero = Velocity.isNearZeroVec();
             auto SelectedVector = bIsNearZero ? VelRotXVec : Velocity;
-            auto Normal = SelectedVector.NormalUnsafe();
+            auto Normal = SelectedVector.GetUnsafeNormal();
 
             auto VelLength = Velocity.length();
             auto MaxWalkSpeed = OwnerCharacter.CharacterMovement.MaxWalkSpeed;
 
-            auto ArrowLength = KismetMath::MapRangeClamped(VelLength, 0, MaxWalkSpeed, 50, 75);
+            auto ArrowLength = Math::GetMappedRangeValueClamped(FVector2D(0, MaxWalkSpeed), FVector2D(50, 75), VelLength);
             auto LineEnd = LineStart + Normal * ArrowLength;
             auto Color = bIsNearZero ? FLinearColor(0.25, 0, 0.25, 1) : FLinearColor(1, 0, 1, 1);
 
@@ -222,24 +222,24 @@ class UDebugComponent : UActorComponent {
             auto Acceleration = OwnerCharacter.CharacterMovement.CurrentAcceleration;
             auto bIsNearZero = Acceleration.isNearZeroVec();
             auto SelectedVector = bIsNearZero ? VelRotXVec : Acceleration;
-            auto Normal = SelectedVector.NormalUnsafe();
+            auto Normal = SelectedVector.GetUnsafeNormal();
 
             auto AccLength = Acceleration.length();
             auto MaxAcceleration = OwnerCharacter.CharacterMovement.MaxAcceleration;
 
-            auto ArrowLength = KismetMath::MapRangeClamped(AccLength / MaxAcceleration, 0, 1, 50, 75);
+            auto ArrowLength = Math::GetMappedRangeValueClamped(FVector2D(0, 1), FVector2D(50, 75), AccLength / MaxAcceleration);
             auto LineEnd = LineStart + Normal * ArrowLength;
             auto Color = bIsNearZero ? FLinearColor(0.25, 0.125, 0, 1) : FLinearColor(1, 0.5, 0, 1);
 
             System::DrawDebugArrow(LineStart, LineEnd, 50, Color, 0, 3);
         }
         { // Target Rotation arrow
-            auto LineEnd = LineStart + LocomotionComponent.GetTargetRotation().getRotationXVector().NormalUnsafe() * 50;
+            auto LineEnd = LineStart + LocomotionComponent.GetTargetRotation().getRotationXVector().GetUnsafeNormal() * 50;
             System::DrawDebugArrow(LineStart, LineEnd, 50, FLinearColor(0, 0.333, 1, 1), 0, 3);
         }
         { // Aiming Rotation cone
             auto Origin = OwnerCharacter.Mesh.GetSocketLocation(n"FP_Camera");
-            auto Direction = OwnerCharacter.ControlRotation.getRotationXVector().NormalUnsafe();
+            auto Direction = OwnerCharacter.ControlRotation.getRotationXVector().GetUnsafeNormal();
             System::DrawDebugConeInDegrees(Origin, Direction, 100, 30, 30, 8, FLinearColor(0, 0.5, 1, 1), 0, 0.5);
         }
         { // Capsule

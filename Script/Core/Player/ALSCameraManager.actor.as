@@ -113,9 +113,9 @@ class AALSCameraManager : APlayerCameraManager {
         const FVector FPTarget = GetFirstPersonCameraTarget();
 
         // Step 2: Calculate Target Camera Rotation. Use the Control Rotation and interpolate for smooth camera rotation.
-        const FRotator InterpResult = KismetMath::RInterpTo(GetCameraRotation(), GetOwningPlayerController().ControlRotation, LastDeltaSecods, GetCameraBehaviorParam(NAME_RotationLagSpeed));
+        const FRotator InterpResult = Math::RInterpTo(GetCameraRotation(), GetOwningPlayerController().ControlRotation, LastDeltaSecods, GetCameraBehaviorParam(NAME_RotationLagSpeed));
 
-        TargetCameraRotation = KismetMath::Lerp(InterpResult, DebugViewRotation, GetCameraBehaviorParam(NAME_Override_Debug), true);
+        TargetCameraRotation = Math::LerpShortestPath(InterpResult, DebugViewRotation, GetCameraBehaviorParam(NAME_Override_Debug));
 
         // Step 3: Calculate the Smoothed Pivot Target (Orange Sphere).
         // Get the 3P Pivot Target (Green Sphere) and interpolate using axis independent lag for maximum control.
@@ -181,9 +181,17 @@ class AALSCameraManager : APlayerCameraManager {
         FTransform TargetCameraTransform(TargetCameraRotation, TargetCameraLocation, FVector::OneVector);
         FTransform FPTargetCameraTransform(TargetCameraRotation, FPTarget, FVector::OneVector);
 
-        const FTransform MixedTransform = KismetMath::TLerp(TargetCameraTransform, FPTargetCameraTransform, GetCameraBehaviorParam(NAME_Weight_FirstPerson));
+        FTransform MixedTransform;
+        MixedTransform.Blend( //
+            TargetCameraTransform,
+            FPTargetCameraTransform,
+            GetCameraBehaviorParam(NAME_Weight_FirstPerson));
 
-        const FTransform TargetTransform = KismetMath::TLerp(MixedTransform, FTransform(DebugViewRotation, TargetCameraLocation, FVector::OneVector), GetCameraBehaviorParam(NAME_Override_Debug));
+        FTransform TargetTransform;
+        TargetTransform.Blend( //
+            MixedTransform,
+            FTransform(DebugViewRotation, TargetCameraLocation, FVector::OneVector),
+            GetCameraBehaviorParam(NAME_Override_Debug));
 
         NewCameraLocation = TargetTransform.Location;
         NewCameraRotation = TargetTransform.Rotator();

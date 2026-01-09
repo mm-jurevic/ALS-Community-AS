@@ -476,7 +476,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
                 if (Math::Abs(RotAmountCurve) > 0.001f) {
 
                     if (OwnerCharacter.GetLocalRole() == ENetRole::ROLE_AutonomousProxy) {
-                        TargetRotation.Yaw = KismetMath::NormalizeAxis(TargetRotation.Yaw + (RotAmountCurve * (DeltaTime / (1.0f / 30.0f))));
+                        TargetRotation.Yaw = FRotator::NormalizeAxis(TargetRotation.Yaw + (RotAmountCurve * (DeltaTime / (1.0f / 30.0f))));
                         OwnerCharacter.SetActorRotation(TargetRotation);
 
                     } else {
