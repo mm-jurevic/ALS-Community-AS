@@ -36,11 +36,11 @@ class UFootstepNotify : UAnimNotify {
 
     UFUNCTION(BlueprintOverride)
     bool Notify(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
-        if (MeshComp.isNotValid() || MeshComp.GetOwner().isNotValid())
+        if (MeshComp.IsNotValid() || MeshComp.GetOwner().IsNotValid())
             return false;
 
         auto FootstepComponent = UFootstepComponent::Get(MeshComp.GetOwner());
-        if (FootstepComponent.isNotValid()) {
+        if (FootstepComponent.IsNotValid()) {
 
 #if EDITOR
             // Play test sound in editor

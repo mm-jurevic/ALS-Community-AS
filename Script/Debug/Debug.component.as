@@ -99,11 +99,11 @@ class UDebugComponent : UActorComponent {
         LocomotionComponent = ULocomotionSystemComponent::Get(GetOwner());
         DebugFocusCharacter = OwnerCharacter;
         APlayerController Controller = Cast<APlayerController>(OwnerCharacter.Controller);
-        if (Controller.isValid()) {
+        if (Controller.IsValid()) {
             CameraManager = Cast<AALSCameraManager>(Controller.PlayerCameraManager);
         }
 
-        if (OwnerCharacter.isValid()) {
+        if (OwnerCharacter.IsValid()) {
             SetDynamicMaterials();
             SetResetColors();
 
@@ -117,7 +117,7 @@ class UDebugComponent : UActorComponent {
     }
 
     void OnPlayerControllerInitialized(APlayerController Controller) {
-        if (Controller.isNotValid() || !Controller.IsLocalController())
+        if (Controller.IsNotValid() || !Controller.IsLocalController())
             return;
 
         WidgetBlueprint::CreateWidget(HUDWidgetClass, Controller).AddToViewport();
@@ -126,7 +126,7 @@ class UDebugComponent : UActorComponent {
 #if !RELEASE
     UFUNCTION(BlueprintOverride)
     void Tick(float DeltaSeconds) {
-        if (OwnerCharacter.isNotValid()) {
+        if (OwnerCharacter.IsNotValid()) {
             return;
         }
 
@@ -147,50 +147,50 @@ class UDebugComponent : UActorComponent {
 #endif
 
     private void UpdateColoringSystem() {
-        if (Head.isNotValid())
+        if (Head.IsNotValid())
             return;
 
         { // Head
-            const auto OvlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Head_Add"));
-            const auto BaseCol = BaseLayerColor.lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Head"));
-            Head.setBaseColor(BaseCol);
+            const auto OvlCol = OverlayLayerColor.Lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Head_Add"));
+            const auto BaseCol = BaseLayerColor.Lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Head"));
+            Head.SetBaseColor(BaseCol);
         }
         { // Torso
-            const auto OvlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Spine_Add"));
-            const auto BaseCol = BaseLayerColor.lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Spine"));
-            Torso.setBaseColor(BaseCol);
+            const auto OvlCol = OverlayLayerColor.Lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Spine_Add"));
+            const auto BaseCol = BaseLayerColor.Lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Spine"));
+            Torso.SetBaseColor(BaseCol);
         }
         { // Pelvis
-            const auto BaseCol = BaseLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Pelvis"));
-            Pelvis.setBaseColor(BaseCol);
+            const auto BaseCol = BaseLayerColor.Lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Pelvis"));
+            Pelvis.SetBaseColor(BaseCol);
         }
         { // Legs
-            const auto BaseCol = BaseLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Legs"));
-            UpperLegs.setBaseColor(BaseCol);
-            LowerLegs.setBaseColor(BaseCol);
-            Feet.setBaseColor(BaseCol);
+            const auto BaseCol = BaseLayerColor.Lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Legs"));
+            UpperLegs.SetBaseColor(BaseCol);
+            LowerLegs.SetBaseColor(BaseCol);
+            Feet.SetBaseColor(BaseCol);
         }
         { // Arm L
-            const auto OvlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_L_Add"));
-            const auto BaseCol = BaseLayerColor.lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_L"));
-            Shoulder_L.setBaseColor(BaseCol);
-            UpperArm_L.setBaseColor(BaseCol);
-            LowerArm_L.setBaseColor(BaseCol);
+            const auto OvlCol = OverlayLayerColor.Lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_L_Add"));
+            const auto BaseCol = BaseLayerColor.Lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_L"));
+            Shoulder_L.SetBaseColor(BaseCol);
+            UpperArm_L.SetBaseColor(BaseCol);
+            LowerArm_L.SetBaseColor(BaseCol);
 
-            const auto Col0 = BaseCol.lerp(FLinearColor::Black, OwnerCharacter.GetAnimCurveValue(n"Layering_Hand_L"));
-            const auto HandCol = Col0.lerp(HandIK_Color, OwnerCharacter.GetAnimCurveValue(n"Enable_HandIK_L"));
-            Hand_L.setBaseColor(HandCol);
+            const auto Col0 = BaseCol.Lerp(FLinearColor::Black, OwnerCharacter.GetAnimCurveValue(n"Layering_Hand_L"));
+            const auto HandCol = Col0.Lerp(HandIK_Color, OwnerCharacter.GetAnimCurveValue(n"Enable_HandIK_L"));
+            Hand_L.SetBaseColor(HandCol);
         }
         { // Arm R
-            const auto OvlCol = OverlayLayerColor.lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_R_Add"));
-            const auto BaseCol = BaseLayerColor.lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_R"));
-            Shoulder_R.setBaseColor(BaseCol);
-            UpperArm_R.setBaseColor(BaseCol);
-            LowerArm_R.setBaseColor(BaseCol);
+            const auto OvlCol = OverlayLayerColor.Lerp(AdditiveAmount_Color, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_R_Add"));
+            const auto BaseCol = BaseLayerColor.Lerp(OvlCol, OwnerCharacter.GetAnimCurveValue(n"Layering_Arm_R"));
+            Shoulder_R.SetBaseColor(BaseCol);
+            UpperArm_R.SetBaseColor(BaseCol);
+            LowerArm_R.SetBaseColor(BaseCol);
 
-            const auto Col0 = BaseCol.lerp(FLinearColor::Black, OwnerCharacter.GetAnimCurveValue(n"Layering_Hand_R"));
-            const auto HandCol = Col0.lerp(HandIK_Color, OwnerCharacter.GetAnimCurveValue(n"Enable_HandIK_R"));
-            Hand_R.setBaseColor(HandCol);
+            const auto Col0 = BaseCol.Lerp(FLinearColor::Black, OwnerCharacter.GetAnimCurveValue(n"Layering_Hand_R"));
+            const auto HandCol = Col0.Lerp(HandIK_Color, OwnerCharacter.GetAnimCurveValue(n"Enable_HandIK_R"));
+            Hand_R.SetBaseColor(HandCol);
         }
     }
 
@@ -200,16 +200,16 @@ class UDebugComponent : UActorComponent {
 
         auto Loc = OwnerCharacter.ActorLocation;
         auto CapHalfHeight = OwnerCharacter.CapsuleComponent.ScaledCapsuleHalfHeight;
-        auto VelRotXVec = LocomotionComponent.GetLastVelocityRotation().getRotationXVector();
+        auto VelRotXVec = LocomotionComponent.GetLastVelocityRotation().GetRotationXVector();
         auto LineStart = Loc - FVector(0, 0, CapHalfHeight);
 
         { // Velocity arrow
             auto Velocity = OwnerCharacter.Velocity;
-            auto bIsNearZero = Velocity.isNearZeroVec();
+            auto bIsNearZero = Velocity.IsNearZeroVec();
             auto SelectedVector = bIsNearZero ? VelRotXVec : Velocity;
             auto Normal = SelectedVector.GetUnsafeNormal();
 
-            auto VelLength = Velocity.length();
+            auto VelLength = Velocity.Length();
             auto MaxWalkSpeed = OwnerCharacter.CharacterMovement.MaxWalkSpeed;
 
             auto ArrowLength = Math::GetMappedRangeValueClamped(FVector2D(0, MaxWalkSpeed), FVector2D(50, 75), VelLength);
@@ -220,11 +220,11 @@ class UDebugComponent : UActorComponent {
         }
         { // Movement Input arrow
             auto Acceleration = OwnerCharacter.CharacterMovement.CurrentAcceleration;
-            auto bIsNearZero = Acceleration.isNearZeroVec();
+            auto bIsNearZero = Acceleration.IsNearZeroVec();
             auto SelectedVector = bIsNearZero ? VelRotXVec : Acceleration;
             auto Normal = SelectedVector.GetUnsafeNormal();
 
-            auto AccLength = Acceleration.length();
+            auto AccLength = Acceleration.Length();
             auto MaxAcceleration = OwnerCharacter.CharacterMovement.MaxAcceleration;
 
             auto ArrowLength = Math::GetMappedRangeValueClamped(FVector2D(0, 1), FVector2D(50, 75), AccLength / MaxAcceleration);
@@ -234,12 +234,12 @@ class UDebugComponent : UActorComponent {
             System::DrawDebugArrow(LineStart, LineEnd, 50, Color, 0, 3);
         }
         { // Target Rotation arrow
-            auto LineEnd = LineStart + LocomotionComponent.GetTargetRotation().getRotationXVector().GetUnsafeNormal() * 50;
+            auto LineEnd = LineStart + LocomotionComponent.GetTargetRotation().GetRotationXVector().GetUnsafeNormal() * 50;
             System::DrawDebugArrow(LineStart, LineEnd, 50, FLinearColor(0, 0.333, 1, 1), 0, 3);
         }
         { // Aiming Rotation cone
             auto Origin = OwnerCharacter.Mesh.GetSocketLocation(n"FP_Camera");
-            auto Direction = OwnerCharacter.ControlRotation.getRotationXVector().GetUnsafeNormal();
+            auto Direction = OwnerCharacter.ControlRotation.GetRotationXVector().GetUnsafeNormal();
             System::DrawDebugConeInDegrees(Origin, Direction, 100, 30, 30, 8, FLinearColor(0, 0.5, 1, 1), 0, 0.5);
         }
         { // Capsule
@@ -247,7 +247,7 @@ class UDebugComponent : UActorComponent {
         }
     }
     void DrawDebugCameraTargets() {
-        if (!System::IsDedicatedServer() && CameraManager.isValid()) {
+        if (!System::IsDedicatedServer() && CameraManager.IsValid()) {
             FVector PivotTargetLocation = CameraManager.GetThirdPersonPivotTarget().GetLocation();
             System::DrawDebugSphere(PivotTargetLocation, 16, 8, FLinearColor::Green, 0, 0.5);
             System::DrawDebugSphere(CameraManager.SmoothedPivotTarget.Location, 16, 8, FLinearColor(1, 0.167, 0, 1), 0, 0.5);
@@ -258,24 +258,24 @@ class UDebugComponent : UActorComponent {
     }
 
     void SetResetColors() {
-        if (Head.isNotValid())
+        if (Head.IsNotValid())
             return;
 
         if (bSolidColor) {
-            Head.setBaseColor(DefaultColor);
-            Torso.setBaseColor(DefaultColor);
-            Pelvis.setBaseColor(DefaultColor);
-            UpperLegs.setBaseColor(DefaultColor);
-            LowerLegs.setBaseColor(DefaultColor);
-            Feet.setBaseColor(DefaultColor);
-            Shoulder_L.setBaseColor(DefaultColor);
-            UpperArm_L.setBaseColor(DefaultColor);
-            LowerArm_L.setBaseColor(DefaultColor);
-            Hand_L.setBaseColor(DefaultColor);
-            Shoulder_R.setBaseColor(DefaultColor);
-            UpperArm_R.setBaseColor(DefaultColor);
-            LowerArm_R.setBaseColor(DefaultColor);
-            Hand_R.setBaseColor(DefaultColor);
+            Head.SetBaseColor(DefaultColor);
+            Torso.SetBaseColor(DefaultColor);
+            Pelvis.SetBaseColor(DefaultColor);
+            UpperLegs.SetBaseColor(DefaultColor);
+            LowerLegs.SetBaseColor(DefaultColor);
+            Feet.SetBaseColor(DefaultColor);
+            Shoulder_L.SetBaseColor(DefaultColor);
+            UpperArm_L.SetBaseColor(DefaultColor);
+            LowerArm_L.SetBaseColor(DefaultColor);
+            Hand_L.SetBaseColor(DefaultColor);
+            Shoulder_R.SetBaseColor(DefaultColor);
+            UpperArm_R.SetBaseColor(DefaultColor);
+            LowerArm_R.SetBaseColor(DefaultColor);
+            Hand_R.SetBaseColor(DefaultColor);
 
             return;
         }
@@ -328,11 +328,11 @@ class UDebugComponent : UActorComponent {
             }
         }
 
-        Head.setBaseColor(SkinColor);
-        Pelvis.setBaseColor(PantsColor);
-        Feet.setBaseColor(bShoes ? ShoesColor : SkinColor);
-        Hand_L.setBaseColor(bGloves ? GlovesColor : SkinColor);
-        Hand_R.setBaseColor(bGloves ? GlovesColor : SkinColor);
+        Head.SetBaseColor(SkinColor);
+        Pelvis.SetBaseColor(PantsColor);
+        Feet.SetBaseColor(bShoes ? ShoesColor : SkinColor);
+        Hand_L.SetBaseColor(bGloves ? GlovesColor : SkinColor);
+        Hand_R.SetBaseColor(bGloves ? GlovesColor : SkinColor);
 
         TArray<UMaterialInstanceDynamic> ShirtParts;
         ShirtParts.Add(Torso);
@@ -345,48 +345,48 @@ class UDebugComponent : UActorComponent {
 
         switch (ShirtType) {
         case 0:
-            ShirtParts.setBaseColor(SkinColor);
+            ShirtParts.SetBaseColor(SkinColor);
             break;
         case 1:
-            Torso.setBaseColor(ShirtColor);
-            Shoulder_L.setBaseColor(ShirtColor);
-            Shoulder_R.setBaseColor(ShirtColor);
-            UpperArm_L.setBaseColor(SkinColor);
-            UpperArm_R.setBaseColor(SkinColor);
-            LowerArm_L.setBaseColor(SkinColor);
-            LowerArm_R.setBaseColor(SkinColor);
+            Torso.SetBaseColor(ShirtColor);
+            Shoulder_L.SetBaseColor(ShirtColor);
+            Shoulder_R.SetBaseColor(ShirtColor);
+            UpperArm_L.SetBaseColor(SkinColor);
+            UpperArm_R.SetBaseColor(SkinColor);
+            LowerArm_L.SetBaseColor(SkinColor);
+            LowerArm_R.SetBaseColor(SkinColor);
             break;
         case 2:
-            Torso.setBaseColor(ShirtColor);
-            Shoulder_L.setBaseColor(ShirtColor);
-            Shoulder_R.setBaseColor(ShirtColor);
-            UpperArm_L.setBaseColor(ShirtColor);
-            UpperArm_R.setBaseColor(ShirtColor);
-            LowerArm_L.setBaseColor(SkinColor);
-            LowerArm_R.setBaseColor(SkinColor);
+            Torso.SetBaseColor(ShirtColor);
+            Shoulder_L.SetBaseColor(ShirtColor);
+            Shoulder_R.SetBaseColor(ShirtColor);
+            UpperArm_L.SetBaseColor(ShirtColor);
+            UpperArm_R.SetBaseColor(ShirtColor);
+            LowerArm_L.SetBaseColor(SkinColor);
+            LowerArm_R.SetBaseColor(SkinColor);
             break;
         case 3:
-            ShirtParts.setBaseColor(ShirtColor);
+            ShirtParts.SetBaseColor(ShirtColor);
             break;
         }
         switch (PantsType) {
         case 0:
-            UpperLegs.setBaseColor(SkinColor);
-            LowerLegs.setBaseColor(SkinColor);
+            UpperLegs.SetBaseColor(SkinColor);
+            LowerLegs.SetBaseColor(SkinColor);
             break;
         case 1:
-            UpperLegs.setBaseColor(PantsColor);
-            LowerLegs.setBaseColor(SkinColor);
+            UpperLegs.SetBaseColor(PantsColor);
+            LowerLegs.SetBaseColor(SkinColor);
             break;
         case 2:
-            UpperLegs.setBaseColor(PantsColor);
-            LowerLegs.setBaseColor(PantsColor);
+            UpperLegs.SetBaseColor(PantsColor);
+            LowerLegs.SetBaseColor(PantsColor);
             break;
         }
     }
 
     void SetDynamicMaterials() {
-        if (OwnerCharacter.isNotValid())
+        if (OwnerCharacter.IsNotValid())
             return;
 
         auto Mesh = OwnerCharacter.Mesh;
@@ -427,9 +427,9 @@ class UDebugComponent : UActorComponent {
         bDebugView = !bDebugView;
 
         auto CamManager = Cast<AALSCameraManager>(Gameplay::GetPlayerCameraManager(0));
-        if (CamManager.isValid()) {
+        if (CamManager.IsValid()) {
             auto CameraBehavior = Cast<UALSPlayerCameraBehavior>(CamManager.CameraBehavior.GetAnimInstance());
-            if (CameraBehavior.isValid()) {
+            if (CameraBehavior.IsValid()) {
                 CameraBehavior.bDebugView = bDebugView;
             }
         }
@@ -437,7 +437,7 @@ class UDebugComponent : UActorComponent {
 
     void OpenOverlayMenu(bool bValue) {
         auto Controller = Cast<AALSPlayerController>(OwnerCharacter.Controller);
-        if (Controller.isNotValid())
+        if (Controller.IsNotValid())
             return;
 
         if (!LocomotionComponent.HasOverlayComponent()) {
@@ -548,7 +548,7 @@ class UDebugComponent : UActorComponent {
             AvailableDebugCharacters.Reserve(AlsBaseCharacters.Num());
             for (AActor Character : AlsBaseCharacters) {
                 auto AlsBaseCharacter = Cast<ACharacter>(Character);
-                if (AlsBaseCharacter.isValid()) {
+                if (AlsBaseCharacter.IsValid()) {
                     AvailableDebugCharacters.Add(AlsBaseCharacter);
                 }
             }

@@ -12,7 +12,7 @@ class UNotifyStateOverlayOverride : UAnimNotifyState {
     UFUNCTION(BlueprintOverride)
     bool NotifyBegin(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, float TotalDuration, FAnimNotifyEventReference EventReference) const {
         auto Comp = ULocomotionSystemComponent::Get(MeshComp.GetOwner());
-        if (Comp.isValid()) {
+        if (Comp.IsValid()) {
             Comp.SetOverlayOverrideState(OverlayOverrideState);
         }
 
@@ -22,7 +22,7 @@ class UNotifyStateOverlayOverride : UAnimNotifyState {
     UFUNCTION(BlueprintOverride)
     bool NotifyEnd(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
         auto Comp = ULocomotionSystemComponent::Get(MeshComp.GetOwner());
-        if (Comp.isValid()) {
+        if (Comp.IsValid()) {
             Comp.SetOverlayOverrideState(0);
         }
 

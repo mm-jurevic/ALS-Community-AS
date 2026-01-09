@@ -75,7 +75,7 @@ class AALSCameraManager : APlayerCameraManager {
 
     access:Internal void OnPossess(ACharacter NewCharacter) {
         // Set "Controlled Pawn" when Player Controller Possesses new character. (called from Player Controller)
-        check(NewCharacter.isValid(), "NewCharacter invalid");
+        check(NewCharacter.IsValid(), "NewCharacter invalid");
 
         ControlledCharacter = NewCharacter;
         LocomotionComponent = ULocomotionSystemComponent::Get(NewCharacter);
@@ -83,7 +83,7 @@ class AALSCameraManager : APlayerCameraManager {
 
         // Update references in the Camera Behavior AnimBP.
         CameraBehaviorAnim = Cast<UALSPlayerCameraBehavior>(CameraBehavior.GetAnimInstance());
-        if (CameraBehaviorAnim.isValid()) {
+        if (CameraBehaviorAnim.IsValid()) {
             CameraBehaviorAnim.MovementState = LocomotionComponent.GetMovementState();
             CameraBehaviorAnim.MovementAction = LocomotionComponent.GetMovementAction();
             CameraBehaviorAnim.bRightShoulder = bRightShoulder;
@@ -106,7 +106,7 @@ class AALSCameraManager : APlayerCameraManager {
 
     UFUNCTION(BlueprintOverride)
     protected bool BlueprintUpdateCamera(AActor CameraTarget, FVector& NewCameraLocation, FRotator& NewCameraRotation, float32& NewCameraFOV) {
-        if (ControlledCharacter.isNotValid())
+        if (ControlledCharacter.IsNotValid())
             return false;
 
         // Step 1: Get Camera Parameters from CharacterBP via the Camera Interface
@@ -161,7 +161,7 @@ class AALSCameraManager : APlayerCameraManager {
                                                     HitResult,
                                                     true);
 
-        if (DebugComponent.isValid() && DebugComponent.bShowTraces) {
+        if (DebugComponent.IsValid() && DebugComponent.bShowTraces) {
             const FCollisionShape SphereCollisionShape = FCollisionShape::MakeSphere(ThirdPersonTraceRadius);
             DebugUtils::DrawDebugSphereTraceSingle(TraceOrigin,
                                                    TargetCameraLocation,
@@ -174,7 +174,7 @@ class AALSCameraManager : APlayerCameraManager {
                                                    5.0f);
         }
 
-        if (HitResult.isValidBlockingHit()) {
+        if (HitResult.IsValidBlockingHit()) {
             TargetCameraLocation += HitResult.Location - HitResult.TraceEnd;
         }
 
@@ -196,7 +196,7 @@ class AALSCameraManager : APlayerCameraManager {
 
         NewCameraLocation = TargetTransform.Location;
         NewCameraRotation = TargetTransform.Rotator();
-        NewCameraFOV = Math::Lerp(ThirdPersonFOV, FirstPersonFOV, GetCameraBehaviorParam(NAME_Weight_FirstPerson));
+        NewCameraFOV = float32(Math::Lerp(ThirdPersonFOV, FirstPersonFOV, GetCameraBehaviorParam(NAME_Weight_FirstPerson)));
 
         return true;
     }
@@ -212,7 +212,7 @@ class AALSCameraManager : APlayerCameraManager {
         }
         // Switch shoulders
         bRightShoulder = !bRightShoulder;
-        if (CameraBehaviorAnim.isValid()) {
+        if (CameraBehaviorAnim.IsValid()) {
             CameraBehaviorAnim.bRightShoulder = bRightShoulder;
         }
     }
@@ -230,31 +230,31 @@ class AALSCameraManager : APlayerCameraManager {
     /* Callbacks */
 
     access:Internal void OnMovementStateChanged(EALSMovementState NewState) {
-        if (CameraBehaviorAnim.isValid()) {
+        if (CameraBehaviorAnim.IsValid()) {
             CameraBehaviorAnim.MovementState = NewState;
         }
     }
 
     access:Internal void OnMovementActionChanged(EALSMovementAction NewAction) {
-        if (CameraBehaviorAnim.isValid()) {
+        if (CameraBehaviorAnim.IsValid()) {
             CameraBehaviorAnim.MovementAction = NewAction;
         }
     }
 
     access:Internal void OnStanceChanged(EALSStance NewStance) {
-        if (CameraBehaviorAnim.isValid()) {
+        if (CameraBehaviorAnim.IsValid()) {
             CameraBehaviorAnim.Stance = NewStance;
         }
     }
 
     access:Internal void OnRotationModeChanged(EALSRotationMode NewRotationMode) {
-        if (CameraBehaviorAnim.isValid()) {
+        if (CameraBehaviorAnim.IsValid()) {
             CameraBehaviorAnim.SetRotationMode(NewRotationMode);
         }
     }
 
     access:Internal void OnGaitChanged(EALSGait NewGait) {
-        if (CameraBehaviorAnim.isValid()) {
+        if (CameraBehaviorAnim.IsValid()) {
             CameraBehaviorAnim.Gait = NewGait;
         }
     }
@@ -265,7 +265,7 @@ class AALSCameraManager : APlayerCameraManager {
             ViewMode = NewViewMode;
             ViewModeChangeEvent.Broadcast(NewViewMode, Prev);
 
-            if (CameraBehaviorAnim.isValid()) {
+            if (CameraBehaviorAnim.IsValid()) {
                 CameraBehaviorAnim.ViewMode = NewViewMode;
             }
         }
@@ -289,7 +289,7 @@ class AALSCameraManager : APlayerCameraManager {
     private FVector GetFirstPersonCameraTarget() const { return ControlledCharacter.Mesh.GetSocketLocation(NAME_FP_Camera); }
 
     private float GetCameraBehaviorParam(FName CurveName) const {
-        if (CameraBehaviorAnim.isNotValid())
+        if (CameraBehaviorAnim.IsNotValid())
             return 0;
 
         return CameraBehaviorAnim.GetCurveValue(CurveName);

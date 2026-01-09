@@ -33,7 +33,7 @@ class URollComponent : UActorComponent {
         if (ensure(AssetResolverClass.IsValid())) {
             AssetResolver = NewObject(this, AssetResolverClass);
         } else {
-            printWarning("`AssetResolverClass` is not set");
+            PrintWarning("`AssetResolverClass` is not set");
         }
     }
 

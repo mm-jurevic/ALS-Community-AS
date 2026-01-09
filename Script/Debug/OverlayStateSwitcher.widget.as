@@ -24,7 +24,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
         FillInEnumEntries();
 
         const auto Controller = Cast<AALSPlayerController>(GetOwningPlayer());
-        if (Controller.isNotValid())
+        if (Controller.IsNotValid())
             return;
 
         LocomotionComponent = ULocomotionSystemComponent::Get(Controller.ControlledPawn);
@@ -69,7 +69,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     private void CreateButtons() {
         for (auto Item : OverlayStateEnumEntries) {
             auto Button = Cast<UOverlayStateButtonWidget>(WidgetBlueprint::CreateWidget(OverlayStateButtonWidgetClass, GetOwningPlayer()));
-            Button.Text.SetText(f"{Item :n}".toText());
+            Button.Text.SetText(f"{Item :n}".ToText());
             VerticalBox1.AddChildToVerticalBox(Button);
 
             FOverlayStateButtonParams Params;
@@ -81,7 +81,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     private void UpdateButtonFocus() {
         for (auto Item : OverlayStateButtons) {
-            if (Item.Widget.isNotValid())
+            if (Item.Widget.IsNotValid())
                 continue;
 
             Item.Widget.SetVisualParameters(CurrentOverlayState == Item.State);

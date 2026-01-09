@@ -29,14 +29,14 @@ class AALSPlayerController : APlayerController {
             PossessedCharacter = Cast<ACharacter>(GetControlledPawn());
             CameraManager = Cast<AALSCameraManager>(PlayerCameraManager);
 
-            if (CameraManager.isNotValid() || !ensure(CameraManager.IsA(AALSCameraManager))) {
-                printWarning("`CameraManager` is not an ALS CameraManager");
+            if (CameraManager.IsNotValid() || !ensure(CameraManager.IsA(AALSCameraManager))) {
+                PrintWarning("`CameraManager` is not an ALS CameraManager");
             }
 
             DebugComp = UDebugComponent::Get(PossessedCharacter);
             Locomotion = ULocomotionSystemComponent::Get(PossessedCharacter);
 
-            if (PossessedCharacter.isNotValid()) {
+            if (PossessedCharacter.IsNotValid()) {
                 check(false, "PossessedCharacter invalid");
                 return;
             }
@@ -50,7 +50,7 @@ class AALSPlayerController : APlayerController {
             BindActions(DefaultInputMappingContext);
             BindActions(DebugInputMappingContext);
 
-            if (DebugComp.isValid()) {
+            if (DebugComp.IsValid()) {
                 DebugComp.OnPlayerControllerInitialized(this);
             }
         }
@@ -70,13 +70,13 @@ class AALSPlayerController : APlayerController {
     }
 
     protected void SetupInputs() {
-        if (PossessedCharacter.isNotValid()) {
+        if (PossessedCharacter.IsNotValid()) {
             check(false, "PossessedCharacter invalid");
             return;
         }
 
         auto Subsystem = UEnhancedInputLocalPlayerSubsystem::Get(this);
-        if (Subsystem.isNotValid()) {
+        if (Subsystem.IsNotValid()) {
             check(false, "EnhancedInputLocalPlayerSubsystem invalid");
             return;
         }
@@ -85,7 +85,7 @@ class AALSPlayerController : APlayerController {
         Options.bForceImmediately = true;
         Subsystem.AddMappingContext(DefaultInputMappingContext, 1, Options);
 
-        if (DebugComp.isValid()) {
+        if (DebugComp.IsValid()) {
             // Do only if we have debug component
             Subsystem.AddMappingContext(DebugInputMappingContext, 0, Options);
         }
@@ -93,7 +93,7 @@ class AALSPlayerController : APlayerController {
 
     protected void SetupCamera() {
         // Call "OnPossess" in Player Camera Manager when possessing a pawn
-        if (PossessedCharacter.isNotValid() || CameraManager.isNotValid())
+        if (PossessedCharacter.IsNotValid() || CameraManager.IsNotValid())
             return;
 
         CameraManager.OnPossess(PossessedCharacter);
@@ -126,14 +126,14 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void CameraUpAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.CameraUpAction(Value.Magnitude);
         }
     }
 
     UFUNCTION()
     void CameraRightAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.CameraRightAction(Value.Magnitude);
         }
     }
@@ -155,28 +155,28 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void CameraTapAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.CameraTapAction();
         }
     }
 
     UFUNCTION()
     void CameraHeldAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.CameraHeldAction();
         }
     }
 
     UFUNCTION()
     void StanceAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && Locomotion.isValid()) {
+        if (Value.Get() && Locomotion.IsValid()) {
             Locomotion.StanceAction();
         }
     }
 
     UFUNCTION()
     void RollAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Locomotion.isValid()) {
+        if (Locomotion.IsValid()) {
             Locomotion.RollAction();
         }
     }
@@ -190,7 +190,7 @@ class AALSPlayerController : APlayerController {
 
     UFUNCTION()
     void RagdollAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && Locomotion.isValid()) {
+        if (Value.Get() && Locomotion.IsValid()) {
             Locomotion.RagdollAction();
         }
     }
@@ -212,77 +212,77 @@ class AALSPlayerController : APlayerController {
     // Debug actions
     UFUNCTION()
     void DebugToggleHudAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && DebugComp.isValid()) {
+        if (Value.Get() && DebugComp.IsValid()) {
             DebugComp.ToggleHud();
         }
     }
 
     UFUNCTION()
     void DebugToggleDebugViewAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && DebugComp.isValid()) {
+        if (Value.Get() && DebugComp.IsValid()) {
             DebugComp.ToggleDebugView();
         }
     }
 
     UFUNCTION()
     void DebugToggleTracesAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && DebugComp.isValid()) {
+        if (Value.Get() && DebugComp.IsValid()) {
             DebugComp.ToggleTraces();
         }
     }
 
     UFUNCTION()
     void DebugToggleShapesAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && DebugComp.isValid()) {
+        if (Value.Get() && DebugComp.IsValid()) {
             DebugComp.ToggleDebugShapes();
         }
     }
 
     UFUNCTION()
     void DebugToggleLayerColorsAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && DebugComp.isValid()) {
+        if (Value.Get() && DebugComp.IsValid()) {
             DebugComp.ToggleLayerColors();
         }
     }
 
     UFUNCTION()
     void DebugToggleCharacterInfoAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && DebugComp.isValid()) {
+        if (Value.Get() && DebugComp.IsValid()) {
             DebugComp.ToggleCharacterInfo();
         }
     }
 
     UFUNCTION()
     void DebugToggleSlomoAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (Value.Get() && DebugComp.isValid()) {
+        if (Value.Get() && DebugComp.IsValid()) {
             DebugComp.ToggleSlomo();
         }
     }
 
     UFUNCTION()
     void DebugFocusedCharacterCycleAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (DebugComp.isValid()) {
+        if (DebugComp.IsValid()) {
             DebugComp.FocusedDebugCharacterCycle(Value.Magnitude > 0);
         }
     }
 
     UFUNCTION()
     void DebugToggleDebugMeshAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (DebugComp.isValid()) {
+        if (DebugComp.IsValid()) {
             DebugComp.ToggleDebugMesh();
         }
     }
 
     UFUNCTION()
     void DebugOpenOverlayMenuAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (DebugComp.isValid()) {
+        if (DebugComp.IsValid()) {
             DebugComp.OpenOverlayMenu(Value.Get());
         }
     }
 
     UFUNCTION()
     void DebugOverlayMenuCycleAction(FInputActionValue Value, float32 ElapsedTime, float32 TriggeredTime, const UInputAction SourceAction) {
-        if (DebugComp.isValid()) {
+        if (DebugComp.IsValid()) {
             DebugComp.OverlayMenuCycle(Value.Magnitude > 0);
         }
     }

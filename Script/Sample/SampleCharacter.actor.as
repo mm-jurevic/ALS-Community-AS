@@ -11,7 +11,7 @@ class ASampleCharacter : AALSCharacterBase {
     UFUNCTION(BlueprintOverride)
     void Possessed(AController NewController) {
         if (NewController.Class == AAIController.Get()) {
-            printInfo("Using default AAIController — did you mean to assign a custom one?");
+            PrintInfo("Using default AAIController — did you mean to assign a custom one?");
         }
     }
 }

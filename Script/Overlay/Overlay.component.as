@@ -35,8 +35,8 @@ class UOverlayComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     protected void BeginPlay() {
-        if (!ensure(OverlayData.isValid())) {
-            printWarning("`OverlayData` is not set");
+        if (!ensure(OverlayData.IsValid())) {
+            PrintWarning("`OverlayData` is not set");
             return;
         }
 
@@ -55,13 +55,13 @@ class UOverlayComponent : UActorComponent {
     }
 
     private void UpdateOverlayLinkedAnimation() {
-        if (OverlayData.isNotValid())
+        if (OverlayData.IsNotValid())
             return;
 
         TSubclassOf<UALSCharacterLinkedAnim> OverlayAnimClass;
 
         FOverlayDataTableRow Row;
-        if (OverlayData.FindRow(f"{OverlayState :n}".toName(), Row)) {
+        if (OverlayData.FindRow(f"{OverlayState :n}".ToName(), Row)) {
             OverlayAnimClass = Row.AnimClass;
         }
 
@@ -69,7 +69,7 @@ class UOverlayComponent : UActorComponent {
     }
 
     access:Internal void UpdateHeldObject() {
-        if (OverlayData.isNotValid())
+        if (OverlayData.IsNotValid())
             return;
 
         USkeletalMesh SkeletalMesh;
@@ -78,7 +78,7 @@ class UOverlayComponent : UActorComponent {
         bool bLeftHand = false;
 
         FOverlayDataTableRow Row;
-        if (OverlayData.FindRow(f"{OverlayState :n}".toName(), Row)) {
+        if (OverlayData.FindRow(f"{OverlayState :n}".ToName(), Row)) {
             SkeletalMesh = Row.ObjectSkeletalMesh;
             StaticMesh = Row.ObjectStaticMesh;
             bLeftHand = Row.bLeftHand;
@@ -92,18 +92,18 @@ class UOverlayComponent : UActorComponent {
     private void UpdateHeldObjectAnimations() {
         if (OverlayState == EALSOverlayState::Bow) {
             auto BowAnim = Cast<UBowAnim>(ObjectSkeletalMesh.GetAnimInstance());
-            if (BowAnim.isValid()) {
+            if (BowAnim.IsValid()) {
                 BowAnim.DrawTime = OwnerCharacter.GetAnimCurveValue(n"Enable_SpineRotation");
             }
         }
     }
 
     private void AttachToHand(UStaticMesh NewStaticMesh = nullptr, USkeletalMesh NewSkeletalMesh = nullptr, UClass NewAnimClass = nullptr, bool bLeftHand = false, FVector Offset = FVector::ZeroVector) {
-        if (NewStaticMesh.isValid()) {
+        if (NewStaticMesh.IsValid()) {
             ObjectStaticMesh.SetStaticMesh(NewStaticMesh);
-        } else if (NewSkeletalMesh.isValid()) {
+        } else if (NewSkeletalMesh.IsValid()) {
             ObjectSkeletalMesh.SetSkeletalMeshAsset(NewSkeletalMesh);
-            if (NewAnimClass.isValid()) {
+            if (NewAnimClass.IsValid()) {
                 ObjectSkeletalMesh.SetAnimInstanceClass(NewAnimClass);
             }
         }

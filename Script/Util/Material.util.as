@@ -1,9 +1,9 @@
-mixin void setBaseColor(UMaterialInstanceDynamic Self, FLinearColor Color) {
+mixin void SetBaseColor(UMaterialInstanceDynamic Self, FLinearColor Color) {
     Self.SetVectorParameterValue(n"BaseColor", Color);
 }
 
-mixin void setBaseColor(TArray<UMaterialInstanceDynamic> Self, FLinearColor Color) {
-    for (auto it : Self) {
-        it.setBaseColor(Color);
+mixin void SetBaseColor(TArray<UMaterialInstanceDynamic> Self, FLinearColor Color) {
+    for (auto It : Self) {
+        It.SetBaseColor(Color);
     }
 }

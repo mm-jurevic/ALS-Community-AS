@@ -9,9 +9,9 @@ class UBTTask_SetFocusToPlayer : UBTTask_BlueprintBase {
     UFUNCTION(BlueprintOverride)
     void ExecuteAI(AAIController OwnerController, APawn ControlledPawn) {
         APawn Pawn = Gameplay::GetPlayerPawn(0);
-        if (Pawn.isValid()) {
+        if (Pawn.IsValid()) {
             OwnerController.SetFocus(Pawn);
-            OwnerController.SetFocalPoint(Pawn.getPawnViewLocation());
+            OwnerController.SetFocalPoint(Pawn.GetPawnViewLocation());
             FinishExecute(true);
             return;
         }

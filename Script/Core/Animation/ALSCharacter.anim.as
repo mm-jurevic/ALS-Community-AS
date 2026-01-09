@@ -195,7 +195,7 @@ class UALSCharacterAnim : UAnimInstance {
 
     UFUNCTION(BlueprintOverride)
     protected void BlueprintUpdateAnimation(float DeltaTimeSeconds) {
-        if (Character.isNotValid() || DeltaTimeSeconds == 0.0)
+        if (Character.IsNotValid() || DeltaTimeSeconds == 0.0)
             return;
 
         // Update rest of character information. Others are reflected into anim bp when they're set inside character class
@@ -604,7 +604,7 @@ class UALSCharacterAnim : UAnimInstance {
         FHitResult HitResult;
         const bool bHit = System::LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, Params);
 
-        if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
+        if (ALSDebugComponent.IsValid() && ALSDebugComponent.bShowTraces) {
             DebugUtils::DrawDebugLineTraceSingle(TraceStart, TraceEnd, EDrawDebugTrace::ForOneFrame, bHit, HitResult, FLinearColor::Red, FLinearColor::Green, 5.0f);
         }
 
@@ -830,7 +830,7 @@ class UALSCharacterAnim : UAnimInstance {
         const FCollisionShape CapsuleCollisionShape = FCollisionShape::MakeCapsule(CapsuleComp.GetUnscaledCapsuleRadius(), CapsuleComp.GetUnscaledCapsuleHalfHeight());
         const bool bHit = System::SweepSingleByChannel(HitResult, CapsuleWorldLoc, CapsuleWorldLoc + TraceLength, FQuat::Identity, ECollisionChannel::ECC_Visibility, CapsuleCollisionShape, Params);
 
-        if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
+        if (ALSDebugComponent.IsValid() && ALSDebugComponent.bShowTraces) {
             DebugUtils::DrawDebugCapsuleTraceSingle(CapsuleWorldLoc,
                                                     CapsuleWorldLoc + TraceLength,
                                                     CapsuleCollisionShape,

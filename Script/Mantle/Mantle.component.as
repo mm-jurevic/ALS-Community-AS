@@ -68,7 +68,7 @@ class UMantleComponent : UActorComponent {
     protected void BeginPlay() {
         OwnerCharacter = Cast<ACharacter>(GetOwner());
 
-        if (OwnerCharacter.isNotValid())
+        if (OwnerCharacter.IsNotValid())
             return;
 
         MantleTimeline = UTimelineComponent::Create(OwnerCharacter, n"MantleTimeline");
@@ -78,7 +78,7 @@ class UMantleComponent : UActorComponent {
         if (ensure(AssetResolverClass.IsValid())) {
             MantleAssetResolver = NewObject(this, AssetResolverClass);
         } else {
-            printWarning("`AssetResolverClass` is not set");
+            PrintWarning("`AssetResolverClass` is not set");
         }
 
         AddTickPrerequisiteActor(OwnerCharacter); // Always tick after owner, so we'll use updated values
@@ -92,16 +92,16 @@ class UMantleComponent : UActorComponent {
         MantleTimeline.SetTimelineFinishedFunc(TimelineFinished);
         MantleTimeline.SetLooping(false);
         MantleTimeline.SetTimelineLengthMode(ETimelineLengthMode::TL_TimelineLength);
-        if (ensure(MantleTimelineCurve.isValid())) {
+        if (ensure(MantleTimelineCurve.IsValid())) {
             MantleTimeline.AddInterpFloat(MantleTimelineCurve, TimelineUpdated);
         } else {
-            printWarning("`MantleTimelineCurve` is not set");
+            PrintWarning("`MantleTimelineCurve` is not set");
         }
     }
 
     UFUNCTION(BlueprintOverride)
     protected void Tick(float DeltaSeconds) {
-        if (OwnerCharacter.isValid() && LocomotionComponent.GetMovementState() == EALSMovementState::InAir) {
+        if (OwnerCharacter.IsValid() && LocomotionComponent.GetMovementState() == EALSMovementState::InAir) {
             // Perform a mantle check if falling while movement input is pressed.
             if (LocomotionComponent.HasMovementInput()) {
                 MantleCheck(FallingTraceSettings, EDrawDebugTrace::ForOneFrame);
@@ -113,7 +113,7 @@ class UMantleComponent : UActorComponent {
 
     access:Internal void OnOwnerJumpInput() {
         // Check if character is able to do one of the special mantling
-        if (OwnerCharacter.isValid() && LocomotionComponent.GetMovementAction() == EALSMovementAction::None) {
+        if (OwnerCharacter.IsValid() && LocomotionComponent.GetMovementAction() == EALSMovementAction::None) {
 
             if (LocomotionComponent.GetMovementState() == EALSMovementState::Grounded) {
 
@@ -128,7 +128,7 @@ class UMantleComponent : UActorComponent {
     }
 
     private bool MantleCheck(const FALSMantleTraceSettings TraceSettings, EDrawDebugTrace DebugType) {
-        if (OwnerCharacter.isNotValid())
+        if (OwnerCharacter.IsNotValid())
             return false;
 
         // Step 1: Trace forward to find a wall / object the character cannot walk on.
@@ -139,7 +139,7 @@ class UMantleComponent : UActorComponent {
         const FVector TraceEnd = TraceStart + TraceDirection * TraceSettings.ReachDistance;
         const float HalfHeight = 1.0f + (TraceSettings.MaxLedgeHeight - TraceSettings.MinLedgeHeight) / 2.0f;
 
-        check(World.isValid(), "World invalid");
+        check(World.IsValid(), "World invalid");
 
         TArray<AActor> ActorsToIgnore;
         ActorsToIgnore.Add(OwnerCharacter);
@@ -157,20 +157,20 @@ class UMantleComponent : UActorComponent {
                                                                   HitResult,
                                                                   true);
 
-            if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
+            if (ALSDebugComponent.IsValid() && ALSDebugComponent.bShowTraces) {
                 const FCollisionShape CapsuleCollisionShape = FCollisionShape::MakeCapsule(TraceSettings.ForwardTraceRadius, HalfHeight);
                 DebugUtils::DrawDebugCapsuleTraceSingle(TraceStart, TraceEnd, CapsuleCollisionShape, DebugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
             }
         }
 
-        if (!HitResult.isValidBlockingHit() || LocomotionComponent.IsWalkable(HitResult)) {
+        if (!HitResult.IsValidBlockingHit() || LocomotionComponent.IsWalkable(HitResult)) {
             // Not a valid surface to mantle
             return false;
         }
 
         if (HitResult.GetComponent() != nullptr) {
             UPrimitiveComponent PrimitiveComponent = HitResult.GetComponent();
-            if (PrimitiveComponent.isValid() && PrimitiveComponent.GetComponentVelocity().Size() > AcceptableVelocityWhileMantling) {
+            if (PrimitiveComponent.IsValid() && PrimitiveComponent.GetComponentVelocity().Size() > AcceptableVelocityWhileMantling) {
                 // The surface to mantle moves too fast
                 return false;
             }
@@ -197,7 +197,7 @@ class UMantleComponent : UActorComponent {
                                                         HitResult,
                                                         true);
 
-            if (ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces) {
+            if (ALSDebugComponent.IsValid() && ALSDebugComponent.bShowTraces) {
                 const FCollisionShape sphereCollisionShape = FCollisionShape::MakeSphere(TraceSettings.DownwardTraceRadius);
                 DebugUtils::DrawDebugSphereTraceSingle(TraceStart, TraceEnd, sphereCollisionShape, DebugType, bHit, HitResult, FLinearColor::Black, FLinearColor::Black, 1.0f);
             }
@@ -215,7 +215,7 @@ class UMantleComponent : UActorComponent {
         // If so, set that location as the Target Transform and calculate the mantle height.
         const FVector CapsuleLocationFBase = ALSMath::GetCapsuleLocationFromBase(DownTraceLocation, 2.0f, OwnerCharacter.CapsuleComponent);
         const bool bCapsuleHasRoom =
-            ALSMath::CapsuleHasRoomCheck(OwnerCharacter.CapsuleComponent, CapsuleLocationFBase, 0.0f, 0.0f, DebugType, ALSDebugComponent.isValid() && ALSDebugComponent.bShowTraces);
+            ALSMath::CapsuleHasRoomCheck(OwnerCharacter.CapsuleComponent, CapsuleLocationFBase, 0.0f, 0.0f, DebugType, ALSDebugComponent.IsValid() && ALSDebugComponent.bShowTraces);
 
         if (!bCapsuleHasRoom) {
             // Capsule doesn't have enough room to mantle
@@ -245,7 +245,7 @@ class UMantleComponent : UActorComponent {
     }
 
     private void MantleStart(float MantleHeight, const FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
-        if (OwnerCharacter == nullptr || MantleLedgeWS.Component.isNotValid() || MantleTimeline.isNotValid())
+        if (OwnerCharacter == nullptr || MantleLedgeWS.Component.IsNotValid() || MantleTimeline.IsNotValid())
             return;
 
         if (MantleType != EALSMantleType::LowMantle) {
@@ -257,7 +257,7 @@ class UMantleComponent : UActorComponent {
 
         // Step 1: Get the Mantle Asset and use it to set the new Mantle Params.
         const FALSMantleAsset MantleAsset = MantleAssetResolver.GetMantleAsset(MantleType, LocomotionComponent);
-        if (MantleAsset.PositionCorrectionCurve.isNotValid()) {
+        if (MantleAsset.PositionCorrectionCurve.IsNotValid()) {
             check(false, "Mantle asset invalid");
             return;
         }
@@ -300,14 +300,14 @@ class UMantleComponent : UActorComponent {
         MantleTimeline.PlayFromStart();
 
         // Step 7: Play the Anim Montage if valid.
-        if (MantleParams.AnimMontage.isValid() && OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
+        if (MantleParams.AnimMontage.IsValid() && OwnerCharacter.Mesh.GetAnimInstance().IsValid()) {
             OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(MantleParams.AnimMontage, MantleParams.PlayRate, EMontagePlayReturnType::MontageLength, MantleParams.StartingPosition, false);
         }
     }
 
     UFUNCTION()
     private void MantleUpdate(float32 BlendIn) {
-        if (OwnerCharacter.isNotValid())
+        if (OwnerCharacter.IsNotValid())
             return;
 
         // Step 1: Continually update the mantle target from the stored local transform to follow along with moving objects
@@ -356,7 +356,7 @@ class UMantleComponent : UActorComponent {
 
     UFUNCTION()
     private void MantleEnd() {
-        if (OwnerCharacter.isNotValid())
+        if (OwnerCharacter.IsNotValid())
             return;
 
         // Set the Character Movement Mode to Walking
@@ -372,7 +372,7 @@ class UMantleComponent : UActorComponent {
 
     UFUNCTION(NetMulticast)
     private void Multicast_MantleStart(float MantleHeight, FComponentAndTransform MantleLedgeWS, EALSMantleType MantleType) {
-        if (OwnerCharacter.isValid() && !OwnerCharacter.IsLocallyControlled()) {
+        if (OwnerCharacter.IsValid() && !OwnerCharacter.IsLocallyControlled()) {
             MantleStart(MantleHeight, MantleLedgeWS, MantleType);
         }
     }

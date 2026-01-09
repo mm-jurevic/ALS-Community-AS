@@ -8,7 +8,7 @@ class ULocomotionSystemComponent : UActorComponent {
     private UOverlayComponent OverlayComponent;
     private URagdollComponent RagdollComponent;
     private URollComponent RollComponent;
-    private UALSMovementComponent CharacterMovementComp = GetOwner().isValid() ? UALSMovementComponent::Get(GetOwner()) : nullptr;
+    private UALSMovementComponent CharacterMovementComp = GetOwner().IsValid() ? UALSMovementComponent::Get(GetOwner()) : nullptr;
     private UALSCharacterAnim Animation;
     private ACharacter OwnerCharacter = Cast<ACharacter>(GetOwner());
     private AALSCameraManager CameraManager;
@@ -16,7 +16,7 @@ class ULocomotionSystemComponent : UActorComponent {
     UFUNCTION(BlueprintOverride)
     protected void BeginPlay() {
         auto PlayerController = Cast<APlayerController>(OwnerCharacter.Controller);
-        if (PlayerController.isValid()) {
+        if (PlayerController.IsValid()) {
             CameraManager = Cast<AALSCameraManager>(PlayerController.PlayerCameraManager);
         }
 
@@ -35,28 +35,28 @@ class ULocomotionSystemComponent : UActorComponent {
         CharacterMovementComp.GaitChanged.AddUFunction(this, n"OnGaitChanged");
         CharacterMovementComp.RotationModeChanged.AddUFunction(this, n"OnRotationModeChanged");
 
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.ViewModeChangeEvent.AddUFunction(this, n"OnViewModeChanged");
         }
 
-        if (MantleComponent.isValid()) {
+        if (MantleComponent.IsValid()) {
             MantleComponent.MantleStartEvent.AddUFunction(this, n"OnMantleStart");
             MantleComponent.MantleEndEvent.AddUFunction(this, n"OnMantleEnd");
         }
 
-        if (RagdollComponent.isValid()) {
+        if (RagdollComponent.IsValid()) {
             RagdollComponent.RagdollStartEvent.AddUFunction(this, n"OnRagdollStart");
             RagdollComponent.RagdollEndEvent.AddUFunction(this, n"OnRagdollEnd");
         }
 
-        if (OverlayComponent.isValid()) {
+        if (OverlayComponent.IsValid()) {
             OverlayComponent.InitSubcomponents();
         }
     }
 
     // ---------------- Getters & Setters ------------------------
 
-    EALSViewMode GetViewMode() const property { return CameraManager.isValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson; }
+    EALSViewMode GetViewMode() const property { return CameraManager.IsValid() ? CameraManager.ViewMode : EALSViewMode::ThirdPerson; }
 
     EMovementMode GetMovementMode() const property { return CharacterMovementComp.MovementMode; }
     void SetMovementMode(EMovementMode Mode) const { CharacterMovementComp.SetMovementMode(Mode); }
@@ -86,18 +86,18 @@ class ULocomotionSystemComponent : UActorComponent {
 
     EALSGroundedEntryState GetGroundedEntryState() const { return CharacterMovementComp.GroundedEntryState; }
 
-    EALSOverlayState GetOverlayState() const { return OverlayComponent.isValid() ? OverlayComponent.OverlayState : EALSOverlayState::Default; }
+    EALSOverlayState GetOverlayState() const { return OverlayComponent.IsValid() ? OverlayComponent.OverlayState : EALSOverlayState::Default; }
     void SetOverlayState(EALSOverlayState NewState) {
-        if (OverlayComponent.isValid()) {
+        if (OverlayComponent.IsValid()) {
             OverlayComponent.SetOverlayState(NewState);
         }
     }
 
-    bool HasOverlayComponent() const { return OverlayComponent.isValid(); }
+    bool HasOverlayComponent() const { return OverlayComponent.IsValid(); }
 
-    int32 GetOverlayOverrideState() const { return OverlayComponent.isValid() ? OverlayComponent.OverlayOverrideState : 0; }
+    int32 GetOverlayOverrideState() const { return OverlayComponent.IsValid() ? OverlayComponent.OverlayOverrideState : 0; }
     void SetOverlayOverrideState(int32 NewValue) {
-        if (OverlayComponent.isValid())
+        if (OverlayComponent.IsValid())
             OverlayComponent.OverlayOverrideState = NewValue;
     }
 
@@ -113,7 +113,7 @@ class ULocomotionSystemComponent : UActorComponent {
     access:Internal void JumpAction(bool bValue) {
         if (bValue) {
             // Jump Action: Press "Jump Action" to end the ragdoll if ragdolling, stand up if crouching, or jump if standing.
-            if (MantleComponent.isValid()) {
+            if (MantleComponent.IsValid()) {
                 MantleComponent.OnOwnerJumpInput();
             }
 
@@ -186,7 +186,7 @@ class ULocomotionSystemComponent : UActorComponent {
     }
 
     access:Internal void RagdollAction() {
-        if (RagdollComponent.isValid()) {
+        if (RagdollComponent.IsValid()) {
             if (GetMovementState() == EALSMovementState::Ragdoll) {
                 RagdollComponent.ReplicatedRagdollEnd();
             } else {
@@ -212,7 +212,7 @@ class ULocomotionSystemComponent : UActorComponent {
     }
 
     access:Internal void RollAction() {
-        if (RollComponent.isValid()) {
+        if (RollComponent.IsValid()) {
             RollComponent.RollAction(1.15);
         }
     }
@@ -248,18 +248,18 @@ class ULocomotionSystemComponent : UActorComponent {
 
     UFUNCTION()
     private void OnRagdollStart() {
-        if (OverlayComponent.isValid()) {
+        if (OverlayComponent.IsValid()) {
             OverlayComponent.ClearHeldObject();
         }
 
-        if (MantleComponent.isValid()) {
+        if (MantleComponent.IsValid()) {
             MantleComponent.StopMantiling();
         }
     }
 
     UFUNCTION()
     private void OnRagdollEnd() {
-        if (OverlayComponent.isValid()) {
+        if (OverlayComponent.IsValid()) {
             OverlayComponent.UpdateHeldObject();
         }
     }
@@ -312,7 +312,7 @@ class ULocomotionSystemComponent : UActorComponent {
             }
         }
 
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.OnMovementStateChanged(NewState);
         }
     }
@@ -333,28 +333,28 @@ class ULocomotionSystemComponent : UActorComponent {
             }
         }
 
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.OnMovementActionChanged(NewAction);
         }
     }
 
     UFUNCTION()
     private void OnStanceChanged(EALSStance NewStance, EALSStance PrevStance) {
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.OnStanceChanged(NewStance);
         }
     }
 
     UFUNCTION()
     private void OnGaitChanged(EALSGait NewGait, EALSGait OldGait) {
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
             CameraManager.OnGaitChanged(NewGait);
         }
     }
 
     UFUNCTION()
     private void OnRotationModeChanged(EALSRotationMode NewRotationMode, EALSRotationMode OldRotationMode) {
-        if (CameraManager.isValid()) {
+        if (CameraManager.IsValid()) {
 
             if (NewRotationMode == EALSRotationMode::VelocityDirection && CameraManager.ViewMode == EALSViewMode::FirstPerson) {
                 // If the new rotation mode is Velocity Direction and the character is in First Person,
@@ -400,7 +400,7 @@ class ULocomotionSystemComponent : UActorComponent {
     }
 
     private bool CheckRagdollOnLand(float VelZ) {
-        if (RagdollComponent.isNotValid())
+        if (RagdollComponent.IsNotValid())
             return false;
 
         bool bDoRagdoll = RagdollComponent.bRagdollOnLand && VelZ > RagdollComponent.RagdollOnLandVelocity;
@@ -412,7 +412,7 @@ class ULocomotionSystemComponent : UActorComponent {
     }
 
     private bool CheckBreakfallOnLand(float VelZ) {
-        if (RollComponent.isNotValid())
+        if (RollComponent.IsNotValid())
             return false;
 
         bool bDoBreakfall = RollComponent.bBreakfallOnLand && VelZ > RollComponent.BreakfallOnLandVelocity;

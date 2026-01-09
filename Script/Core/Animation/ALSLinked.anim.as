@@ -9,7 +9,7 @@ class UALSCharacterLinkedAnim : UAnimInstance {
         Parent = Cast<UALSCharacterAnim>(GetOwningComponent().GetAnimInstance());
 
 #if EDITOR
-        if (World.isValid() && !World.IsGameWorld()) {
+        if (World.IsValid() && !World.IsGameWorld()) {
             // Use default object for editor preview.
             Parent = UALSCharacterAnim.GetDefaultObject();
         }

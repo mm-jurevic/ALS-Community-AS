@@ -130,7 +130,7 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
         LastVelocityRotation = TargetRotation;
         LastMovementInputRotation = TargetRotation;
 
-        if (OwnerCharacter.Mesh.GetAnimInstance().isValid() && OwnerCharacter.GetLocalRole() == ENetRole::ROLE_SimulatedProxy) {
+        if (OwnerCharacter.Mesh.GetAnimInstance().IsValid() && OwnerCharacter.GetLocalRole() == ENetRole::ROLE_SimulatedProxy) {
             OwnerCharacter.Mesh.GetAnimInstance().SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
         }
 
@@ -351,18 +351,18 @@ class UALSMovementComponent : UALSCharacterMovementComponent {
     /** Essential Information Getters/Setters */
 
     private void SetMovementModel() {
-        if (ensure(MovementModel.DataTable.isValid())) {
+        if (ensure(MovementModel.DataTable.IsValid())) {
             FALSMovementStateSettingsTableRow OutRow;
             bool bFound = MovementModel.DataTable.FindRow(MovementModel.RowName, OutRow);
 
             if (ensure(bFound)) {
                 MovementData = OutRow;
             } else {
-                printWarning("`MovementModel` row name is not set");
+                PrintWarning("`MovementModel` row name is not set");
             }
 
         } else {
-            printWarning("`MovementModel` data table is not set");
+            PrintWarning("`MovementModel` data table is not set");
         }
     }
 

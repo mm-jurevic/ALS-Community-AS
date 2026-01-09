@@ -63,7 +63,7 @@ class URagdollComponent : UActorComponent {
         if (ensure(AssetResolverClass.IsValid())) {
             AssetResolver = NewObject(this, AssetResolverClass);
         } else {
-            printWarning("`AssetResolverClass` is not set");
+            PrintWarning("`AssetResolverClass` is not set");
         }
     }
 
@@ -138,7 +138,7 @@ class URagdollComponent : UActorComponent {
         OwnerCharacter.Mesh.SetAllBodiesBelowSimulatePhysics(NAME_Pelvis, true, true);
 
         // Step 3: Stop any active montages.
-        if (OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
+        if (OwnerCharacter.Mesh.GetAnimInstance().IsValid()) {
             OwnerCharacter.Mesh.GetAnimInstance().Montage_Stop(0.2f);
         }
 
@@ -170,7 +170,7 @@ class URagdollComponent : UActorComponent {
         // If not, set the movement mode to falling and update the character movement velocity to match the last ragdoll velocity.
         if (bRagdollOnGround) {
             LocomotionComponent.SetMovementMode(EMovementMode::MOVE_Walking);
-            if (OwnerCharacter.Mesh.GetAnimInstance().isValid() && AssetResolver.isValid()) {
+            if (OwnerCharacter.Mesh.GetAnimInstance().IsValid() && AssetResolver.IsValid()) {
                 OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(AssetResolver.GetGetUpAnimation(LocomotionComponent, bRagdollFaceUp), 1.0f, EMontagePlayReturnType::MontageLength, 0.0f, true);
             }
         } else {
@@ -237,11 +237,11 @@ class URagdollComponent : UActorComponent {
         FHitResult HitResult;
         const bool bHit = System::LineTraceSingleByChannel(HitResult, TargetRagdollLocation, TraceVect, ECollisionChannel::ECC_Visibility, Params);
 
-        if (DebugComponent.isValid() && DebugComponent.bShowTraces) {
+        if (DebugComponent.IsValid() && DebugComponent.bShowTraces) {
             DebugUtils::DrawDebugLineTraceSingle(TargetRagdollLocation, TraceVect, EDrawDebugTrace::ForOneFrame, bHit, HitResult, FLinearColor::Red, FLinearColor::Green, 1.0f);
         }
 
-        bRagdollOnGround = HitResult.isValidBlockingHit();
+        bRagdollOnGround = HitResult.IsValidBlockingHit();
         FVector NewRagdollLoc = TargetRagdollLocation;
 
         if (bRagdollOnGround) {

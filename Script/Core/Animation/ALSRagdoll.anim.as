@@ -21,8 +21,8 @@ class UALSRagdollAnim : UALSCharacterLinkedAnim {
     }
 
     UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
-    protected bool IsRagdolling() const { return RagdollComponent.isValid() ? RagdollComponent.IsRagdolling() : false; }
+    protected bool IsRagdolling() const { return RagdollComponent.IsValid() ? RagdollComponent.IsRagdolling() : false; }
 
     UFUNCTION(BlueprintPure, meta = (BlueprintThreadSafe))
-    protected FPoseSnapshot GetPoseSnapshot() const { return RagdollComponent.isValid() ? RagdollComponent.GetSavedPoseSnapshot() : FPoseSnapshot(); }
+    protected FPoseSnapshot GetPoseSnapshot() const { return RagdollComponent.IsValid() ? RagdollComponent.GetSavedPoseSnapshot() : FPoseSnapshot(); }
 }

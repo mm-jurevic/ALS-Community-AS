@@ -12,10 +12,10 @@ class UCameraShakeNotify : UAnimNotify {
             return true;
 
         APawn OwnerPawn = Cast<APawn>(MeshComp.GetOwner());
-        if (OwnerPawn.isValid()) {
+        if (OwnerPawn.IsValid()) {
 
             APlayerController OwnerController = Cast<APlayerController>(OwnerPawn.GetController());
-            if (OwnerController.isValid()) {
+            if (OwnerController.IsValid()) {
                 OwnerController.ClientStartCameraShake(ShakeClass, Scale);
             }
         }

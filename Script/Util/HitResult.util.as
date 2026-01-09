@@ -1,3 +1,3 @@
-mixin bool isValidBlockingHit(FHitResult Self) {
+mixin bool IsValidBlockingHit(FHitResult Self) {
     return Self.bBlockingHit && !Self.bStartPenetrating;
 }

@@ -9,8 +9,8 @@ class UFootstepComponent : UActorComponent {
 
     UFUNCTION(BlueprintOverride)
     void BeginPlay() {
-        if (!ensure(HitDataTable.isValid())) {
-            printWarning("`HitDataTable` is not set");
+        if (!ensure(HitDataTable.IsValid())) {
+            PrintWarning("`HitDataTable` is not set");
             return;
         }
 
@@ -18,10 +18,10 @@ class UFootstepComponent : UActorComponent {
     }
 
     void OnFootstep(USkeletalMeshComponent InMeshComp, FFootstepParams Data) {
-        if (HitDataTable.isNotValid())
+        if (HitDataTable.IsNotValid())
             return;
 
-        if (OwnerCharacter.isNotValid())
+        if (OwnerCharacter.IsNotValid())
             return;
 
         check(InMeshComp == OwnerCharacter.Mesh);
@@ -35,7 +35,7 @@ class UFootstepComponent : UActorComponent {
         if (!System::LineTraceSingle(FootLocation, TraceEnd, Data.TraceChannel, true, OwnerCharacter.GetAttachedActors(true), Data.DrawDebugType, Hit, true))
             return;
 
-        if (Hit.PhysMaterial.isNotValid())
+        if (Hit.PhysMaterial.IsNotValid())
             return;
 
         const EPhysicalSurface SurfaceType = Hit.PhysMaterial.SurfaceType;
@@ -67,7 +67,7 @@ class UFootstepComponent : UActorComponent {
 
         // SOUND
 
-        if (Data.bSpawnSound && System::LoadAsset_Blocking(HitFX.Sound).isValid()) {
+        if (Data.bSpawnSound && System::LoadAsset_Blocking(HitFX.Sound).IsValid()) {
             UAudioComponent SpawnedSound = nullptr;
 
             const float MaskCurveValue = InMeshComp.GetAnimInstance().GetCurveValue(NAME_Mask_FootstepSound);
@@ -90,14 +90,14 @@ class UFootstepComponent : UActorComponent {
                                                             Data.PitchMultiplier);
                 break;
             }
-            if (SpawnedSound.isValid()) {
+            if (SpawnedSound.IsValid()) {
                 SpawnedSound.SetIntParameter(Data.SoundParameterName, int(Data.FootstepType));
             }
         }
 
         // VFX
 
-        if (Data.bSpawnNiagara && System::LoadAsset_Blocking(HitFX.NiagaraSystem).isValid()) {
+        if (Data.bSpawnNiagara && System::LoadAsset_Blocking(HitFX.NiagaraSystem).IsValid()) {
             UNiagaraComponent SpawnedParticle = nullptr;
             const FVector Location = Hit.Location + OwnerCharacter.ActorTransform.TransformVector(HitFX.DecalLocationOffset);
 
@@ -120,7 +120,7 @@ class UFootstepComponent : UActorComponent {
 
         // DECAL
 
-        if (Data.bSpawnDecal && System::LoadAsset_Blocking(HitFX.DecalMaterial).isValid()) {
+        if (Data.bSpawnDecal && System::LoadAsset_Blocking(HitFX.DecalMaterial).IsValid()) {
             const FVector Location = Hit.Location + OwnerCharacter.ActorTransform.TransformVector(HitFX.DecalLocationOffset);
 
             const FVector DecalSize = FVector(Data.bMirrorDecalX ? -HitFX.DecalSize.X : HitFX.DecalSize.X,

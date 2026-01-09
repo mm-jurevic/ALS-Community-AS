@@ -8,7 +8,7 @@ class UGroundedEntryStateNotify : UAnimNotify {
     UFUNCTION(BlueprintOverride)
     bool Notify(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, FAnimNotifyEventReference EventReference) const {
         auto Comp = UALSMovementComponent::Get(MeshComp.GetOwner());
-        if (Comp.isValid()) {
+        if (Comp.IsValid()) {
             Comp.SetGroundedEntryState(GroundedEntryState);
         }
 

@@ -5,7 +5,7 @@
 
     UFUNCTION(BlueprintOverride)
     protected void ReceivePossess(APawn PossessedPawn) {
-        if (Behavior.isValid() && PossessedPawn.isValid()) {
+        if (Behavior.IsValid() && PossessedPawn.IsValid()) {
             RunBehaviorTree(Behavior);
         }
     }

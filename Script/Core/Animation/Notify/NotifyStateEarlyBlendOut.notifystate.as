@@ -14,12 +14,12 @@ class UNotifyStateEarlyBlendOut : UAnimNotifyState {
 
     UFUNCTION(BlueprintOverride)
     bool NotifyTick(USkeletalMeshComponent MeshComp, UAnimSequenceBase Animation, float FrameDeltaTime, FAnimNotifyEventReference EventReference) const {
-        if (MeshComp.isNotValid() || MeshComp.GetAnimInstance().isNotValid())
+        if (MeshComp.IsNotValid() || MeshComp.GetAnimInstance().IsNotValid())
             return false;
 
         UAnimInstance AnimInstance = MeshComp.GetAnimInstance();
         auto Comp = ULocomotionSystemComponent::Get(MeshComp.GetOwner());
-        if (Comp.isNotValid() || AnimInstance.isNotValid())
+        if (Comp.IsNotValid() || AnimInstance.IsNotValid())
             return false;
 
         bool bStopMontage = false;
