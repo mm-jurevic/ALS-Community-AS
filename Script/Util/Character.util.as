@@ -5,3 +5,12 @@ mixin float GetAnimCurveValue(ACharacter Self, FName CurveName) {
 
     return 0;
 }
+
+mixin bool PlayMontage(ACharacter Self, UAnimMontage Montage, float PlayRate = 1) {
+    if (Self.Mesh.GetAnimInstance().isValid()) {
+        Self.Mesh.GetAnimInstance().Montage_Play(Montage, PlayRate);
+        return true;
+    }
+
+    return false;
+}

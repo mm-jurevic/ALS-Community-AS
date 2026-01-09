@@ -45,28 +45,23 @@ class URollComponent : UActorComponent {
 
     private void Replicated_PlayMontage(UAnimMontage Montage, float PlayRate) {
         // Roll: Simply play a Root Motion Montage.
-        if (OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
-            OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(Montage, PlayRate);
-
+        if (OwnerCharacter.PlayMontage(Montage, PlayRate)) {
             Server_PlayMontage(Montage, PlayRate);
         }
     }
 
     UFUNCTION(Server)
     private void Server_PlayMontage(UAnimMontage Montage, float PlayRate) {
-        // TODO: make play montage mixin for char
-        if (OwnerCharacter.Mesh.GetAnimInstance().isValid()) {
-            OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(Montage, PlayRate);
-        }
-
+        OwnerCharacter.PlayMontage(Montage, PlayRate);
         OwnerCharacter.ForceNetUpdate();
+
         Multicast_PlayMontage(Montage, PlayRate);
     }
 
     UFUNCTION(NetMulticast)
     private void Multicast_PlayMontage(UAnimMontage Montage, float PlayRate) {
-        if (OwnerCharacter.Mesh.GetAnimInstance().isValid() && !OwnerCharacter.IsLocallyControlled()) {
-            OwnerCharacter.Mesh.GetAnimInstance().Montage_Play(Montage, PlayRate);
+        if (!OwnerCharacter.IsLocallyControlled()) {
+            OwnerCharacter.PlayMontage(Montage, PlayRate);
         }
     }
 }

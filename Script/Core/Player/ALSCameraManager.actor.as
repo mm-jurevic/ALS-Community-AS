@@ -3,6 +3,7 @@ event void FEvent_ViewModeChange(EALSViewMode NewViewMode, EALSViewMode OldViewM
 UCLASS(Abstract)
 class AALSCameraManager : APlayerCameraManager {
 
+    access PrivateSet = private, *(readonly);
     access Internal = private, AALSPlayerController, ULocomotionSystemComponent;
 
     private const FName NAME_FP_Camera("FP_Camera");
@@ -57,11 +58,11 @@ class AALSCameraManager : APlayerCameraManager {
 
     // ---------------- Variables ------------------------
 
-    protected FVector RootLocation;
-    protected FTransform SmoothedPivotTarget;
-    protected FVector PivotLocation;
-    protected FVector TargetCameraLocation;
-    protected FRotator TargetCameraRotation;
+    access:PrivateSet FTransform SmoothedPivotTarget;
+    access:PrivateSet FVector PivotLocation;
+    access:PrivateSet FVector RootLocation;
+    access:PrivateSet FVector TargetCameraLocation;
+    access:PrivateSet FRotator TargetCameraRotation;
 
     private ACharacter ControlledCharacter;
     private UALSPlayerCameraBehavior CameraBehaviorAnim;
@@ -272,36 +273,25 @@ class AALSCameraManager : APlayerCameraManager {
 
     /* Getters & Setters */
 
-    void DrawDebugTargets() {
-        if (!System::IsDedicatedServer()) {
-            FVector PivotTargetLocation = GetThirdPersonPivotTarget().GetLocation();
-            System::DrawDebugSphere(PivotTargetLocation, 16, 8, FLinearColor::Green, 0, 0.5);
-            System::DrawDebugSphere(SmoothedPivotTarget.Location, 16, 8, FLinearColor(1, 0.167, 0, 1), 0, 0.5);
-            System::DrawDebugSphere(PivotLocation, 16, 8, FLinearColor(0, 0.667, 1, 1), 0, 0.5);
-            System::DrawDebugLine(SmoothedPivotTarget.Location, PivotTargetLocation, FLinearColor(1, 0.167, 0, 1), 0, 1);
-            System::DrawDebugLine(PivotLocation, SmoothedPivotTarget.Location, FLinearColor(0, 0.667, 1, 1), 0, 1);
-        }
-    }
-
-    float GetCameraBehaviorParam(FName CurveName) const {
-        if (CameraBehaviorAnim.isNotValid())
-            return 0;
-
-        return CameraBehaviorAnim.GetCurveValue(CurveName);
-    }
-
-    ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin) const {
-        const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
-        TraceOrigin = ControlledCharacter.Mesh.GetSocketLocation(CameraSocketName);
-
-        return ECollisionChannel::ECC_Camera;
-    }
-
     FTransform GetThirdPersonPivotTarget() const {
         return FTransform(InRotation = ControlledCharacter.GetActorRotation(),
                           InTranslation = (ControlledCharacter.Mesh.GetSocketLocation(n"Head") + ControlledCharacter.Mesh.GetSocketLocation(n"root")) / 2.0,
                           InScale3D = FVector::OneVector);
     }
 
-    FVector GetFirstPersonCameraTarget() const { return ControlledCharacter.Mesh.GetSocketLocation(NAME_FP_Camera); }
+    private ECollisionChannel GetThirdPersonTraceParams(FVector& TraceOrigin) const {
+        const FName CameraSocketName = bRightShoulder ? n"TP_CameraTrace_R" : n"TP_CameraTrace_L";
+        TraceOrigin = ControlledCharacter.Mesh.GetSocketLocation(CameraSocketName);
+
+        return ECollisionChannel::ECC_Camera;
+    }
+
+    private FVector GetFirstPersonCameraTarget() const { return ControlledCharacter.Mesh.GetSocketLocation(NAME_FP_Camera); }
+
+    private float GetCameraBehaviorParam(FName CurveName) const {
+        if (CameraBehaviorAnim.isNotValid())
+            return 0;
+
+        return CameraBehaviorAnim.GetCurveValue(CurveName);
+    }
 }

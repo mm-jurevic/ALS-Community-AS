@@ -2,6 +2,8 @@ class UDebugComponent : UActorComponent {
 
     access PrivateSet = private, *(readonly);
 
+    default bReplicates = true;
+
     // -------------------- Properties --------------------
 
     UPROPERTY(Category = "ALS")
@@ -42,10 +44,12 @@ class UDebugComponent : UActorComponent {
 
     // -------------------- Variables --------------------
 
+    ACharacter DebugFocusCharacter;
+
     private ACharacter OwnerCharacter;
     private ULocomotionSystemComponent LocomotionComponent;
+    private AALSCameraManager CameraManager;
     private TArray<ACharacter> AvailableDebugCharacters;
-    private ACharacter DebugFocusCharacter;
 
     private bool bSlomo = false;
     private bool bShowHud = false;
@@ -87,8 +91,6 @@ class UDebugComponent : UActorComponent {
     private FLinearColor HandIK_Color = FLinearColor::Green;
     private FLinearColor Hand_Color = FLinearColor(0, 0.667, 1, 1);
 
-    default bReplicates = true;
-
     // -------------------- Functions --------------------
 
     UFUNCTION(BlueprintOverride)
@@ -96,6 +98,11 @@ class UDebugComponent : UActorComponent {
         OwnerCharacter = Cast<ACharacter>(GetOwner());
         LocomotionComponent = ULocomotionSystemComponent::Get(GetOwner());
         DebugFocusCharacter = OwnerCharacter;
+        APlayerController Controller = Cast<APlayerController>(OwnerCharacter.Controller);
+        if (Controller.isValid()) {
+            CameraManager = Cast<AALSCameraManager>(Controller.PlayerCameraManager);
+        }
+
         if (OwnerCharacter.isValid()) {
             SetDynamicMaterials();
             SetResetColors();
@@ -134,14 +141,7 @@ class UDebugComponent : UActorComponent {
 
         if (bShowDebugShapes) {
             DrawDebugSpheres();
-
-            APlayerController Controller = Cast<APlayerController>(OwnerCharacter.Controller);
-            if (Controller.isValid()) {
-                AALSCameraManager CamManager = Cast<AALSCameraManager>(Controller.PlayerCameraManager);
-                if (CamManager.isValid()) {
-                    CamManager.DrawDebugTargets();
-                }
-            }
+            DrawDebugCameraTargets();
         }
     }
 #endif
@@ -244,6 +244,16 @@ class UDebugComponent : UActorComponent {
         }
         { // Capsule
             System::DrawDebugCapsule(Loc, CapHalfHeight, OwnerCharacter.CapsuleComponent.GetScaledCapsuleRadius(), OwnerCharacter.ActorRotation, FLinearColor::Black, 0, 0.3);
+        }
+    }
+    void DrawDebugCameraTargets() {
+        if (!System::IsDedicatedServer() && CameraManager.isValid()) {
+            FVector PivotTargetLocation = CameraManager.GetThirdPersonPivotTarget().GetLocation();
+            System::DrawDebugSphere(PivotTargetLocation, 16, 8, FLinearColor::Green, 0, 0.5);
+            System::DrawDebugSphere(CameraManager.SmoothedPivotTarget.Location, 16, 8, FLinearColor(1, 0.167, 0, 1), 0, 0.5);
+            System::DrawDebugSphere(CameraManager.PivotLocation, 16, 8, FLinearColor(0, 0.667, 1, 1), 0, 0.5);
+            System::DrawDebugLine(CameraManager.SmoothedPivotTarget.Location, PivotTargetLocation, FLinearColor(1, 0.167, 0, 1), 0, 1);
+            System::DrawDebugLine(CameraManager.PivotLocation, CameraManager.SmoothedPivotTarget.Location, FLinearColor(0, 0.667, 1, 1), 0, 1);
         }
     }
 
@@ -375,14 +385,8 @@ class UDebugComponent : UActorComponent {
         }
     }
 
-    private bool IsMeshValid(USkeletalMesh skMesh) {
-        // TODO: We may better check if the mesh has all the required material slots,
-        // but for simplicity just check if it is the "AnimMan" mesh here.
-        return true; // skMesh == AnimName;
-    }
-
     void SetDynamicMaterials() {
-        if (OwnerCharacter.isNotValid() || !IsMeshValid(OwnerCharacter.Mesh.GetSkeletalMeshAsset()))
+        if (OwnerCharacter.isNotValid())
             return;
 
         auto Mesh = OwnerCharacter.Mesh;

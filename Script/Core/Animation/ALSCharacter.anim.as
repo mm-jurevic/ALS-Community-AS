@@ -388,7 +388,7 @@ class UALSCharacterAnim : UAnimInstance {
         FVector FootOffsetLTarget = FVector::ZeroVector;
         FVector FootOffsetRTarget = FVector::ZeroVector;
 
-        // Update Foot Locking values. TODO: check do we need when: sprinting jumping ragdoll
+        // Update Foot Locking values.
         SetFootLocking(DeltaTimeSeconds,
                        NAME_Enable_FootIK_L,
                        NAME_FootLock_L,
@@ -507,8 +507,7 @@ class UALSCharacterAnim : UAnimInstance {
 
         if (UseFootLockCurve) {
             UseFootLockCurve = Math::Abs(GetCurveValue(NAME__ALSCharacterAnimInstance__RotationAmount)) <= 0.001 || Character.GetLocalRole() != ENetRole::ROLE_AutonomousProxy;
-            // TODO: test
-            FootLockCurveVal = GetCurveValue(FootLockCurve); // * (1.f / GetOwningComponent().AnimUpdateRateParams.UpdateRate);
+            FootLockCurveVal = GetCurveValue(FootLockCurve);
         } else {
             UseFootLockCurve = GetCurveValue(FootLockCurve) >= 0.99f;
             FootLockCurveVal = 0.0f;

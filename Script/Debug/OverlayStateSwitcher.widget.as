@@ -11,6 +11,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
     // -------------------- Variables --------------------
 
     private TWeakObjectPtr<ULocomotionSystemComponent> LocomotionComponent;
+    private TWeakObjectPtr<UDebugComponent> DebugComponent;
     private TWeakObjectPtr<AALSCameraManager> CameraManager;
     private TArray<FOverlayStateButtonParams> OverlayStateButtons;
     private EALSOverlayState CurrentOverlayState;
@@ -27,6 +28,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
             return;
 
         LocomotionComponent = ULocomotionSystemComponent::Get(Controller.ControlledPawn);
+        DebugComponent = UDebugComponent::Get(Controller.ControlledPawn);
         CameraManager = Controller.CameraManager;
         CurrentOverlayState = LocomotionComponent.IsValid() ? LocomotionComponent.Get().GetOverlayState() : EALSOverlayState::Default;
 
@@ -36,8 +38,7 @@ class UOverlayStateSwitcherWidget : UUserWidget {
 
     UFUNCTION(BlueprintOverride)
     void Tick(FGeometry MyGeometry, float InDeltaTime) {
-        // TODO: get from certain character
-        auto WorldLocation = CameraManager.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
+        auto WorldLocation = GetThirdPersonPivotTarget(DebugComponent.Get().DebugFocusCharacter).Location + FVector(0, 0, 100);
         FVector2D ScreenPosition;
         WidgetLayout::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), WorldLocation, ScreenPosition, false);
         WidgetLayout::SlotAsCanvasSlot(MovablePanel1).SetPosition(ScreenPosition);
@@ -71,10 +72,10 @@ class UOverlayStateSwitcherWidget : UUserWidget {
             Button.Text.SetText(f"{Item :n}".toText());
             VerticalBox1.AddChildToVerticalBox(Button);
 
-            FOverlayStateButtonParams params;
-            params.Widget = Button;
-            params.State = Item;
-            OverlayStateButtons.Add(params);
+            FOverlayStateButtonParams Params;
+            Params.Widget = Button;
+            Params.State = Item;
+            OverlayStateButtons.Add(Params);
         }
     }
 
@@ -95,6 +96,12 @@ class UOverlayStateSwitcherWidget : UUserWidget {
         for (uint8 i = 0; i < uint8(LoadedEnum.NumEnums() - 1); i++) {
             OverlayStateEnumEntries.Add(EALSOverlayState(i));
         }
+    }
+
+    private FTransform GetThirdPersonPivotTarget(ACharacter Character) const {
+        return FTransform(InRotation = Character.GetActorRotation(),
+                          InTranslation = (Character.Mesh.GetSocketLocation(n"Head") + Character.Mesh.GetSocketLocation(n"root")) / 2.0,
+                          InScale3D = FVector::OneVector);
     }
 }
 

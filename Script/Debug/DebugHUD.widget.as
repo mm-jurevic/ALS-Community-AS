@@ -27,7 +27,6 @@ class UDebugHUDWidget : UUserWidget {
     private FDebugParams DebugParams;
 
     private TWeakObjectPtr<UDebugComponent> DebugComponent;
-    private TWeakObjectPtr<AALSCameraManager> CameraManager;
 
     // -------------------- Functions --------------------
 
@@ -37,12 +36,10 @@ class UDebugHUDWidget : UUserWidget {
         if (Controller.isNotValid())
             return;
 
-        if (Controller.PossessedCharacter.isNotValid())
+        if (Controller.ControlledPawn.isNotValid())
             return;
 
-        // TODO: get ControllerPawn (no cast needed)
-        DebugComponent = UDebugComponent::Get(Controller.PossessedCharacter);
-        CameraManager = Controller.CameraManager;
+        DebugComponent = UDebugComponent::Get(Controller.ControlledPawn);
 
         TextBlock_ShowHUD.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleHudAction").toText());
         TextBlock_DebugShapes.SetText(Controller.GetAssignedKeyNameForAction(n"DebugToggleShapesAction").toText());
@@ -59,9 +56,8 @@ class UDebugHUDWidget : UUserWidget {
         const auto bCharacterInfoVisible = GetCharacterInfoVisibility() == ESlateVisibility::Visible;
         MovablePanels.visibleOrHidden(bCharacterInfoVisible);
 
-        if (bCharacterInfoVisible && DebugParams.DebugFocusCharacter.IsValid() && CameraManager.IsValid()) {
-            // TODO: get from certain character
-            const auto WorldLocation = CameraManager.Get().GetThirdPersonPivotTarget().Location + FVector(0, 0, 100);
+        if (bCharacterInfoVisible && DebugParams.DebugFocusCharacter.IsValid()) {
+            const auto WorldLocation = GetThirdPersonPivotTarget(DebugParams.DebugFocusCharacter).Location + FVector(0, 0, 100);
             FVector2D ScreenPosition;
             WidgetLayout::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(), WorldLocation, ScreenPosition, bPlayerViewportRelative = false);
             WidgetLayout::SlotAsCanvasSlot(MovablePanels).SetPosition(ScreenPosition);
@@ -93,6 +89,12 @@ class UDebugHUDWidget : UUserWidget {
             CharacterName = "No Valid Character Selected";
         }
         TextBlock_CharacterName.SetText(CharacterName.toText());
+    }
+
+    private FTransform GetThirdPersonPivotTarget(ACharacter Character) const {
+        return FTransform(InRotation = Character.GetActorRotation(),
+                          InTranslation = (Character.Mesh.GetSocketLocation(n"Head") + Character.Mesh.GetSocketLocation(n"root")) / 2.0,
+                          InScale3D = FVector::OneVector);
     }
 
     private ESlateVisibility GetCharacterInfoVisibility() const {
