@@ -15,6 +15,7 @@ class UALSCharacterAnim : UAnimInstance {
     const FName NAME_Enable_Transition("Enable_Transition");
     const FName NAME_FootLock_L("FootLock_L");
     const FName NAME_FootLock_R("FootLock_R");
+    const FName NAME_Feet_Position("Feet_Position");
     const FName NAME_Grounded___Slot("Grounded Slot");
     const FName NAME_Layering_Arm_L("Layering_Arm_L");
     const FName NAME_Layering_Arm_L_Add("Layering_Arm_L_Add");
@@ -171,6 +172,39 @@ class UALSCharacterAnim : UAnimInstance {
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Anim Graph - Foot IK", Meta = (ShowOnlyInnerProperties))
     protected FALSAnimGraphFootIK FootIKValues;
 
+    /** Oracle capture only: freeze lower-body base while sampling held aim-offset cells. */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected bool bOracleFreezeStationaryBase = false;
+
+    /** Oracle capture only: keep AimOffsetBehaviors in Looking Forwards while preserving ForwardYawTime. */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected bool bOracleForceAimForwardSweep = false;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected float OracleAimForwardSweepPitch = 0.0f;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected float OracleAimForwardSweepYaw = 0.0f;
+
+    /** Oracle capture only: event-level dynamic-transition logging for ALS-044/126. */
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected bool bOracleDynamicTransitionLogging = false;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected FString OracleDynamicTransitionScenarioTag = "";
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected int32 OracleDynamicTransitionFrameIndex = 0;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected int32 OracleDynamicTransitionEvaluationCount = 0;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected int32 OracleDynamicTransitionPlayRequestCount = 0;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "ALS|Read Only Data|Oracle")
+    protected FString OracleDynamicTransitionEventLog = "";
+
     /* Private members */
 
     private ACharacter Character = nullptr;
@@ -180,6 +214,11 @@ class UALSCharacterAnim : UAnimInstance {
     private FTimerHandle OnJumpedTimer;
 
     private bool bCanPlayDynamicTransition = true;
+
+    private FString OracleDynamicTransitionPendingSource = "unspecified";
+    private FString OracleDynamicTransitionPendingFootSide = "unspecified";
+    private FString OracleTransitionCallSource = "direct";
+    private FString OracleTransitionFootSide = "unspecified";
 
     private UDebugComponent ALSDebugComponent;
     private ULocomotionSystemComponent LocomotionComponent;
@@ -197,6 +236,10 @@ class UALSCharacterAnim : UAnimInstance {
     protected void BlueprintUpdateAnimation(float DeltaTimeSeconds) {
         if (Character.IsNotValid() || DeltaTimeSeconds == 0.0)
             return;
+
+        if (bOracleDynamicTransitionLogging) {
+            ++OracleDynamicTransitionFrameIndex;
+        }
 
         // Update rest of character information. Others are reflected into anim bp when they're set inside character class
         CharacterInformation.MovementInputAmount = LocomotionComponent.MovementInputAmount;
@@ -222,7 +265,11 @@ class UALSCharacterAnim : UAnimInstance {
 
         UpdateAimingValues(DeltaTimeSeconds);
         UpdateLayerValues();
-        UpdateFootIK(DeltaTimeSeconds);
+        if (bOracleFreezeStationaryBase) {
+            FootIKValues = FALSAnimGraphFootIK();
+        } else {
+            UpdateFootIK(DeltaTimeSeconds);
+        }
 
         if (MovementState == EALSMovementState::Grounded) {
             // Check If Moving Or Not & Enable Movement Animations if IsMoving and HasMovementInput, or if the Speed is greater than 150.
@@ -243,20 +290,26 @@ class UALSCharacterAnim : UAnimInstance {
 
             } else {
                 // Do While Not Moving
-                if (CanRotateInPlace()) {
+                if (bOracleFreezeStationaryBase) {
+                    Grounded.bRotateL = false;
+                    Grounded.bRotateR = false;
+                    Grounded.RotateRate = 1.0f;
+                    Grounded.RotationScale = 0.0f;
+                    TurnInPlaceValues.ElapsedDelayTime = 0.0f;
+                } else if (CanRotateInPlace()) {
                     RotateInPlaceCheck();
                 } else {
                     Grounded.bRotateL = false;
                     Grounded.bRotateR = false;
                 }
 
-                if (CanTurnInPlace()) {
+                if (!bOracleFreezeStationaryBase && CanTurnInPlace()) {
                     TurnInPlaceCheck(DeltaTimeSeconds);
                 } else {
                     TurnInPlaceValues.ElapsedDelayTime = 0.0;
                 }
 
-                if (CanDynamicTransition()) {
+                if (!bOracleFreezeStationaryBase && CanDynamicTransition()) {
                     DynamicTransitionCheck();
                 }
             }
@@ -267,7 +320,18 @@ class UALSCharacterAnim : UAnimInstance {
     }
 
     void PlayTransition(UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
+        OracleLogTransitionEvent("play_transition_grounded_slot", OracleTransitionCallSource, OracleTransitionFootSide, Animation, BlendInTime, BlendOutTime, PlayRate, StartTime, 0.0f, bCanPlayDynamicTransition);
         PlaySlotAnimationAsDynamicMontage(Animation, NAME_Grounded___Slot, BlendInTime, BlendOutTime, PlayRate, 1, 0.0f, StartTime);
+    }
+
+    void PlayTransitionTagged(FString Source, FString FootSide, UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
+        const FString PreviousSource = OracleTransitionCallSource;
+        const FString PreviousFootSide = OracleTransitionFootSide;
+        OracleTransitionCallSource = Source;
+        OracleTransitionFootSide = FootSide;
+        PlayTransition(Animation, BlendInTime, BlendOutTime, PlayRate, StartTime);
+        OracleTransitionCallSource = PreviousSource;
+        OracleTransitionFootSide = PreviousFootSide;
     }
 
     void PlayTransitionChecked(UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
@@ -277,11 +341,13 @@ class UALSCharacterAnim : UAnimInstance {
     }
 
     void PlayDynamicTransition(float ReTriggerDelay, UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime) {
+        ++OracleDynamicTransitionPlayRequestCount;
+        OracleLogTransitionEvent("play_dynamic_transition_call", OracleDynamicTransitionPendingSource, OracleDynamicTransitionPendingFootSide, Animation, BlendInTime, BlendOutTime, PlayRate, StartTime, ReTriggerDelay, bCanPlayDynamicTransition);
         if (bCanPlayDynamicTransition) {
             bCanPlayDynamicTransition = false;
 
             // Play Dynamic Additive Transition Animation
-            PlayTransition(Animation, BlendInTime, BlendOutTime, PlayRate, StartTime);
+            PlayTransitionTagged(OracleDynamicTransitionPendingSource, OracleDynamicTransitionPendingFootSide, Animation, BlendInTime, BlendOutTime, PlayRate, StartTime);
 
             PlayDynamicTransitionTimer = System::SetTimer(this, n"PlayDynamicTransitionDelay", ReTriggerDelay, false);
         }
@@ -297,7 +363,10 @@ class UALSCharacterAnim : UAnimInstance {
     }
 
     UFUNCTION()
-    private void PlayDynamicTransitionDelay() { bCanPlayDynamicTransition = true; }
+    private void PlayDynamicTransitionDelay() {
+        bCanPlayDynamicTransition = true;
+        OracleLogSimpleEvent("dynamic_transition_retrigger_reopened", "timer", "unspecified");
+    }
 
     UFUNCTION()
     private void OnJumpedDelay() { InAir.bJumped = false; }
@@ -320,11 +389,22 @@ class UALSCharacterAnim : UAnimInstance {
         Delta.Normalize();
         AimingValues.AimingAngle.X = Delta.Yaw;
         AimingValues.AimingAngle.Y = Delta.Pitch;
+        if (bOracleForceAimForwardSweep) {
+            AimingValues.AimingAngle.X = OracleAimForwardSweepYaw;
+            AimingValues.AimingAngle.Y = OracleAimForwardSweepPitch;
+        }
 
         Delta = AimingValues.SmoothedAimingRotation - CharacterInformation.CharacterActorRotation;
         Delta.Normalize();
         SmoothedAimingAngle.X = Delta.Yaw;
         SmoothedAimingAngle.Y = Delta.Pitch;
+
+        if (bOracleForceAimForwardSweep) {
+            AimingValues.SmoothedAimingRotation = CharacterInformation.AimingRotation;
+            SmoothedAimingAngle.X = OracleAimForwardSweepYaw;
+            SmoothedAimingAngle.Y = OracleAimForwardSweepPitch;
+        }
+        const float OracleForwardSweepYaw = SmoothedAimingAngle.X;
 
         if (RotationMode != EALSRotationMode::VelocityDirection) {
             // Clamp the Aiming Pitch Angle to a range of 1 to 0 for use in the vertical aim sweeps.
@@ -349,9 +429,13 @@ class UALSCharacterAnim : UAnimInstance {
         // Separate the Aiming Yaw Angle into 3 separate Yaw Times. These 3 values are used in the Aim Offset behavior
         // to improve the blending of the aim offset when rotating completely around the character.
         // This allows you to keep the aiming responsive but still smoothly blend from left to right or right to left.
-        AimingValues.LeftYawTime = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 180.0), FVector2D(0.5f, 0.0), Math::Abs(SmoothedAimingAngle.X));
-        AimingValues.RightYawTime = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 180.0f), FVector2D(0.5f, 1.0f), Math::Abs(SmoothedAimingAngle.X));
-        AimingValues.ForwardYawTime = Math::GetMappedRangeValueClamped(FVector2D(-180.0f, 180.0f), FVector2D(0.0f, 1.0f), SmoothedAimingAngle.X);
+        AimingValues.LeftYawTime = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 180.0), FVector2D(0.5f, 0.0), Math::Abs(OracleForwardSweepYaw));
+        AimingValues.RightYawTime = Math::GetMappedRangeValueClamped(FVector2D(0.0f, 180.0f), FVector2D(0.5f, 1.0f), Math::Abs(OracleForwardSweepYaw));
+        AimingValues.ForwardYawTime = Math::GetMappedRangeValueClamped(FVector2D(-180.0f, 180.0f), FVector2D(0.0f, 1.0f), OracleForwardSweepYaw);
+
+        if (bOracleForceAimForwardSweep) {
+            SmoothedAimingAngle.X = Math::Clamp(SmoothedAimingAngle.X, -125.0f, 125.0f);
+        }
     }
 
     private void UpdateLayerValues() {
@@ -676,21 +760,71 @@ class UALSCharacterAnim : UAnimInstance {
         // (determined via a virtual bone) exceeds a threshold. If it does, play an additive transition animation on that foot.
         // The currently set transition plays the second half of a 2 foot transition animation, so that only a single foot moves.
         // Because only the IK_Foot bone can be locked, the separate virtual bone allows the system to know its desired location when locked.
+        ++OracleDynamicTransitionEvaluationCount;
         FTransform SocketTransformA = GetOwningComponent().GetSocketTransform(IkFootL_BoneName, ERelativeTransformSpace::RTS_Component);
         FTransform SocketTransformB = GetOwningComponent().GetSocketTransform(NAME_VB___foot_target_l, ERelativeTransformSpace::RTS_Component);
 
         float Distance = (SocketTransformB.GetLocation() - SocketTransformA.GetLocation()).Size();
+        OracleLogDynamicTransitionCheck("left_ik_foot_l_to_vb_foot_target_l", Distance, Distance > Config.DynamicTransitionThreshold, SocketTransformA, SocketTransformB);
         if (Distance > Config.DynamicTransitionThreshold) {
+            OracleDynamicTransitionPendingSource = "dynamic_transition_check_idle_8cm";
+            OracleDynamicTransitionPendingFootSide = "left_ik_exceeded_plays_transition_r";
             PlayDynamicTransition(ReTriggerDelay = 0.1, Animation = TransitionAnim_R, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.8);
+            OracleDynamicTransitionPendingSource = "unspecified";
+            OracleDynamicTransitionPendingFootSide = "unspecified";
         }
 
         SocketTransformA = GetOwningComponent().GetSocketTransform(IkFootR_BoneName, ERelativeTransformSpace::RTS_Component);
         SocketTransformB = GetOwningComponent().GetSocketTransform(NAME_VB___foot_target_r, ERelativeTransformSpace::RTS_Component);
 
         Distance = (SocketTransformB.GetLocation() - SocketTransformA.GetLocation()).Size();
+        OracleLogDynamicTransitionCheck("right_ik_foot_r_to_vb_foot_target_r", Distance, Distance > Config.DynamicTransitionThreshold, SocketTransformA, SocketTransformB);
         if (Distance > Config.DynamicTransitionThreshold) {
+            OracleDynamicTransitionPendingSource = "dynamic_transition_check_idle_8cm";
+            OracleDynamicTransitionPendingFootSide = "right_ik_exceeded_plays_transition_l";
             PlayDynamicTransition(ReTriggerDelay = 0.1, Animation = TransitionAnim_L, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.8);
+            OracleDynamicTransitionPendingSource = "unspecified";
+            OracleDynamicTransitionPendingFootSide = "unspecified";
         }
+    }
+
+    private FString OracleBoolString(bool bValue) const {
+        return bValue ? "true" : "false";
+    }
+
+    private FString OracleAssetString(UAnimSequenceBase Animation) const {
+        if (Animation == TransitionAnim_R) return "TransitionAnim_R";
+        if (Animation == TransitionAnim_L) return "TransitionAnim_L";
+        if (Animation == NStopR) return "NStopR";
+        if (Animation == NStopL) return "NStopL";
+        if (Animation == CLF_Stop) return "CLF_Stop";
+        if (Animation == N_QuickStop) return "N_QuickStop";
+        if (Animation == Roll_To_Idle) return "Roll_To_Idle";
+        if (Animation == Land_To_Idle) return "Land_To_Idle";
+        return Animation.IsValid() ? "valid_unclassified" : "null";
+    }
+
+    private void OracleAppendLine(FString Line) {
+        if (!bOracleDynamicTransitionLogging) {
+            return;
+        }
+        OracleDynamicTransitionEventLog += Line + "\n";
+    }
+
+    private FString OracleSnapshotFields() const {
+        return f";bShouldMove={OracleBoolString(Grounded.bShouldMove)};Enable_Transition={GetCurveValue(NAME_Enable_Transition)};CanDynamicTransition={OracleBoolString(CanDynamicTransition())};bCanPlayDynamicTransition={OracleBoolString(bCanPlayDynamicTransition)};Feet_Position={GetCurveValue(NAME_Feet_Position)};speed_cm_s={CharacterInformation.Speed};movement_direction={MovementDirection :n};rotation_mode={RotationMode :n};gait={Gait :n};grounded_entry_state={GroundedEntryState :n}";
+    }
+
+    private void OracleLogSimpleEvent(FString EventName, FString Source, FString FootSide) {
+        OracleAppendLine(f"frame={OracleDynamicTransitionFrameIndex};event={EventName};scenario={OracleDynamicTransitionScenarioTag};source={Source};foot={FootSide}{OracleSnapshotFields()}");
+    }
+
+    private void OracleLogTransitionEvent(FString EventName, FString Source, FString FootSide, UAnimSequenceBase Animation, float BlendInTime, float BlendOutTime, float PlayRate, float StartTime, float ReTriggerDelay, bool bCooldownOpen) {
+        OracleAppendLine(f"frame={OracleDynamicTransitionFrameIndex};event={EventName};scenario={OracleDynamicTransitionScenarioTag};source={Source};foot={FootSide};slot=Grounded Slot;animation={OracleAssetString(Animation)};blend_in={BlendInTime};blend_out={BlendOutTime};play_rate={PlayRate};start_time={StartTime};retrigger_delay={ReTriggerDelay};cooldown_open_at_call={OracleBoolString(bCooldownOpen)}{OracleSnapshotFields()}");
+    }
+
+    private void OracleLogDynamicTransitionCheck(FString FootSide, float Distance, bool bPassed, const FTransform& IkFootTransform, const FTransform& TargetTransform) {
+        OracleAppendLine(f"frame={OracleDynamicTransitionFrameIndex};event=dynamic_transition_check_eval;scenario={OracleDynamicTransitionScenarioTag};source=dynamic_transition_check_idle_8cm;foot={FootSide};distance_cm={Distance};threshold_cm={Config.DynamicTransitionThreshold};passed_8cm={OracleBoolString(bPassed)};ik_component_location={IkFootTransform.GetLocation()};target_component_location={TargetTransform.GetLocation()}{OracleSnapshotFields()}");
     }
 
     private FALSVelocityBlend CalculateVelocityBlend() const {
@@ -958,6 +1092,7 @@ class UALSCharacterAnim : UAnimInstance {
 
     /* Pivot */
     UFUNCTION() protected void AnimNotify_Pivot() {
+        OracleLogSimpleEvent("anim_notify_pivot", "pivot_notify", "unspecified");
         Grounded.bPivot = CharacterInformation.Speed < Config.TriggerPivotSpeedLimit;
         OnPivotTimer = System::SetTimer(this, n"OnPivotDelay", 0.1f, false);
     }
@@ -979,18 +1114,18 @@ class UALSCharacterAnim : UAnimInstance {
     // Stopping Transitions
 
     /* ->N Stop R */
-    UFUNCTION() protected void AnimNotify_N_Stop_R() { PlayTransition(Animation = NStopR, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.4); }
+    UFUNCTION() protected void AnimNotify_N_Stop_R() { PlayTransitionTagged("stop_notify_n_stop_r", "stop_right", NStopR, 0.2, 0.2, 1.5, 0.4); }
     /* ->N Stop L */
-    UFUNCTION() protected void AnimNotify_N_Stop_L() { PlayTransition(Animation = NStopL, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.4); }
+    UFUNCTION() protected void AnimNotify_N_Stop_L() { PlayTransitionTagged("stop_notify_n_stop_l", "stop_left", NStopL, 0.2, 0.2, 1.5, 0.4); }
     /* ->CLF Stop */
-    UFUNCTION() protected void AnimNotify_CLF_Stop() { PlayTransition(Animation = CLF_Stop, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.2); }
+    UFUNCTION() protected void AnimNotify_CLF_Stop() { PlayTransitionTagged("stop_notify_clf_stop", "clf_stop", CLF_Stop, 0.2, 0.2, 1.5, 0.2); }
     /* ->N QuickStop */
-    UFUNCTION() protected void AnimNotify_N_QuickStop() { PlayTransition(Animation = N_QuickStop, BlendInTime = 0.1, BlendOutTime = 0.2, PlayRate = 1.75, StartTime = 0.3); }
+    UFUNCTION() protected void AnimNotify_N_QuickStop() { PlayTransitionTagged("stop_notify_n_quick_stop", "quick_stop", N_QuickStop, 0.1, 0.2, 1.75, 0.3); }
 
     // Movement State / Action Transitions
 
     /* Roll->Idle */
-    UFUNCTION() protected void AnimNotify_Roll_To_Idle() { PlayTransition(Animation = Roll_To_Idle, BlendInTime = 0.2, BlendOutTime = 0.2, PlayRate = 1.5, StartTime = 0.2); }
+    UFUNCTION() protected void AnimNotify_Roll_To_Idle() { PlayTransitionTagged("movement_notify_roll_to_idle", "roll_to_idle", Roll_To_Idle, 0.2, 0.2, 1.5, 0.2); }
     /* Land->Idle */
-    UFUNCTION() protected void AnimNotify_Land_To_Idle() { PlayTransition(Animation = Land_To_Idle, BlendInTime = 0.1, BlendOutTime = 0.2, PlayRate = 1.4, StartTime = 0); }
+    UFUNCTION() protected void AnimNotify_Land_To_Idle() { PlayTransitionTagged("movement_notify_land_to_idle", "land_to_idle", Land_To_Idle, 0.1, 0.2, 1.4, 0); }
 }
